@@ -1,0 +1,18 @@
+{
+    "name": "lazybee/lazybee-admin",
+    "description": "Lazybee Admin - WordPress Core and administration toolkit.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Lazybee\\Admin\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "autoloader-suffix": "LazybeeAdmin"
+    }
+}

@@ -1,0 +1,86 @@
+/*
+ * Lazybee Design System — Color Swatch
+ * Specification: /specifications/v1.0/components/data-display/color-swatch.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-color-swatch-clr               (per swatch, set by the host; no default)
+ *   --lbee-color-swatch-chip-size         (--lg sets it)
+ *   --lbee-color-swatch-brd-clr
+ *   --lbee-color-swatch-empty-bg-clr
+ *   --lbee-color-swatch-empty-stroke-clr
+ *   --lbee-color-swatch-value-txt-clr
+ *
+ * A colour shown, not edited. No control, no focus, no script: Color
+ * Field is where the colour is set, this is where it is read back.
+ */
+
+.lbee-color-swatch {
+  /* --lbee-color-swatch-clr is deliberately not declared here: a swatch with
+     no colour must fall through to the empty drawing below, and a default
+     would stand in for "not set". */
+  --lbee-color-swatch-chip-size: 1rem;
+  --lbee-color-swatch-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-color-swatch-empty-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-color-swatch-empty-stroke-clr: var(--lbee-txt-clr-muted);
+  --lbee-color-swatch-value-txt-clr: var(--lbee-txt-clr-secondary);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  vertical-align: middle;
+  max-inline-size: 100%;
+}
+
+.lbee-color-swatch--lg {
+  --lbee-color-swatch-chip-size: 2rem;
+}
+
+.lbee-color-swatch__chip {
+  flex: none;
+  inline-size: var(--lbee-color-swatch-chip-size);
+  block-size: var(--lbee-color-swatch-chip-size);
+  /* Not decoration: a white chip on a white surface is otherwise not there. */
+  border: 1px solid var(--lbee-color-swatch-brd-clr);
+  border-radius: var(--lbee-radius-xs);
+  /* The colour, or - when the host omitted it - the same "no colour"
+     stroke Color Field draws for an empty value, so an unset colour looks
+     the same where it is edited and where it is read. */
+  background: var(
+    --lbee-color-swatch-clr,
+    linear-gradient(
+      to top right,
+      var(--lbee-color-swatch-empty-bg-clr) calc(50% - 1px),
+      var(--lbee-color-swatch-empty-stroke-clr) calc(50% - 1px),
+      var(--lbee-color-swatch-empty-stroke-clr) calc(50% + 1px),
+      var(--lbee-color-swatch-empty-bg-clr) calc(50% + 1px)
+    )
+  );
+}
+
+.lbee-color-swatch--lg .lbee-color-swatch__chip {
+  border-radius: var(--lbee-radius-sm);
+}
+
+/* A long name wraps inside its own slot instead of pushing the chip away. */
+.lbee-color-swatch__name {
+  min-inline-size: 0;
+}
+
+/* The value is <code> for its semantics and its monospace, not for the
+   inline-code tile base.css draws: a grey tile beside a colour chip is a
+   second swatch. */
+.lbee-color-swatch__value {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lbee-color-swatch-value-txt-clr);
+}
+
+@media (forced-colors: active) {
+  /* The colour is the content: flattened to the system palette, every
+     chip would be the same square. */
+  .lbee-color-swatch__chip {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+}

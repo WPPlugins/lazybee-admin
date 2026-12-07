@@ -1,0 +1,145 @@
+/*
+ * Lazybee Design System — Base styles
+ * Specification: /specifications/v1.0/frontend/CSS_ARCHITECTURE.md
+ *
+ * Reset and element defaults. Everything visual consumes semantic tokens.
+ * The class-based typography roles and layout utilities live in roles.css
+ * (extracted so platform adapters can consume them without this file's
+ * global element styling); element defaults below mirror those role values.
+ */
+
+/* Reset ------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--lbee-font-family-sans);
+  font-size: var(--lbee-font-size-body);
+  line-height: var(--lbee-line-height-normal);
+  color: var(--lbee-txt-clr-primary);
+  /* --lbee-page-bg: a theme may paint the page as a gradient (Hive light);
+     --lbee-bg-clr-default stays the solid colour every other rule mixes
+     with. Fixed, so a long page does not stretch the gradient into one
+     flat tone. */
+  background: var(--lbee-page-bg, var(--lbee-bg-clr-default));
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+/* The native hidden attribute must always win, including over component
+   display values (e.g. .lbee-toast-region is display: flex). Mirrors the
+   WordPress adapter's .lbee-scope [hidden] rule. */
+[hidden] {
+  display: none !important;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Typography element defaults ---------------------------------------
+   Specification: /specifications/v1.0/foundations/typography.md
+   Keep in sync with the matching role classes in roles.css. */
+
+h1 {
+  font-size: var(--lbee-font-size-h1);
+  font-weight: var(--lbee-font-weight-bold);
+  line-height: var(--lbee-line-height-tight);
+  letter-spacing: var(--lbee-letter-spacing-tight);
+}
+
+h2 {
+  font-size: var(--lbee-font-size-h2);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-tight);
+  letter-spacing: var(--lbee-letter-spacing-tight);
+}
+
+h3 {
+  font-size: var(--lbee-font-size-h3);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+h4 {
+  font-size: var(--lbee-font-size-h4);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+h5 {
+  font-size: var(--lbee-font-size-h5);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+h6 {
+  font-size: var(--lbee-font-size-h6);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--lbee-font-family-mono);
+  font-size: var(--lbee-font-size-code);
+}
+
+/*
+ * Inline code outside of .lbee-code-block.
+ *
+ * The two custom properties are how a tinted message lends its hue to the
+ * chips inside it: Alert, Toast and Inline Message each set them from
+ * their own text colour, so a <code> in a blue notice reads blue instead
+ * of dropping a neutral grey tile into coloured prose. Nothing else sets
+ * them, and the fallbacks are what every other inline code on the page
+ * gets — the tint is opt-in by the container, not a global change here.
+ */
+:not(pre) > code {
+  background: var(--lbee-inline-chip-bg-clr, var(--lbee-surface-bg-clr-sunken));
+  border: 1px solid var(--lbee-inline-chip-brd-clr, var(--lbee-brd-clr-subtle));
+  border-radius: var(--lbee-radius-sm);
+  padding: 0.1em 0.35em;
+}
+
+/* Focus ------------------------------------------------------------ */
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--lbee-focus-ring);
+  border-radius: var(--lbee-radius-sm);
+}
+
+/* Forced colors ------------------------------------------------------ */
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}

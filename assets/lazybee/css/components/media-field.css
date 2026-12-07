@@ -1,0 +1,287 @@
+/*
+ * Lazybee Design System — Media Field
+ * Specification: /specifications/v1.0/components/forms/media-field.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-media-field-bg-clr(-active)
+ *   --lbee-media-field-brd-clr(-hover|-active)
+ *   --lbee-media-field-icon-clr
+ *   --lbee-media-field-meta-txt-clr
+ *   --lbee-media-field-preview-bg-clr
+ *   --lbee-media-field-frame-size  (--sm | --lg | --xl set it)
+ *   --lbee-media-field-frame-ratio
+ *
+ * One image or one video, with a preview. The only file control in the
+ * system that renders what was chosen, and therefore the only one that
+ * can refuse a file for being 200px wide.
+ *
+ * Two sources, one component: on a real file input (the frame is its
+ * <label>, so the picker opens and the drop works with no JavaScript),
+ * or against a host's own picker (the frame is a <button> and the value
+ * is a hidden input). Behaviour is lazybee.mediaField.
+ */
+
+.lbee-media-field {
+  --lbee-media-field-bg-clr: var(--lbee-surface-bg-clr-subtle);
+  /* The brand's subtle tint while a file hovers — the same judgement
+     Dropzone and the choice card make: brand, not meaning. */
+  --lbee-media-field-bg-clr-active: var(--lbee-clr-status-danger-subtle);
+  --lbee-media-field-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-media-field-brd-clr-hover: var(--lbee-brd-clr-strong);
+  --lbee-media-field-brd-clr-active: var(--lbee-clr-action-primary-default);
+  --lbee-media-field-icon-clr: var(--lbee-txt-clr-muted);
+  --lbee-media-field-meta-txt-clr: var(--lbee-txt-clr-muted);
+  /* What a transparent PNG is seen against. A token because a logo that
+     disappears in dark mode is the commonest bug this component has. */
+  --lbee-media-field-preview-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-media-field-frame-size: 7.5rem;
+  --lbee-media-field-frame-ratio: 1;
+
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--lbee-space-16);
+}
+
+/*
+ * The input stays in the document and in the tab order; only its pixels
+ * go. The same recipe as .lbee-visually-hidden, restated so the component
+ * does not depend on a utility class being present on the host, and so
+ * the input's focus can be shown on the frame instead.
+ */
+.lbee-media-field__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Picker mode: the value is a hidden input and has no pixels at all. */
+.lbee-media-field__input[type="hidden"] {
+  display: none;
+}
+
+/* The frame ------------------------------------------------------------ *
+ *
+ * A <label> in input mode, a <button> in picker mode. Both are styled
+ * from the same rule: what differs is which element the browser gives
+ * focus to, and both show it here.
+ */
+
+.lbee-media-field__frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  block-size: var(--lbee-media-field-frame-size);
+  aspect-ratio: var(--lbee-media-field-frame-ratio);
+  /* Never wider than what holds it: at --xl --wide the ratio asks for
+     22rem, and a frame that cannot shrink would push the field out of a
+     narrow card. The preview is object-fit: cover, so a frame the ratio
+     did not get keeps a filled picture.
+
+     min-inline-size: 0 is what makes the cap work at all. A flex item's
+     automatic minimum size is its content-based minimum, and for a box
+     with a definite block size and an aspect ratio that minimum *is*
+     the ratio's width — it would win against max-inline-size and the
+     frame would overflow anyway. */
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0;
+  overflow: hidden;
+  /* Dashed while empty, solid once filled: the dashes say "nothing here
+     yet", and a filled frame is a picture, not a slot. */
+  border: 2px dashed var(--lbee-media-field-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-media-field-bg-clr);
+  color: var(--lbee-media-field-icon-clr);
+  cursor: pointer;
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    background-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-media-field__frame:hover {
+  border-color: var(--lbee-media-field-brd-clr-hover);
+}
+
+.lbee-media-field[data-lbee-media-field-filled] .lbee-media-field__frame {
+  border-style: solid;
+  background: var(--lbee-media-field-preview-bg-clr);
+}
+
+/* A file is over it. Written by the script; the attribute is the whole
+   of the state, so a host can read it too. */
+.lbee-media-field[data-lbee-media-field-active] .lbee-media-field__frame {
+  border-style: solid;
+  border-color: var(--lbee-media-field-brd-clr-active);
+  background: var(--lbee-media-field-bg-clr-active);
+}
+
+/* The input has focus (input mode), or the frame itself does (picker
+   mode). The ring is drawn on the frame either way, because that is the
+   box the user sees. */
+.lbee-media-field:has(.lbee-media-field__input:focus-visible) .lbee-media-field__frame,
+.lbee-media-field__frame:focus-visible {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-media-field:has(.lbee-media-field__input:disabled) .lbee-media-field__frame,
+.lbee-media-field__frame:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lbee-media-field--wide {
+  --lbee-media-field-frame-ratio: 16 / 9;
+}
+
+/* Sizes ---------------------------------------------------------------- *
+ *
+ * One token, four values, exactly as Avatar does it: only the frame's
+ * block size changes, and --wide's aspect ratio takes the width from it.
+ * A step of 2.5rem, so the four are told apart at a glance rather than
+ * by measuring.
+ */
+
+.lbee-media-field--sm {
+  --lbee-media-field-frame-size: 5rem;
+}
+
+.lbee-media-field--lg {
+  --lbee-media-field-frame-size: 10rem;
+}
+
+.lbee-media-field--xl {
+  --lbee-media-field-frame-size: 12.5rem;
+}
+
+.lbee-media-field--round .lbee-media-field__frame {
+  border-radius: var(--lbee-radius-full);
+}
+
+.lbee-media-field__placeholder {
+  display: grid;
+  place-items: center;
+}
+
+.lbee-media-field__placeholder .lbee-icon {
+  inline-size: var(--lbee-icon-size-xl);
+  block-size: var(--lbee-icon-size-xl);
+  color: var(--lbee-media-field-icon-clr);
+}
+
+/*
+ * The preview fills the frame and is cropped, never letterboxed: a
+ * thumbnail with bars around it reads as a broken image, and the exact
+ * dimensions are stated in words on the meta line anyway.
+ */
+.lbee-media-field__preview {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  background: var(--lbee-media-field-preview-bg-clr);
+}
+
+/* A file has been chosen and is being decoded to find out how big it is.
+   On a large image that is visible, so it is a state. */
+.lbee-media-field[data-lbee-media-field-busy] .lbee-media-field__frame {
+  cursor: progress;
+}
+
+.lbee-media-field__busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--lbee-surface-bg-clr-default) 70%, transparent);
+}
+
+/* The body ------------------------------------------------------------- */
+
+.lbee-media-field__body {
+  /* Wraps under the frame when the container cannot hold both. A basis
+     rather than a container query: the field is as likely to sit in a
+     Drawer or a Repeater row as in a full-width form, and flex already
+     measures the container it is in. */
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-8);
+}
+
+.lbee-media-field__name {
+  margin: 0;
+  overflow: hidden;
+  color: var(--lbee-txt-clr-primary);
+  font-size: var(--lbee-font-size-body-sm);
+  font-weight: var(--lbee-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lbee-media-field__meta {
+  margin: calc(-1 * var(--lbee-space-4)) 0 0;
+  color: var(--lbee-media-field-meta-txt-clr);
+  font-size: var(--lbee-font-size-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.lbee-media-field__name:empty,
+.lbee-media-field__meta:empty {
+  display: none;
+}
+
+.lbee-media-field__hint {
+  margin: 0;
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+}
+
+.lbee-media-field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lbee-space-8);
+}
+
+/* What was accepted, and why something was refused. Visible, not only
+   audible: a refusal is the one thing the user has to know. */
+.lbee-media-field__status {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+}
+
+.lbee-media-field__status:empty {
+  display: none;
+}
+
+.lbee-media-field[aria-invalid="true"] .lbee-media-field__status,
+.lbee-media-field:has(.lbee-media-field__input[aria-invalid="true"]) .lbee-media-field__status {
+  color: var(--lbee-clr-status-danger-txt);
+}
+
+@media (forced-colors: active) {
+  .lbee-media-field__frame {
+    border-color: CanvasText;
+  }
+
+  .lbee-media-field[data-lbee-media-field-active] .lbee-media-field__frame {
+    border-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-media-field__frame {
+    transition: none;
+  }
+}

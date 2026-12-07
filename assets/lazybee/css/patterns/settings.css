@@ -1,0 +1,155 @@
+/*
+ * Lazybee Design System — Settings pattern
+ * Specification: /specifications/v1.0/patterns/settings.md
+ *
+ * Layout only. Every visible thing on a settings screen is an existing
+ * component — Card, Field, Switch, Table, Alert, Badge, Search,
+ * Navigation Item — and this file adds none of their looks. It supplies
+ * the two-column screen and the section rhythm, nothing else.
+ *
+ * The section navigation is built from Navigation Item rather than from
+ * Sidebar: Sidebar is the *host's* primary navigation and takes its
+ * layout mode from :root, so a second one nested inside a page would
+ * collapse to a rail whenever the host's did. See settings.md,
+ * "Findability".
+ */
+
+.lbee-settings {
+  /*
+   * Where the sticky navigation pins. It has to clear whatever is fixed
+   * above it, or it slides underneath: the App Shell's topbar is 3.5rem,
+   * plus a gap so the column does not touch it. A host with different
+   * chrome overrides this rather than the rule that uses it — the same
+   * arrangement Sidebar has with --lbee-sidebar-offset.
+   */
+  --lbee-settings-nav-offset: calc(3.5rem + var(--lbee-space-24));
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lbee-space-32);
+}
+
+/*
+ * The section navigation column. Sticky so it stays reachable on a long
+ * section — the whole point of moving from Tabs to a side navigation is
+ * that the sections stay visible, which a column that scrolls away
+ * defeats.
+ */
+.lbee-settings__nav {
+  flex: none;
+  width: 15rem;
+  position: sticky;
+  inset-block-start: var(--lbee-settings-nav-offset);
+}
+
+.lbee-settings__nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * The content column keeps its own readable cap, independent of the
+ * navigation beside it (settings.md, "Responsive behavior"). Without it a
+ * wide window stretches every text field across the full row, which is
+ * both hard to scan and a lie about how much input is expected — a field
+ * for a domain name should not be a thousand pixels wide.
+ *
+ * --lbee-container-max-md is the system's readable measure, the same cap
+ * .lbee-prose uses for body text.
+ */
+.lbee-settings__main {
+  flex: 1;
+  min-width: 0;
+  max-width: var(--lbee-container-max-md);
+}
+
+/*
+ * Shown by lazybee.search when a term matches nothing. Without it the
+ * screen just empties out, which reads as breakage rather than as an
+ * answer.
+ */
+.lbee-settings__empty {
+  padding: var(--lbee-space-40) 0;
+  color: var(--lbee-txt-clr-muted);
+  text-align: center;
+}
+
+/* One section: a heading and the Cards that belong to it. */
+
+.lbee-settings__section + .lbee-settings__section {
+  margin-block-start: var(--lbee-space-40);
+}
+
+.lbee-settings__section-header {
+  margin-block-end: var(--lbee-space-16);
+}
+
+.lbee-settings__section-header > p {
+  margin-block-start: var(--lbee-space-4);
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-settings__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-16);
+}
+
+/*
+ * The save bar. Sticky at the bottom edge, because one screen is one save
+ * unit (settings.md, "Save semantics") and a user who has changed
+ * something eight sections down must not have to find the button.
+ */
+.lbee-settings__actions {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-12);
+  margin-block-start: var(--lbee-space-32);
+  padding: var(--lbee-space-16) 0;
+  border-block-start: 1px solid var(--lbee-brd-clr-default);
+  background: var(--lbee-bg-clr-default);
+}
+
+.lbee-settings__actions-note {
+  margin-inline-start: auto;
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-label);
+}
+
+/*
+ * Below the layout's own threshold the navigation moves above the
+ * content instead of beside it (settings.md, "Responsive behavior") and
+ * scrolls horizontally rather than wrapping — the same treatment the
+ * Tabs row gets, for the same reason.
+ */
+@media (max-width: 767.98px) {
+  .lbee-settings {
+    flex-direction: column;
+    gap: var(--lbee-space-16);
+  }
+
+  .lbee-settings__nav {
+    position: static;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .lbee-settings__nav-list {
+    flex-direction: row;
+  }
+
+  .lbee-settings__nav-list .lbee-nav-item {
+    white-space: nowrap;
+  }
+
+  .lbee-settings__main {
+    width: 100%;
+  }
+}

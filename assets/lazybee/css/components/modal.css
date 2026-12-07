@@ -1,0 +1,229 @@
+/*
+ * Lazybee Design System — Modal
+ * Specification: /specifications/v1.0/components/feedback/modal.md
+ *
+ * Native <dialog> + showModal(): top-layer rendering, native focus
+ * containment, and ::backdrop come from the platform. The root carries no
+ * padding of its own — header/body/footer slots manage their own padding,
+ * mirroring Card. The entrance/exit transition is driven by JavaScript
+ * toggling .lbee-modal--visible (see lazybee.modal in src/js/lazybee.js),
+ * matching the class-toggle transition pattern used by the App Shell
+ * drawer rather than @starting-style, for broader browser support.
+ */
+
+.lbee-modal {
+  --lbee-modal-pad-inline: var(--lbee-space-24);
+
+  --lbee-modal-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-modal-brd-clr: var(--lbee-brd-clr-default);
+  /*
+   * The panel's own material, distinct from the scrim's below — this is
+   * what the surface is made of, that is what is behind it. Opaque by
+   * default: a Modal holds a form, a table, a paragraph of consequence,
+   * and glass under running text buys atmosphere at the cost of the one
+   * thing the surface exists to carry. Confirm Dialog opts in, because
+   * it holds one sentence and two buttons; Drawer deliberately does not.
+   */
+  --lbee-modal-surface-backdrop: none;
+
+  position: fixed;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  width: min(calc(100% - var(--lbee-space-32)), var(--lbee-modal-max-w, 28rem));
+  max-height: calc(100dvh - var(--lbee-space-64));
+  padding: 0;
+  overflow: clip;
+  background: var(--lbee-modal-bg-clr);
+  -webkit-backdrop-filter: var(--lbee-modal-surface-backdrop);
+  backdrop-filter: var(--lbee-modal-surface-backdrop);
+  border: 1px solid var(--lbee-modal-brd-clr);
+  border-radius: var(--lbee-radius-lg);
+  box-shadow: var(--lbee-shadow-lg);
+  opacity: 0;
+  transform: scale(0.96) translateY(var(--lbee-space-8));
+  transition: opacity var(--lbee-duration-standard) var(--lbee-ease-standard),
+    transform var(--lbee-duration-standard) var(--lbee-ease-standard);
+}
+
+.lbee-modal--visible {
+  opacity: 1;
+  transform: none;
+}
+
+/*
+ * A closed dialog takes no space and no clicks. `display: flex` above
+ * outranks the browser's own `dialog:not([open]) { display: none }`, so a
+ * closed Modal (or Drawer, Command Palette) sat invisible at its place in
+ * the flow and swallowed clicks there. lazybee.modal removes `open` only
+ * after the exit transition, so hiding here never cuts that fade short.
+ */
+.lbee-modal:not([open]) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/*
+ * The scrim: dimmed *and* blurred, one material from one token pair.
+ *
+ * Dimming alone flattens the page behind into a grey slab, and a slab
+ * carries no information — the point of a scrim is not "there is
+ * something in the way" but "the page you came from is still there, and
+ * not the thing to look at". Out of focus says that; darker does not.
+ *
+ * This reaches every Modal-based component, Drawer and Confirm Dialog
+ * included, because both carry .lbee-modal. That is deliberate: the scrim
+ * is Modal's, and a drawer's backdrop should not be a different material
+ * from a dialog's. Whether the *panel* is glass is a separate question,
+ * answered per component.
+ */
+.lbee-modal::backdrop {
+  --lbee-modal-backdrop-bg-clr: var(--lbee-clr-overlay);
+  --lbee-modal-backdrop-filter: var(--lbee-overlay-backdrop);
+
+  background: var(--lbee-modal-backdrop-bg-clr);
+  opacity: 0;
+  transition: opacity var(--lbee-duration-standard) var(--lbee-ease-standard);
+}
+
+/*
+ * The filter is on the visible state only, not transitioned with the
+ * opacity. backdrop-filter does not interpolate from "no filter" — it
+ * would pop in at full strength on the first frame while the dim was
+ * still fading, which reads as a flicker rather than as a fade. Applied
+ * when the class lands, it appears together with the dim it belongs to.
+ */
+.lbee-modal--visible::backdrop {
+  opacity: 1;
+  -webkit-backdrop-filter: var(--lbee-modal-backdrop-filter);
+  backdrop-filter: var(--lbee-modal-backdrop-filter);
+}
+
+.lbee-modal--sm {
+  --lbee-modal-max-w: 22rem;
+}
+
+.lbee-modal--lg {
+  --lbee-modal-max-w: 40rem;
+}
+
+.lbee-modal__header {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-12);
+  padding-inline: var(--lbee-modal-pad-inline);
+  padding-block-start: var(--lbee-modal-pad-inline);
+}
+
+.lbee-modal__title {
+  flex: 1 1 auto;
+  font-size: var(--lbee-font-size-h5);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-modal__close {
+  flex: none;
+}
+
+.lbee-modal__body {
+  --lbee-modal-body-txt-clr: var(--lbee-txt-clr-secondary);
+
+  padding-inline: var(--lbee-modal-pad-inline);
+  padding-block: calc(var(--lbee-modal-pad-inline) / 2);
+  overflow-y: auto;
+  color: var(--lbee-modal-body-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-modal__footer {
+  --lbee-modal-footer-bg-clr: var(--lbee-bg-clr-subtle);
+
+  margin-block-start: auto;
+  padding-inline: var(--lbee-modal-pad-inline);
+  padding-block: var(--lbee-modal-pad-inline);
+  background: var(--lbee-modal-footer-bg-clr);
+}
+
+/*
+ * Ink by default: the inverted panel Popover has — dark on a light page,
+ * light on a dark one. Opaque, like every Modal. Roles are restated on
+ * the panel so header, body, footer and the controls in them all follow.
+ *
+ *   --plain  opts out: the page's own surface, for a dialog that holds a
+ *            longer form or a table, where a full page of ink is hard
+ *            work to read.
+ *   --ink    kept as a no-op alias from before ink was the default.
+ *
+ * Drawer carries .lbee-modal too and is excluded: it is a side panel of
+ * the page, not a dialog in front of it.
+ */
+.lbee-modal:not(.lbee-modal--plain, .lbee-drawer) {
+  --lbee-modal-bg-clr: var(--lbee-inverse-bg-clr);
+  --lbee-modal-brd-clr: var(--lbee-inverse-brd-clr);
+  --lbee-txt-clr-primary: var(--lbee-inverse-txt-clr);
+  --lbee-txt-clr-secondary: color-mix(in srgb, var(--lbee-inverse-txt-clr) 78%, var(--lbee-inverse-bg-clr));
+  --lbee-txt-clr-muted: color-mix(in srgb, var(--lbee-inverse-txt-clr) 64%, var(--lbee-inverse-bg-clr));
+  --lbee-surface-bg-clr-sunken: color-mix(in srgb, var(--lbee-inverse-txt-clr) 14%, var(--lbee-inverse-bg-clr));
+  --lbee-bg-clr-subtle: color-mix(in srgb, var(--lbee-inverse-txt-clr) 7%, var(--lbee-inverse-bg-clr));
+  --lbee-brd-clr-subtle: color-mix(in srgb, var(--lbee-inverse-txt-clr) 20%, var(--lbee-inverse-bg-clr));
+  --lbee-brd-clr-default: color-mix(in srgb, var(--lbee-inverse-txt-clr) 28%, var(--lbee-inverse-bg-clr));
+  --lbee-clr-action-secondary-default: color-mix(in srgb, var(--lbee-inverse-txt-clr) 10%, var(--lbee-inverse-bg-clr));
+  --lbee-clr-action-secondary-hover: color-mix(in srgb, var(--lbee-inverse-txt-clr) 18%, var(--lbee-inverse-bg-clr));
+  --lbee-clr-action-secondary-active: color-mix(in srgb, var(--lbee-inverse-txt-clr) 24%, var(--lbee-inverse-bg-clr));
+  --lbee-clr-action-ghost-hover: color-mix(in srgb, var(--lbee-inverse-txt-clr) 12%, transparent);
+  --lbee-clr-action-ghost-active: color-mix(in srgb, var(--lbee-inverse-txt-clr) 18%, transparent);
+
+  color: var(--lbee-inverse-txt-clr);
+}
+
+/* A primary Button turns into the page's surface colour, as in Popover,
+   so it stands out against the ink. */
+.lbee-modal:not(.lbee-modal--plain, .lbee-drawer) .lbee-button:not(.lbee-button--secondary, .lbee-button--ghost, .lbee-button--danger) {
+  --lbee-button-bg-clr: var(--lbee-inverse-txt-clr);
+  --lbee-button-bg-clr-hover: var(--lbee-inverse-txt-clr);
+  --lbee-button-bg-clr-active: var(--lbee-inverse-txt-clr);
+  --lbee-button-txt-clr: var(--lbee-inverse-bg-clr);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-modal {
+    transform: none;
+  }
+}
+
+/*
+ * Reduced transparency: the scrim keeps its dim and loses its blur, and
+ * any Modal variant that opted into glass falls back to the opaque
+ * surface. The user has asked not to have translucent, blurred material
+ * — honouring that on the panel while leaving the whole page smeared
+ * behind it would answer half the request.
+ *
+ * The dim stays: it is not transparency in the sense being opted out of,
+ * it is the thing that separates the dialog from the page, and removing
+ * it would leave a modal floating on live content with no boundary.
+ */
+@media (prefers-reduced-transparency: reduce) {
+  .lbee-modal {
+    --lbee-modal-bg-clr: var(--lbee-surface-bg-clr-default);
+    --lbee-modal-surface-backdrop: none;
+  }
+
+  .lbee-modal::backdrop {
+    --lbee-modal-backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .lbee-modal {
+    /* A forced palette replaces the surface anyway; the filter would only
+       cost compositing for an effect that cannot show. */
+    --lbee-modal-surface-backdrop: none;
+
+    border-color: CanvasText;
+  }
+
+  .lbee-modal::backdrop {
+    --lbee-modal-backdrop-filter: none;
+  }
+}

@@ -1,0 +1,171 @@
+/*
+ * Lazybee Design System — Combobox
+ * Specification: /specifications/v1.0/components/forms/combobox.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-combobox-toggle-txt-clr(-hover)
+ *   --lbee-combobox-list-bg-clr
+ *   --lbee-combobox-list-brd-clr
+ *   --lbee-combobox-list-shadow
+ *   --lbee-combobox-list-max-block-size
+ *   --lbee-combobox-option-txt-clr(-disabled)
+ *   --lbee-combobox-option-bg-clr-active
+ *
+ * A text input with a filtered list under it. The input IS `.lbee-input`
+ * — the box, its states and its tokens are Text Input's, the same way
+ * Search extends it — and this file adds the toggle at the trailing end
+ * and the list. The list takes the menu surface's values (raised
+ * background, default border, md shadow) so a list of options and a list
+ * of actions read as the same kind of thing floating over the page.
+ *
+ * Behaviour is lazybee.combobox.
+ */
+
+.lbee-combobox {
+  --lbee-combobox-toggle-txt-clr: var(--lbee-txt-clr-muted);
+  --lbee-combobox-toggle-txt-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-combobox-list-bg-clr: var(--lbee-surface-bg-clr-raised);
+  --lbee-combobox-list-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-combobox-list-shadow: var(--lbee-shadow-md);
+  --lbee-combobox-list-max-block-size: 16rem;
+  --lbee-combobox-option-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-combobox-option-txt-clr-disabled: var(--lbee-txt-clr-disabled);
+  --lbee-combobox-option-bg-clr-active: var(--lbee-clr-action-ghost-hover);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* Room for the toggle, computed from the same tokens that size it. */
+.lbee-combobox .lbee-input {
+  padding-inline-end: calc(var(--lbee-space-12) + var(--lbee-icon-size-md) + var(--lbee-space-4));
+}
+
+/*
+ * The chevron. tabindex="-1" in the markup: it is a pointer affordance
+ * for what ArrowDown already does from the keyboard, and a second tab
+ * stop for the same field would be one stop too many.
+ */
+.lbee-combobox__toggle {
+  position: absolute;
+  inset-inline-end: var(--lbee-space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lbee-radius-sm);
+  background: transparent;
+  color: var(--lbee-combobox-toggle-txt-clr);
+  cursor: pointer;
+  transition: color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-combobox__toggle:hover {
+  color: var(--lbee-combobox-toggle-txt-clr-hover);
+}
+
+.lbee-combobox__toggle .lbee-icon {
+  width: var(--lbee-icon-size-md);
+  height: var(--lbee-icon-size-md);
+  transition: transform var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+/* The chevron turns while the list is open — the same tell a native
+   select's arrow gives, and readable without the list being seen. */
+.lbee-combobox:has([aria-expanded="true"]) .lbee-combobox__toggle .lbee-icon {
+  transform: rotate(180deg);
+}
+
+.lbee-combobox:has(.lbee-input:disabled) .lbee-combobox__toggle {
+  color: var(--lbee-txt-clr-disabled);
+  cursor: not-allowed;
+}
+
+/* The list ------------------------------------------------------------ */
+
+.lbee-combobox__listbox {
+  /* Viewport coordinates, written by lazybee.combobox when the list opens
+     — see the top-layer note in lazybee.js. A list that opens inside a
+     Card or a scrolling wrapper was clipped to it before. */
+  position: fixed;
+  inset: auto;
+  inline-size: 100%;
+  max-block-size: var(--lbee-combobox-list-max-block-size);
+  margin: 0;
+  padding: var(--lbee-space-4);
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--lbee-combobox-list-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-combobox-list-bg-clr);
+  box-shadow: var(--lbee-combobox-list-shadow);
+}
+
+.lbee-combobox__listbox[hidden] {
+  display: none;
+}
+
+.lbee-combobox__option {
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border-radius: var(--lbee-radius-sm);
+  color: var(--lbee-combobox-option-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  line-height: var(--lbee-line-height-snug);
+  cursor: pointer;
+}
+
+.lbee-combobox__option:hover {
+  background: var(--lbee-combobox-option-bg-clr-active);
+}
+
+/*
+ * The highlighted option. Focus stays in the input — this is the ARIA
+ * list-autocomplete pattern, where aria-activedescendant points here —
+ * so the highlight has to be drawn by state, not by :focus. The inset
+ * ring is the same one a focused menu item gets, so the keyboard user
+ * sees one language for "this is where you are" across the system.
+ */
+.lbee-combobox__option[aria-selected="true"] {
+  background: var(--lbee-combobox-option-bg-clr-active);
+  box-shadow: inset 0 0 0 2px var(--lbee-clr-focus-ring);
+}
+
+.lbee-combobox__option[aria-disabled="true"] {
+  color: var(--lbee-combobox-option-txt-clr-disabled);
+  cursor: not-allowed;
+}
+
+.lbee-combobox__option[aria-disabled="true"]:hover {
+  background: transparent;
+}
+
+.lbee-combobox__group-label {
+  padding: var(--lbee-space-8) var(--lbee-space-12) var(--lbee-space-4);
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+/* "Nothing matches" — the host's words, this component's place for them. */
+.lbee-combobox__empty {
+  margin: 0;
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+@media (forced-colors: active) {
+  .lbee-combobox__listbox {
+    border-color: CanvasText;
+  }
+
+  .lbee-combobox__option[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

@@ -1,0 +1,72 @@
+/*
+ * Lazybee Design System — Stat Card
+ * Specification: /specifications/v1.0/components/data-display/stat-card.md
+ */
+
+.lbee-stat-card {
+  /* The same glass material as Card, from the same semantic pair — a
+     stat card sits next to cards in a dashboard and would read as a
+     different kind of surface if it stayed opaque. */
+  --lbee-stat-card-bg-clr: var(--lbee-surface-bg-clr-glass);
+  --lbee-stat-card-backdrop: var(--lbee-surface-backdrop-glass);
+  /* The theme's card frame where it sets one, like Card. */
+  --lbee-stat-card-brd-clr: var(--lbee-card-frame, var(--lbee-brd-clr-default));
+  --lbee-stat-card-label-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-stat-card-hint-txt-clr: var(--lbee-txt-clr-muted);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-4);
+  padding: var(--lbee-space-16) var(--lbee-space-24);
+  background: var(--lbee-stat-card-bg-clr);
+  -webkit-backdrop-filter: var(--lbee-stat-card-backdrop);
+  backdrop-filter: var(--lbee-stat-card-backdrop);
+  border: 1px solid var(--lbee-stat-card-brd-clr);
+  border-radius: var(--lbee-radius-lg);
+}
+
+.lbee-stat-card__label {
+  font-size: var(--lbee-font-size-label);
+  color: var(--lbee-stat-card-label-txt-clr);
+}
+
+.lbee-stat-card__value {
+  /* The figure is what the card is for: h1 size, light weight in themes
+     that set one (--lbee-font-weight-figure), so it reads big, not heavy. */
+  font-size: var(--lbee-stat-card-value-size, var(--lbee-font-size-h1));
+  font-weight: var(--lbee-font-weight-figure);
+  letter-spacing: var(--lbee-letter-spacing-figure);
+  line-height: var(--lbee-line-height-tight);
+  letter-spacing: var(--lbee-letter-spacing-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.lbee-stat-card__hint {
+  font-size: var(--lbee-font-size-caption);
+  color: var(--lbee-stat-card-hint-txt-clr);
+}
+
+/*
+ * Trend slot: an optional Sparkline between the value and the hint (see
+ * data-graphics/sparkline.md). It gets a little more room above it than
+ * the card's own gap — the number is the headline and the shape is a
+ * footnote to it, and at four pixels apart they read as one block.
+ */
+
+.lbee-stat-card > .lbee-chart--spark {
+  margin-block-start: var(--lbee-space-4);
+}
+
+/*
+ * A Sparkline draws its end dot with a ring in the surface colour, and
+ * the surface behind it here is this card — not the page. The override
+ * has to sit on the chart's own selector rather than on .lbee-stat-card:
+ * .lbee-chart declares --lbee-chart-gap-clr itself, and a declaration on the
+ * element always beats one inherited from its parent, so the value set
+ * on the card would never reach it. In dark mode that left the ring
+ * painted in the page's opaque colour, a visible halo around the dot.
+ */
+
+.lbee-stat-card > .lbee-chart {
+  --lbee-chart-gap-clr: var(--lbee-stat-card-bg-clr);
+}

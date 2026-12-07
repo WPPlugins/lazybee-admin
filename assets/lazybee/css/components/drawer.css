@@ -1,0 +1,135 @@
+/*
+ * Lazybee Design System — Drawer
+ * Specification: /specifications/v1.0/components/feedback/drawer.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-drawer-size
+ *
+ * A Drawer IS a Modal, anchored to an edge. The root carries both
+ * .lbee-modal and .lbee-drawer, so the native <dialog> basis, ::backdrop,
+ * focus containment, the header/body/footer slots and lazybee.modal's
+ * open/close transition all come from components/modal.css unchanged.
+ * This file overrides geometry and entrance direction, nothing else —
+ * which is also why there is no lazybee.drawer.
+ *
+ * Requires components/modal.css to be imported first.
+ */
+
+.lbee-drawer {
+  --lbee-drawer-size: 24rem;
+
+  /*
+   * Opaque, deliberately — Modal's default, restated here because it is
+   * a decision and not an omission.
+   *
+   * Confirm Dialog and Popover took glass in 1.25.0 and a drawer did
+   * not, which is a judgement about what the surface holds rather than
+   * about how it opens. A drawer is a full-height working surface: forms,
+   * filters, a detail record, content the user reads and edits at length.
+   * Glass under that is atmosphere charged against legibility.
+   *
+   * It also runs the length of the viewport. A confirm dialog is a small
+   * plate floating near the middle, with the blurred page visible all
+   * around it — that framing is what makes the material read as material.
+   * A drawer meets two screen edges and a third for most of its height,
+   * so a translucent one stops looking like a pane over the page and
+   * starts looking like the page has gone half-transparent.
+   *
+   * Its *scrim* is blurred like every other Modal's — see modal.css.
+   * That is the part that says the page is still there.
+   */
+  --lbee-modal-surface-backdrop: none;
+
+  /* margin: auto centres a Modal; a drawer is pinned to its edge
+     instead, and each edge modifier sets its own inset. */
+  margin: 0;
+  max-block-size: none;
+  border-radius: 0;
+}
+
+.lbee-drawer--wide {
+  --lbee-drawer-size: 36rem;
+}
+
+/* Inline edges ------------------------------------------------------ *
+ *
+ * Capped at 100% - space.32 so a narrow viewport always keeps a sliver
+ * of backdrop visible. That sliver is what tells the user the page is
+ * still there and gives them somewhere to click to dismiss; a drawer
+ * that reaches both edges is a full-screen dialog wearing the wrong
+ * name.
+ */
+
+.lbee-drawer--start,
+.lbee-drawer--end {
+  inline-size: min(var(--lbee-drawer-size), calc(100% - var(--lbee-space-32)));
+  block-size: 100dvh;
+}
+
+.lbee-drawer--end {
+  inset-block: 0;
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  transform: translateX(100%);
+}
+
+.lbee-drawer--start {
+  inset-block: 0;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  transform: translateX(-100%);
+}
+
+/*
+ * Logical properties do the RTL work, but `transform: translateX` is
+ * physical — in RTL the start edge is on the right, so the panel has to
+ * slide the other way or it enters from off the wrong side.
+ */
+[dir="rtl"] .lbee-drawer--end {
+  transform: translateX(-100%);
+}
+
+[dir="rtl"] .lbee-drawer--start {
+  transform: translateX(100%);
+}
+
+/* Bottom edge ------------------------------------------------------- */
+
+.lbee-drawer--bottom {
+  inline-size: 100%;
+  /* dvh, not vh: measured against a mobile browser's collapsing toolbar
+     a vh-sized sheet is taller than the visible viewport. Capped at 90%
+     so it never reads as a full-screen dialog. */
+  block-size: min(var(--lbee-drawer-size), 90dvh);
+  max-inline-size: none;
+  inset-block-start: auto;
+  inset-block-end: 0;
+  inset-inline: 0;
+  transform: translateY(100%);
+  border-start-start-radius: var(--lbee-radius-lg);
+  border-start-end-radius: var(--lbee-radius-lg);
+}
+
+/*
+ * The visible state. Modal's own .lbee-modal--visible rule sets
+ * `transform: none`, which is already what every edge here needs — but
+ * .lbee-drawer--* sets transform at equal specificity and drawer.css is
+ * imported after modal.css, so without restating it the closed
+ * transform would win and the drawer would never appear.
+ */
+.lbee-modal--visible.lbee-drawer--start,
+.lbee-modal--visible.lbee-drawer--end,
+.lbee-modal--visible.lbee-drawer--bottom,
+[dir="rtl"] .lbee-modal--visible.lbee-drawer--start,
+[dir="rtl"] .lbee-modal--visible.lbee-drawer--end {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Matches Modal: no slide, the panel simply appears. */
+  .lbee-drawer--start,
+  .lbee-drawer--end,
+  .lbee-drawer--bottom {
+    transform: none;
+  }
+}

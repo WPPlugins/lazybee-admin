@@ -1,0 +1,106 @@
+/**
+ * Layout of the Lazybee settings screens.
+ *
+ * Shared by the family screens and each plugin's settings page. Uses Design
+ * System tokens only and defines no colours or fonts of its own.
+ *
+ * @package Lazybee\Core
+ * @since   2.17.0
+ */
+
+/* The page background and the reset of the admin wrappers come with the
+   Design System class .lbee-screen on the body element. */
+
+.lazybee-settings .lbee-plugin-page {
+	margin-block-start: var(--lbee-space-16);
+}
+
+.lazybee-settings .lbee-plugin-page__content {
+	margin-block-start: var(--lbee-space-16);
+	max-width: 100%;
+}
+
+/* With a sidebar the page wrapper has no top margin: the sticky sidebar
+   starts at the top edge of the wrapper. The spacing moves into the content
+   column. */
+.lazybee-settings .lbee-plugin-page:has(.lbee-wp-shell) {
+	margin-block-start: 0;
+}
+
+.lazybee-settings .lbee-wp-shell__main {
+	margin-block-start: 0;
+	/* More space below, to clear the admin footer. */
+	padding-block: var(--lbee-space-24) var(--lbee-space-48);
+}
+
+/* The top bar spans the full width, so it is pulled back over the padding
+   of the admin content area. It is sticky below the admin bar. */
+.lazybee-settings .lbee-topbar--wp {
+	margin-inline-start: -20px;
+	width: calc(100% + 20px);
+	position: sticky;
+	top: 32px;
+}
+
+/* The sidebar adds this height to its own sticky offset, which keeps it
+   below the sticky top bar. The value is the minimum height of the top bar. */
+.lazybee-settings {
+	--lbee-wp-topbar-height: 3.5rem;
+}
+
+@media screen and (max-width: 782px) {
+	.lazybee-settings .lbee-topbar--wp {
+		margin-inline-start: -10px;
+		width: calc(100% + 10px);
+		top: 46px;
+	}
+}
+
+/* Navigation entry of a section without a search match. It is dimmed by
+   opacity, so text and background fade together, and it stays clickable. */
+.lazybee-settings [data-lazybee-nomatch] {
+	opacity: 0.45;
+}
+
+.lazybee-settings [data-lazybee-nomatch]:hover,
+.lazybee-settings [data-lazybee-nomatch]:focus-visible {
+	opacity: 0.75;
+}
+
+/* The save row sticks to the bottom of the viewport. It is addressed by
+   its own class, so that no other cluster is affected. */
+.lazybee-settings .lazybee-submit {
+	position: sticky;
+	inset-block-end: 0;
+	z-index: var(--lbee-z-sticky);
+	margin-block-start: var(--lbee-space-8);
+	padding-block: var(--lbee-space-16);
+	background: var(--lbee-bg-clr-default);
+	border-block-start: 1px solid var(--lbee-brd-clr-subtle);
+}
+
+/* Section heading in the content column. It names the section also while
+   the sidebar is collapsed or closed. */
+.lazybee-settings .lazybee-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--lbee-space-4);
+}
+
+.lazybee-settings .lazybee-section__intro {
+	max-width: 65ch;
+	color: var(--lbee-txt-clr-secondary);
+	font-size: var(--lbee-font-size-body);
+}
+
+/* Overview: additional space above a heading, so it groups with the cards
+   that follow it. */
+.lbee-plugin-page__content > .lazybee-overview-heading {
+	margin-block-start: var(--lbee-space-16);
+}
+
+/* The row header of a switch matrix is the switch's label: it reads like
+   every other switch label, in body weight, not as a bold table header. */
+.lbee-table tr:has(> .lbee-table__cell--switch) > th[scope="row"] {
+	font-weight: var(--lbee-font-weight-regular);
+}

@@ -1,0 +1,19 @@
+{
+  "id": "heroicons",
+  "name": "Heroicons",
+  "version": "2.2.0",
+  "source": "https://github.com/tailwindlabs/heroicons",
+  "website": "https://heroicons.com",
+  "license": {
+    "type": "MIT",
+    "file": "LICENSE"
+  },
+  "variants": {
+    "outline": {
+      "grid": 24,
+      "style": "stroke",
+      "strokeWidth": 1.5,
+      "dir": "outline"
+    }
+  }
+}

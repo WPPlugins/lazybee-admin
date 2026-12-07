@@ -1,0 +1,217 @@
+/*
+ * Lazybee Design System — Dropzone
+ * Specification: /specifications/v1.0/components/forms/dropzone.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-dropzone-bg-clr(-active)
+ *   --lbee-dropzone-brd-clr(-hover|-active)
+ *   --lbee-dropzone-txt-clr
+ *   --lbee-dropzone-icon-clr
+ *   --lbee-dropzone-file-bg-clr
+ *   --lbee-dropzone-file-brd-clr
+ *
+ * A region files can be dropped on, wrapping a real file input. The
+ * input is visually hidden but present: it is the thing that submits,
+ * the thing the keyboard reaches, and the thing the label opens without
+ * any JavaScript at all. The label is the drop target because a label
+ * already opens its input on click — nothing to wire.
+ *
+ * Behaviour is lazybee.dropzone.
+ */
+
+.lbee-dropzone {
+  --lbee-dropzone-bg-clr: var(--lbee-surface-bg-clr-subtle);
+  /* The brand's subtle tint while a file hovers — same judgement as the
+     choice card's checked state: brand, not meaning. */
+  --lbee-dropzone-bg-clr-active: var(--lbee-clr-status-danger-subtle);
+  --lbee-dropzone-brd-clr: var(--lbee-brd-clr-strong);
+  --lbee-dropzone-brd-clr-hover: var(--lbee-txt-clr-secondary);
+  --lbee-dropzone-brd-clr-active: var(--lbee-clr-action-primary-default);
+  --lbee-dropzone-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-dropzone-icon-clr: var(--lbee-txt-clr-muted);
+  --lbee-dropzone-file-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-dropzone-file-brd-clr: var(--lbee-brd-clr-default);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-8);
+}
+
+/*
+ * The input stays in the document and in the tab order; only its pixels
+ * go. The same recipe as .lbee-visually-hidden, restated here so the
+ * component does not depend on a utility class being present on the
+ * host, and so the input's focus can be shown on the area instead.
+ */
+.lbee-dropzone__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lbee-dropzone__area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lbee-space-8);
+  padding: var(--lbee-space-32) var(--lbee-space-24);
+  border: 2px dashed var(--lbee-dropzone-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  /* Over the fill: a faint hatch where the theme asks for one
+     (--lbee-surface-pattern; none in base). */
+  background: var(--lbee-surface-pattern), var(--lbee-dropzone-bg-clr);
+  color: var(--lbee-dropzone-txt-clr);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    background-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-dropzone__area:hover {
+  border-color: var(--lbee-dropzone-brd-clr-hover);
+}
+
+/* A file is over it. Written by the script; the same attribute is the
+   whole of the state, so a host can read it too. */
+.lbee-dropzone[data-lbee-dropzone-active] .lbee-dropzone__area {
+  border-style: solid;
+  border-color: var(--lbee-dropzone-brd-clr-active);
+  background: var(--lbee-dropzone-bg-clr-active);
+}
+
+/* The input has focus; the area shows it. */
+.lbee-dropzone:has(.lbee-dropzone__input:focus-visible) .lbee-dropzone__area {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-dropzone:has(.lbee-dropzone__input:disabled) .lbee-dropzone__area {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lbee-dropzone__icon {
+  inline-size: var(--lbee-icon-size-xl);
+  block-size: var(--lbee-icon-size-xl);
+  color: var(--lbee-dropzone-icon-clr);
+}
+
+.lbee-dropzone__text {
+  font-size: var(--lbee-font-size-body-sm);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-dropzone__hint {
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+}
+
+/* The queue ------------------------------------------------------------ */
+
+.lbee-dropzone__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lbee-dropzone__list[hidden] {
+  display: none;
+}
+
+.lbee-dropzone__file {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border: 1px solid var(--lbee-dropzone-file-brd-clr);
+  border-radius: var(--lbee-radius-sm);
+  background: var(--lbee-dropzone-file-bg-clr);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-dropzone__file-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lbee-dropzone__file-size {
+  flex: none;
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.lbee-dropzone__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline-end: calc(-1 * var(--lbee-space-4));
+  padding: 0;
+  border: 0;
+  border-radius: var(--lbee-radius-sm);
+  background: transparent;
+  color: var(--lbee-txt-clr-secondary);
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-dropzone__remove:hover {
+  background: var(--lbee-clr-action-ghost-hover);
+  color: var(--lbee-txt-clr-primary);
+}
+
+.lbee-dropzone__remove:focus-visible {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-dropzone__remove .lbee-icon {
+  width: var(--lbee-icon-size-md);
+  height: var(--lbee-icon-size-md);
+}
+
+/* The count, and what was refused. Visible: a refused file is something
+   the user has to know about, not only hear about. Empty, it takes no
+   space. */
+.lbee-dropzone__status {
+  margin: 0;
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+}
+
+.lbee-dropzone__status:empty {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .lbee-dropzone__area {
+    border-color: CanvasText;
+  }
+
+  .lbee-dropzone[data-lbee-dropzone-active] .lbee-dropzone__area {
+    border-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-dropzone__area {
+    transition: none;
+  }
+}

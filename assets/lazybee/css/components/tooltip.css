@@ -1,0 +1,129 @@
+/*
+ * Lazybee Design System — Tooltip
+ * Specification: /specifications/v1.0/components/feedback/tooltip.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-tooltip-bg-clr
+ *   --lbee-tooltip-brd-clr
+ *   --lbee-tooltip-txt-clr
+ *   --lbee-tooltip-shadow
+ *   --lbee-tooltip-max-inline-size
+ *   --lbee-tooltip-z
+ *
+ * Show/hide is :hover and :focus-within — no JavaScript. lazybee.tooltip
+ * exists only to add Escape dismissal (WCAG 1.4.13), which CSS cannot
+ * express; without the script a tooltip still works, it just cannot be
+ * dismissed early.
+ *
+ * Distinct from .lbee-nav-item__tooltip, which is a rail-collapse
+ * affordance bound to [data-lbee-sidebar-collapsed]. Similar shape,
+ * different trigger, different problem.
+ */
+
+.lbee-tooltip {
+  --lbee-tooltip-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-tooltip-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-tooltip-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-tooltip-shadow: var(--lbee-shadow-md);
+  --lbee-tooltip-max-inline-size: 16rem;
+  --lbee-tooltip-z: var(--lbee-z-overlay);
+
+  /* Anchor for the bubble. inline-flex so the wrapper adds no baseline
+     shift or extra width around the control it wraps. */
+  position: relative;
+  display: inline-flex;
+}
+
+.lbee-tooltip__bubble {
+  position: absolute;
+  z-index: var(--lbee-tooltip-z);
+
+  /* visibility, not display:none — the aria-describedby reference must
+     stay resolvable even while the bubble is hidden. */
+  visibility: hidden;
+  opacity: 0;
+
+  max-inline-size: var(--lbee-tooltip-max-inline-size);
+  /* Fits the phrase instead of inheriting the trigger's width. */
+  inline-size: max-content;
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  border: 1px solid var(--lbee-tooltip-brd-clr);
+  border-radius: var(--lbee-radius-sm);
+  background: var(--lbee-tooltip-bg-clr);
+  box-shadow: var(--lbee-tooltip-shadow);
+  color: var(--lbee-tooltip-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  line-height: var(--lbee-line-height-snug);
+  text-align: start;
+
+  transition: opacity var(--lbee-duration-fast) var(--lbee-ease-standard),
+    visibility var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+/*
+ * Escape dismissal is folded into the reveal rules rather than added as a
+ * later override. As a separate rule it would tie the reveal on
+ * specificity and depend on source order to win — true here, but a single
+ * declaration moved during a refactor would silently un-dismiss the
+ * tooltip. Stated as a condition of showing, the intent cannot be
+ * reordered into a bug.
+ *
+ * The attribute is set by lazybee.tooltip on Escape and cleared once hover
+ * or focus next leaves, so the tooltip can be shown again.
+ */
+.lbee-tooltip:not([data-lbee-tooltip-dismissed]):hover .lbee-tooltip__bubble,
+.lbee-tooltip:not([data-lbee-tooltip-dismissed]):focus-within .lbee-tooltip__bubble {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Placement --------------------------------------------------------- *
+ *
+ * Offset is done with transform, never margin. A margin would put real
+ * space between bubble and trigger, and that gap is a dead zone the
+ * pointer must cross without hovering anything — :hover drops off the
+ * root and the bubble closes before the pointer reaches it, which is
+ * exactly the "hoverable" failure WCAG 1.4.13 is about. transform moves
+ * the paint without moving the hit area, so the two stay flush.
+ */
+
+.lbee-tooltip__bubble,
+.lbee-tooltip--top .lbee-tooltip__bubble {
+  inset-block-end: 100%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, calc(-1 * var(--lbee-space-4)));
+}
+
+.lbee-tooltip--bottom .lbee-tooltip__bubble {
+  inset-block-end: auto;
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, var(--lbee-space-4));
+}
+
+.lbee-tooltip--start .lbee-tooltip__bubble {
+  inset-block-end: auto;
+  inset-inline-start: auto;
+  inset-inline-end: 100%;
+  inset-block-start: 50%;
+  transform: translate(calc(-1 * var(--lbee-space-4)), -50%);
+}
+
+.lbee-tooltip--end .lbee-tooltip__bubble {
+  inset-block-end: auto;
+  inset-inline-start: 100%;
+  inset-block-start: 50%;
+  transform: translate(var(--lbee-space-4), -50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-tooltip__bubble {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .lbee-tooltip__bubble {
+    border-color: CanvasText;
+  }
+}

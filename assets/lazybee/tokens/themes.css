@@ -1,0 +1,11 @@
+/*
+ * Lazybee Design System — Themes (variant layer)
+ * Specification: /specifications/v1.0/tokens/THEMES.md
+ *
+ * Empty on purpose. The Lazybee look lives in tokens.css and applies on
+ * every root without an attribute. This file stays in the bundles as the
+ * place for a later variant: one block set on its own data-lbee-theme
+ * value (light, dark, and the dark block again under
+ * prefers-color-scheme), more specific than the Lazybee blocks in
+ * tokens.css, plus its name in lazybee.look (src/js/lazybee.js).
+ */

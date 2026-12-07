@@ -1,0 +1,22 @@
+/*
+ * Lazybee Design System — Authentication pattern
+ * Specification: /specifications/v1.0/patterns/authentication.md
+ *
+ * Centered single-card layout for login, setup, and password-reset
+ * pages. Composes Card, Field, Text Input, Button, and Alert.
+ */
+
+.lbee-auth-layout {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--lbee-space-16);
+}
+
+.lbee-auth-layout__main {
+  width: 100%;
+  max-width: 26rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-16);
+}

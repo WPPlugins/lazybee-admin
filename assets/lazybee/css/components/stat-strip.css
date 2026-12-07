@@ -1,0 +1,75 @@
+/*
+ * Stat Strip — a row of small figures for consecutive periods, one of
+ * them marked as the one to look at.
+ * Specification: /specifications/v1.0/components/data-display/stat-strip.md
+ *
+ * <ul class="lbee-stat-strip">
+ *   <li class="lbee-stat-strip__item">
+ *     <span class="lbee-stat-strip__value">2,1k</span>
+ *     <span class="lbee-stat-strip__label">Mo −2 %</span>
+ *   </li>
+ *   <li class="lbee-stat-strip__item" aria-current="true">…</li>
+ * </ul>
+ *
+ * The rule under each value is the strip's axis: the marked item's rule
+ * turns into the accent, which is how the eye finds it without a second
+ * colour on the number itself. aria-current says the same to a screen
+ * reader ("current"), so the mark is never colour alone.
+ */
+
+/* No `margin: 0` on the root: base.css (and the adapter inside wp-admin)
+   already zeroes it, and restating it here ties with `.lbee-prose > * + *`
+   and wins on source order, so the component sat flush against the
+   heading above it. description-list.css records the rule. */
+.lbee-stat-strip {
+  /* A theme may draw the rules a step firmer (Hive). */
+  --lbee-stat-strip-rule-clr: var(--lbee-stat-strip-rule, var(--lbee-brd-clr-default));
+  --lbee-stat-strip-rule-clr-current: var(--lbee-txt-clr-brand);
+  --lbee-stat-strip-label-txt-clr: var(--lbee-txt-clr-muted);
+  --lbee-stat-strip-label-txt-clr-current: var(--lbee-txt-clr-brand);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: var(--lbee-space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.lbee-stat-strip__item {
+  display: grid;
+  gap: var(--lbee-space-4);
+  min-width: 0;
+}
+
+.lbee-stat-strip__value {
+  padding-block-end: var(--lbee-space-8);
+  border-block-end: 1px solid var(--lbee-stat-strip-rule-clr);
+  font-size: var(--lbee-font-size-body);
+  font-weight: var(--lbee-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--lbee-txt-clr-primary);
+}
+
+.lbee-stat-strip__label {
+  font-family: var(--lbee-font-family-mono);
+  font-size: var(--lbee-font-size-caption);
+  color: var(--lbee-stat-strip-label-txt-clr);
+}
+
+.lbee-stat-strip__item[aria-current="true"] .lbee-stat-strip__value {
+  /* 2px on a 1px row: the extra pixel hangs below, so the values stay
+     on one baseline. */
+  border-block-end: 2px solid var(--lbee-stat-strip-rule-clr-current);
+  margin-block-end: -1px;
+}
+
+.lbee-stat-strip__item[aria-current="true"] .lbee-stat-strip__label {
+  color: var(--lbee-stat-strip-label-txt-clr-current);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+@media (forced-colors: active) {
+  .lbee-stat-strip__item[aria-current="true"] .lbee-stat-strip__value {
+    border-block-end-color: Highlight;
+  }
+}

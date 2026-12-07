@@ -1,0 +1,214 @@
+/*
+ * Lazybee Design System — Popover
+ * Specification: /specifications/v1.0/components/feedback/popover.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-popover-bg-clr
+ *   --lbee-popover-brd-clr
+ *   --lbee-popover-txt-clr
+ *   --lbee-popover-shadow
+ *   --lbee-popover-inline-size
+ *   --lbee-popover-pad
+ *   --lbee-popover-z
+ *
+ * Behaviour is lazybee.popover. Non-modal: no backdrop, no focus trap, no
+ * aria-modal — the page behind stays genuinely usable, and claiming
+ * otherwise would make a screen reader hide content the user can reach.
+ */
+
+.lbee-popover {
+  /*
+   * Ink by default: an inverted, opaque panel — dark on a light page,
+   * light on a dark one — like Confirm Dialog and Modal --ink. A popover
+   * opens with no scrim straight over whatever the page had there; the
+   * inverted panel separates itself from that by colour, and being opaque
+   * its contrast never depends on what it landed on.
+   */
+  --lbee-popover-bg-clr: var(--lbee-inverse-bg-clr);
+  --lbee-popover-backdrop: none;
+  --lbee-popover-brd-clr: var(--lbee-inverse-brd-clr);
+  --lbee-popover-txt-clr: var(--lbee-inverse-txt-clr);
+  --lbee-popover-shadow: var(--lbee-shadow-lg);
+  --lbee-popover-inline-size: 18rem;
+  --lbee-popover-pad: var(--lbee-space-16);
+  --lbee-popover-z: var(--lbee-z-overlay);
+
+  position: relative;
+  display: inline-flex;
+}
+
+.lbee-popover__panel {
+  /* Viewport coordinates, written by lazybee.popover when the panel opens
+     — see the top-layer note in lazybee.js. The placement classes below
+     stay meaningful: place() reads them as a preference and still flips
+     when the room is not there. */
+  position: fixed;
+  inset: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-8);
+  inline-size: var(--lbee-popover-inline-size);
+  padding: var(--lbee-popover-pad);
+  border: 1px solid var(--lbee-popover-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-popover-bg-clr);
+  -webkit-backdrop-filter: var(--lbee-popover-backdrop);
+  backdrop-filter: var(--lbee-popover-backdrop);
+  /* shadow.lg rather than the Tooltip's md: a larger, more consequential
+     floating surface needs more separation from the page. */
+  box-shadow: var(--lbee-popover-shadow);
+  color: var(--lbee-popover-txt-clr);
+}
+
+/*
+ * [hidden] needs restating over the base `display: flex` — a class-level
+ * display always beats the UA stylesheet's rule for [hidden]. Without
+ * this the panel renders while still marked closed to assistive tech.
+ */
+.lbee-popover__panel[hidden] {
+  display: none;
+}
+
+.lbee-popover--wide {
+  --lbee-popover-inline-size: 26rem;
+}
+
+/* --plain opts out of the ink: the page's own surface as thick glass, for
+   a popover that should sit with the page rather than in front of it.
+   --ink is kept as a no-op alias from before ink was the default. */
+.lbee-popover--plain {
+  --lbee-popover-bg-clr: var(--lbee-surface-bg-clr-glass-thick);
+  --lbee-popover-backdrop: var(--lbee-surface-backdrop-glass);
+  --lbee-popover-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-popover-txt-clr: var(--lbee-txt-clr-primary);
+}
+
+/* The roles inside follow the ink, so text, code, borders and a primary
+   Button all read on it. */
+.lbee-popover:not(.lbee-popover--plain) .lbee-popover__panel {
+  --lbee-bg-clr-subtle: color-mix(in srgb, var(--lbee-inverse-txt-clr) 7%, var(--lbee-inverse-bg-clr));
+  --lbee-brd-clr-default: color-mix(in srgb, var(--lbee-inverse-txt-clr) 28%, var(--lbee-inverse-bg-clr));
+  --lbee-clr-action-secondary-default: color-mix(in srgb, var(--lbee-inverse-txt-clr) 10%, var(--lbee-inverse-bg-clr));
+  --lbee-clr-action-secondary-hover: color-mix(in srgb, var(--lbee-inverse-txt-clr) 18%, var(--lbee-inverse-bg-clr));
+  --lbee-clr-action-secondary-active: color-mix(in srgb, var(--lbee-inverse-txt-clr) 24%, var(--lbee-inverse-bg-clr));
+  --lbee-clr-action-ghost-hover: color-mix(in srgb, var(--lbee-inverse-txt-clr) 12%, transparent);
+  --lbee-clr-action-ghost-active: color-mix(in srgb, var(--lbee-inverse-txt-clr) 18%, transparent);
+  --lbee-txt-clr-primary: var(--lbee-inverse-txt-clr);
+  --lbee-txt-clr-secondary: color-mix(in srgb, var(--lbee-inverse-txt-clr) 78%, var(--lbee-inverse-bg-clr));
+  --lbee-txt-clr-muted: color-mix(in srgb, var(--lbee-inverse-txt-clr) 64%, var(--lbee-inverse-bg-clr));
+  /* Inline code and other sunken bits sit on the ink, not on the page. */
+  --lbee-surface-bg-clr-sunken: color-mix(in srgb, var(--lbee-inverse-txt-clr) 14%, var(--lbee-inverse-bg-clr));
+  --lbee-brd-clr-subtle: color-mix(in srgb, var(--lbee-inverse-txt-clr) 20%, var(--lbee-inverse-bg-clr));
+}
+
+.lbee-popover:not(.lbee-popover--plain) .lbee-popover__panel code {
+  color: var(--lbee-inverse-txt-clr);
+}
+
+.lbee-popover:not(.lbee-popover--plain) .lbee-popover__panel .lbee-button:not(.lbee-button--secondary, .lbee-button--ghost, .lbee-button--danger) {
+  --lbee-button-bg-clr: var(--lbee-inverse-txt-clr);
+  --lbee-button-bg-clr-hover: var(--lbee-inverse-txt-clr);
+  --lbee-button-bg-clr-active: var(--lbee-inverse-txt-clr);
+  --lbee-button-txt-clr: var(--lbee-inverse-bg-clr);
+}
+
+/* Placement --------------------------------------------------------- *
+ * Offsets use margin here rather than transform: unlike Tooltip there is
+ * no hover chain to keep unbroken, and a real gap is wanted so the panel
+ * reads as detached from its trigger.
+ */
+
+.lbee-popover__panel,
+.lbee-popover--bottom .lbee-popover__panel {
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  margin-block-start: var(--lbee-space-4);
+}
+
+.lbee-popover--top .lbee-popover__panel {
+  inset-block-start: auto;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  margin-block-start: 0;
+  margin-block-end: var(--lbee-space-4);
+}
+
+.lbee-popover--start .lbee-popover__panel {
+  inset-block-start: 0;
+  inset-inline-start: auto;
+  inset-inline-end: 100%;
+  margin-block-start: 0;
+  margin-inline-end: var(--lbee-space-4);
+}
+
+.lbee-popover--end .lbee-popover__panel {
+  inset-block-start: 0;
+  inset-inline-start: 100%;
+  margin-block-start: 0;
+  margin-inline-start: var(--lbee-space-4);
+}
+
+/* Alignment applies to the top/bottom placements only. */
+.lbee-popover--align-end.lbee-popover--bottom .lbee-popover__panel,
+.lbee-popover--align-end.lbee-popover--top .lbee-popover__panel {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+/* Panel parts ------------------------------------------------------- */
+
+.lbee-popover__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--lbee-space-8);
+}
+
+.lbee-popover__title {
+  margin: 0;
+  font-size: var(--lbee-font-size-body);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-popover__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-12);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+/*
+ * The one collision case worth a media query rather than runtime
+ * measurement: below ~30rem an 18rem panel anchored beside its trigger
+ * can exceed the viewport. Dropping the fixed width lets it fill the
+ * available inline space instead, so it can no longer overflow
+ * horizontally. Everything else about placement stays the author's
+ * decision — see the spec's "Responsive behavior".
+ */
+@media (max-width: 30rem) {
+  .lbee-popover__panel {
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: min(var(--lbee-popover-inline-size), calc(100vw - var(--lbee-space-32)));
+  }
+}
+
+/* Back to the opaque raised surface this panel had before it was glass —
+   the same value, not an approximation of it. */
+@media (prefers-reduced-transparency: reduce) {
+  .lbee-popover {
+    --lbee-popover-backdrop: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .lbee-popover {
+    --lbee-popover-backdrop: none;
+  }
+
+  .lbee-popover__panel {
+    border-color: CanvasText;
+  }
+}

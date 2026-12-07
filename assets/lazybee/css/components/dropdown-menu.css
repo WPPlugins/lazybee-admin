@@ -1,0 +1,212 @@
+/*
+ * Lazybee Design System — Dropdown Menu, and the menu surface it shares
+ * Specification: /specifications/v1.0/components/navigation/dropdown-menu.md
+ *
+ * Component tokens (public CSS API), on .lbee-menu:
+ *   --lbee-menu-bg-clr
+ *   --lbee-menu-brd-clr
+ *   --lbee-menu-shadow
+ *   --lbee-menu-min-inline-size
+ *   --lbee-menu-item-txt-clr(-disabled|-danger)
+ *   --lbee-menu-item-bg-clr-hover
+ *   --lbee-menu-label-txt-clr
+ *
+ * .lbee-menu is the surface — a role="menu" of items, separators and
+ * labelled groups — and it belongs to no one opener: Dropdown Menu puts
+ * it under a button, Context Menu puts it at the pointer. Split Button
+ * predates it and keeps its own .lbee-split-button__menu classes (renaming
+ * them would be breaking); the values here are the same ones, so the
+ * two look alike until Split Button joins at the next major.
+ *
+ * Behaviour is lazybee.dropdownMenu / lazybee.contextMenu; the keyboard
+ * contract is menuNav, shared with Split Button.
+ */
+
+.lbee-menu {
+  --lbee-menu-bg-clr: var(--lbee-surface-bg-clr-raised);
+  --lbee-menu-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-menu-shadow: var(--lbee-shadow-md);
+  --lbee-menu-min-inline-size: 12rem;
+  --lbee-menu-item-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-menu-item-txt-clr-disabled: var(--lbee-txt-clr-disabled);
+  --lbee-menu-item-txt-clr-danger: var(--lbee-clr-status-danger-txt);
+  --lbee-menu-item-bg-clr-hover: var(--lbee-clr-action-ghost-hover);
+  --lbee-menu-label-txt-clr: var(--lbee-txt-clr-muted);
+
+  z-index: var(--lbee-z-overlay);
+  display: flex;
+  flex-direction: column;
+  min-inline-size: var(--lbee-menu-min-inline-size);
+  max-inline-size: 20rem;
+  margin: 0;
+  padding: var(--lbee-space-4);
+  border: 1px solid var(--lbee-menu-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-menu-bg-clr);
+  box-shadow: var(--lbee-menu-shadow);
+}
+
+/*
+ * [hidden] needs restating: the base rule sets `display: flex`, and a
+ * class-level display always beats the UA stylesheet's `display: none`
+ * for [hidden]. Without this the menu would render while still being
+ * marked closed to assistive technology.
+ */
+.lbee-menu[hidden] {
+  display: none;
+}
+
+/* Items ------------------------------------------------------------- */
+
+.lbee-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  width: 100%;
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border: 0;
+  border-radius: var(--lbee-radius-sm);
+  background: transparent;
+  color: var(--lbee-menu-item-txt-clr);
+  font-family: inherit;
+  font-size: var(--lbee-font-size-body-sm);
+  line-height: var(--lbee-line-height-snug);
+  /* A menu is a list of choices; a left edge to scan beats centring. */
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-menu__item:hover {
+  background: var(--lbee-menu-item-bg-clr-hover);
+  color: var(--lbee-menu-item-txt-clr);
+}
+
+/*
+ * Focus is moved programmatically between items, so :focus-visible does
+ * not fire for arrow-key navigation the way it does for Tab. Match
+ * plain :focus as well, or keyboard users navigating the menu get no
+ * focus indicator at all.
+ */
+.lbee-menu__item:focus {
+  outline: none;
+  background: var(--lbee-menu-item-bg-clr-hover);
+  box-shadow: inset 0 0 0 2px var(--lbee-clr-focus-ring);
+}
+
+/* Opened with the mouse: the first item has focus (so the keyboard can
+   take over at any moment) but is not marked — only hover marks an item.
+   The first key press switches data-lbee-input back and the ring returns. */
+:root[data-lbee-input="pointer"] .lbee-menu__item:focus {
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-lbee-input="pointer"] .lbee-menu__item:focus:hover {
+  background: var(--lbee-menu-item-bg-clr-hover);
+}
+
+.lbee-menu__item:disabled,
+.lbee-menu__item[aria-disabled="true"] {
+  color: var(--lbee-menu-item-txt-clr-disabled);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+/*
+ * The one item that destroys something. Colour reinforces the label, it
+ * does not replace it — "Delete" says what it does; the red says "read
+ * that one before you press it".
+ */
+.lbee-menu__item--danger {
+  --lbee-menu-item-txt-clr: var(--lbee-menu-item-txt-clr-danger);
+}
+
+.lbee-menu__icon {
+  flex: none;
+  inline-size: var(--lbee-icon-size-sm);
+  block-size: var(--lbee-icon-size-sm);
+}
+
+/* Right-aligned, like the platform draws its own. */
+.lbee-menu__shortcut {
+  margin-inline-start: auto;
+  padding-inline-start: var(--lbee-space-16);
+  color: var(--lbee-txt-clr-muted);
+  font-family: inherit;
+  font-size: var(--lbee-font-size-caption);
+}
+
+/* Separators and groups ---------------------------------------------- */
+
+.lbee-menu__separator {
+  margin: var(--lbee-space-4) 0;
+  border: 0;
+  border-block-start: 1px solid var(--lbee-menu-brd-clr);
+}
+
+.lbee-menu__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.lbee-menu__label {
+  padding: var(--lbee-space-8) var(--lbee-space-12) var(--lbee-space-4);
+  color: var(--lbee-menu-label-txt-clr);
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-medium);
+  line-height: var(--lbee-line-height-snug);
+}
+
+/* Dropdown Menu — the root that anchors the surface to a button -------- */
+
+.lbee-dropdown-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+/*
+ * Viewport coordinates, written by lazybee.dropdownMenu when the menu opens.
+ *
+ * Not `position: absolute`: an absolutely positioned menu is clipped by any
+ * scrolling ancestor, and the commonest home for a row-action menu is a
+ * .lbee-table-wrapper. That wrapper sets `overflow-x: auto` to let a wide
+ * table scroll, and CSS Overflow 3 then computes `overflow-y` to `auto` as
+ * well — `visible` is not allowed to survive next to a scrolling axis, and
+ * `clip` is the only value that would (it does not scroll, so it is no use
+ * here). The wrapper therefore clips vertically although only horizontal
+ * scrolling was ever intended, and a menu on a lower row lost most of
+ * itself: 89 of 131 pixels, measured on this system's own Context Menu page.
+ * No z-index escapes a clip — the box has to leave the container, and
+ * fixed positioning is how.
+ *
+ * `inset: auto` because the script owns left/top; the alignment modifier
+ * below is read by the script rather than applied here, for the same reason.
+ * Context Menu has worked this way since 1.31.0 (components/context-menu.css)
+ * — this is that mechanism anchored to a trigger instead of to the pointer.
+ */
+
+.lbee-dropdown-menu > .lbee-menu {
+  position: fixed;
+  inset: auto;
+}
+
+.lbee-dropdown-menu--top > .lbee-menu {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--lbee-space-4));
+}
+
+@media (forced-colors: active) {
+  .lbee-menu {
+    border-color: CanvasText;
+  }
+
+  /* box-shadow is not painted in forced-colors; the focused item would
+     otherwise be indistinguishable from its neighbours. */
+  .lbee-menu__item:focus {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

@@ -1,0 +1,108 @@
+/*
+ * Lazybee Design System — Description List
+ * Specification: /specifications/v1.0/components/data-display/description-list.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-description-list-term-clr
+ *   --lbee-description-list-value-clr
+ *   --lbee-description-list-gap
+ *   --lbee-description-list-row-gap
+ *   --lbee-description-list-term-size
+ *
+ * Many attributes of one object. Many objects sharing an attribute is a
+ * Table — see the spec for the boundary.
+ *
+ * Real <dl>/<dt>/<dd> is required: the association between label and value
+ * is carried by the elements. A grid of <div>s looks identical and tells
+ * assistive technology nothing.
+ */
+
+.lbee-description-list {
+  --lbee-description-list-term-clr: var(--lbee-txt-clr-secondary);
+  --lbee-description-list-value-clr: var(--lbee-txt-clr-primary);
+  --lbee-description-list-gap: var(--lbee-space-4);
+  --lbee-description-list-row-gap: var(--lbee-space-12);
+  --lbee-description-list-term-size: 10rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-description-list-gap);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+/*
+ * No `margin: 0` on the root, deliberately, and it must not come back.
+ *
+ * base.css already zeroes every margin, so restating it here changed nothing
+ * on its own — but it silently defeated `.lbee-prose`'s flow spacing. That rule
+ * is `.lbee-prose > * + *`, one class, exactly as specific as `.lbee-description-
+ * list`, and roles.css is imported before the components: at equal specificity
+ * the later declaration wins, so the component's zero beat the prose rhythm. A
+ * description list following a paragraph sat flush against it while every
+ * other element in the same column was spaced.
+ *
+ * The general rule this is an instance of: a component that restates the
+ * base reset takes itself out of any layout that spaces its children by
+ * margin.
+ */
+
+.lbee-description-list__term {
+  color: var(--lbee-description-list-term-clr);
+  font-weight: var(--lbee-font-weight-medium);
+  line-height: var(--lbee-line-height-snug);
+}
+
+/* Every term after the first opens a new pair, so the row gap belongs
+   here rather than on a wrapper the markup does not have. */
+.lbee-description-list__term:not(:first-child) {
+  margin-block-start: calc(var(--lbee-description-list-row-gap) - var(--lbee-description-list-gap));
+}
+
+.lbee-description-list__value {
+  margin: 0;
+  color: var(--lbee-description-list-value-clr);
+  line-height: var(--lbee-line-height-snug);
+}
+
+/* Inline ------------------------------------------------------------ *
+ *
+ * A two-column grid rather than floats or a table: the DOM order stays
+ * term-then-value, so reading order matches visual order, and a term with
+ * several <dd>s still lines each value up in the value column.
+ */
+
+@media (min-width: 30rem) {
+  .lbee-description-list--inline {
+    display: grid;
+    grid-template-columns: var(--lbee-description-list-term-size) 1fr;
+    align-items: baseline;
+    gap: var(--lbee-description-list-row-gap) var(--lbee-space-16);
+  }
+
+  .lbee-description-list--inline .lbee-description-list__term {
+    grid-column: 1;
+    margin-block-start: 0;
+  }
+
+  .lbee-description-list--inline .lbee-description-list__value {
+    grid-column: 2;
+  }
+
+  /*
+   * A second <dd> under the same <dt> has no term of its own, so without
+   * this it would be placed in column 1 and read as a label. Explicitly
+   * keeping every value in column 2 is what makes multi-valued attributes
+   * work.
+   */
+  .lbee-description-list--inline .lbee-description-list__value + .lbee-description-list__value {
+    grid-column: 2;
+    margin-block-start: calc(-1 * var(--lbee-description-list-row-gap) + var(--lbee-space-4));
+  }
+}
+
+/*
+ * Below 30rem --inline is simply not applied: a 10rem term column against
+ * a 320px viewport leaves nothing for the value. The collapse lives in the
+ * component because an inline description list that overflows is
+ * unreadable rather than merely tight.
+ */

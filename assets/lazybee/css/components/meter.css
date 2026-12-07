@@ -1,0 +1,49 @@
+/*
+ * Meter — a count out of a fixed number of places, drawn as one bar per
+ * place: 21 of 25 site slots, 7 of 12 checklist items.
+ * Specification: /specifications/v1.0/components/data-display/meter.md
+ *
+ * <div class="lbee-meter" data-lbee-meter role="meter"
+ *      aria-valuemin="0" aria-valuemax="25" aria-valuenow="21"
+ *      aria-label="Site slots used"></div>
+ *
+ * lazybee.meter draws the bars from the aria values, so the numbers the
+ * screen reader gets and the bars a reader sees come from one place.
+ * Without JavaScript the element is empty and the figure beside it (which
+ * a meter always has) carries the information.
+ *
+ * Use it for small, discrete totals — up to about 40 places. For a share
+ * of something continuous, use Progress.
+ */
+
+.lbee-meter {
+  --lbee-meter-on-clr: var(--lbee-txt-clr-primary);
+  --lbee-meter-off-clr: var(--lbee-brd-clr-default);
+  --lbee-meter-h: 2.75rem;
+  --lbee-meter-gap: 0.1875rem;
+
+  display: flex;
+  gap: var(--lbee-meter-gap);
+  block-size: var(--lbee-meter-h);
+}
+
+.lbee-meter__place {
+  flex: 1;
+  min-inline-size: 0;
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-meter-off-clr);
+}
+
+.lbee-meter__place.is-on {
+  background: var(--lbee-meter-on-clr);
+}
+
+.lbee-meter--sm {
+  --lbee-meter-h: 1.5rem;
+  --lbee-meter-gap: 0.125rem;
+}
+
+@media (forced-colors: active) {
+  .lbee-meter__place { background: GrayText; }
+  .lbee-meter__place.is-on { background: CanvasText; }
+}

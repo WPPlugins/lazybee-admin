@@ -1,0 +1,140 @@
+/*
+ * Lazybee Design System — Topbar
+ * Specification: /specifications/v1.0/components/navigation/topbar.md
+ *
+ * Full-bleed, like .lbee-app-shell__body: no max-width/margin-inline:auto,
+ * so the brand mark stays flush with the sidebar's start edge directly
+ * below it instead of floating in a centered column.
+ */
+
+.lbee-topbar {
+  --lbee-topbar-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-topbar-brd-clr: var(--lbee-brd-clr-default);
+
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--lbee-z-sticky);
+  background: var(--lbee-topbar-bg-clr);
+  border-block-end: 1px solid var(--lbee-topbar-brd-clr);
+}
+
+.lbee-topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-12);
+  min-height: 3.5rem;
+  width: 100%;
+  padding-inline: var(--lbee-space-16);
+}
+
+@media (min-width: 640px) {
+  .lbee-topbar__inner {
+    padding-inline: var(--lbee-space-24);
+  }
+}
+
+.lbee-topbar__brand {
+  --lbee-topbar-brand-txt-clr: var(--lbee-txt-clr-primary);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  color: var(--lbee-topbar-brand-txt-clr);
+  font-weight: var(--lbee-font-weight-bold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lbee-topbar__brand-mark {
+  --lbee-topbar-brand-mark-bg-clr: var(--lbee-clr-action-primary-default);
+  --lbee-topbar-brand-mark-txt-clr: var(--lbee-button-primary-ink, var(--lbee-txt-clr-on-primary));
+
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--lbee-radius-sm);
+  background: var(--lbee-topbar-brand-mark-bg-clr);
+  color: var(--lbee-topbar-brand-mark-txt-clr);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-bold);
+}
+
+/* For an actual logo/icon mark (an <svg fill="currentColor">) rather than
+   1-2 letter initials: no badge background, larger (~35px), filled in the
+   system's brand color instead of the initials' on-primary/bg treatment
+   above. Both variants share the same slot/markup position. */
+.lbee-topbar__brand-mark--icon {
+  width: 2.1875rem; /* ~35px */
+  height: 2.1875rem;
+  border-radius: 0;
+  background: transparent;
+  color: var(--lbee-txt-clr-brand);
+}
+
+/* For a full logo with word mark (an inline <svg> whose dark parts use
+   currentColor). Wider than the square slot: the logo has a fixed height
+   (~40px with its artboard), the width follows its aspect ratio. The
+   artboard is centred, so the logo sits as drawn; the even block padding
+   keeps it off the edges of the bar. The dark parts follow the primary text colour,
+   so the word mark stays readable in dark mode. Use it on its own or with
+   --icon; the brand text is then part of the logo and the link needs no
+   visible name. */
+.lbee-topbar__brand-mark--logo {
+  width: auto;
+  height: auto;
+  padding-block: var(--lbee-space-8);
+  border-radius: 0;
+  background: transparent;
+  color: var(--lbee-txt-clr-primary);
+}
+
+.lbee-topbar__brand-mark--logo svg {
+  display: block;
+  width: auto;
+  height: 2.5rem; /* ~40px, artboard included */
+  /* Optical centre: the lower-case word mark sits below the artboard's
+     middle, so the box centre reads low beside the page title. */
+  translate: 0 -0.1875rem;
+}
+
+/* The logo comes as a pair (positive and negative); the colour mode picks one
+   through --lbee-logo-pos-display / --lbee-logo-neg-display (tokens/themes.css). */
+.lbee-topbar__brand-mark--logo .lbee-logo--pos {
+  display: var(--lbee-logo-pos-display, block);
+}
+
+.lbee-topbar__brand-mark--logo .lbee-logo--neg {
+  display: var(--lbee-logo-neg-display, none);
+}
+
+.lbee-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  margin-inline-start: auto;
+}
+
+/* A form control in the action row sizes to its content: .lbee-input is
+   full-width by default, which here would push the other actions out. */
+.lbee-topbar__actions > .lbee-input {
+  width: auto;
+}
+
+/*
+ * The drawer control, shown only in drawer mode. Mode-driven rather than
+ * behind a hard-wired media query, for the same reason Sidebar's own
+ * breakpoint had to become configurable: a host switching at different
+ * widths (the WordPress admin adapter, at WordPress' 960/782) would
+ * otherwise show this button at widths where its drawer does not exist,
+ * or hide it at widths where it does. This is the single place the
+ * button's visibility is decided.
+ */
+.lbee-topbar__nav-toggle {
+  display: none;
+}
+
+:root[data-lbee-sidebar-mode="drawer"] .lbee-topbar__nav-toggle {
+  display: inline-flex;
+}

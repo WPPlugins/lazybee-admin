@@ -1,0 +1,243 @@
+/*
+ * Lazybee Design System — Search
+ * Specification: /specifications/v1.0/components/forms/search.md
+ *
+ * A text input that filters something already on the page. Extends
+ * `.lbee-input` rather than restyling it — the box, its states and its
+ * tokens are Text Input's, and Search only adds the two affordances that
+ * make it a search field: a leading icon and a trailing clear button.
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-search-icon-clr
+ *   --lbee-search-clear-txt-clr(-hover)
+ *   --lbee-search-clear-bg-clr-hover
+ *
+ * The wrapper is what positions the two affordances; the input keeps the
+ * inline padding it needs so text never runs under them. Those paddings
+ * are the icon box plus the gap, written as calc() from the same spacing
+ * tokens the boxes use, so changing one cannot leave the other behind.
+ */
+
+.lbee-search {
+  --lbee-search-icon-clr: var(--lbee-txt-clr-muted);
+  --lbee-search-clear-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-search-clear-txt-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-search-clear-bg-clr-hover: var(--lbee-clr-action-ghost-hover);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/*
+ * type="search" gets the platform's own clear affordance in WebKit, which
+ * would sit next to ours and is not keyboard reachable. Removed here, not
+ * on `.lbee-input`, so a bare search input outside this component keeps it.
+ */
+.lbee-search .lbee-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.lbee-search .lbee-input {
+  padding-inline-start: calc(var(--lbee-space-12) + var(--lbee-icon-size-md) + var(--lbee-space-8));
+  padding-inline-end: calc(var(--lbee-space-12) + var(--lbee-icon-size-md) + var(--lbee-space-4));
+}
+
+.lbee-search__icon {
+  position: absolute;
+  inset-inline-start: var(--lbee-space-12);
+  width: var(--lbee-icon-size-md);
+  height: var(--lbee-icon-size-md);
+  color: var(--lbee-search-icon-clr);
+  pointer-events: none;
+}
+
+/*
+ * Hidden until there is something to clear. `hidden` is toggled by
+ * lazybee.search, and roles.css enforces display:none on [hidden], so no
+ * display rule of this component can outrank it by accident.
+ */
+.lbee-search__clear {
+  position: absolute;
+  inset-inline-end: var(--lbee-space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 1.75rem, not the icon's own size: this is a hit target, and 20px is
+     below what a pointer - let alone a thumb - can be asked to hit. */
+  width: 1.75rem;
+  height: 1.75rem;
+  /* base.css resets only font and color on a button, so the user agent's
+     own padding (1px 6px in Chrome) survives — and under border-box it
+     eats the box from the inside: 28px wide leaves 16px of content, which
+     squeezed the icon to 16x20. Invisible while the icon was 16px, since
+     that fit exactly. Every other bare button in the system zeroes it. */
+  padding: 0;
+  border: 0;
+  border-radius: var(--lbee-radius-sm);
+  background: transparent;
+  color: var(--lbee-search-clear-txt-clr);
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-search__clear:hover {
+  background: var(--lbee-search-clear-bg-clr-hover);
+  color: var(--lbee-search-clear-txt-clr-hover);
+}
+
+.lbee-search__clear:focus-visible {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-search__clear .lbee-icon {
+  width: var(--lbee-icon-size-md);
+  height: var(--lbee-icon-size-md);
+}
+
+/*
+ * Result count. Announced by lazybee.search through aria-live, so a
+ * keyboard or screen-reader user learns how much the filter left behind
+ * — the count is the only feedback a filter that hides things can give.
+ */
+.lbee-search__status {
+  margin-block-start: var(--lbee-space-8);
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-label);
+}
+
+/*
+ * Collapsible — the field as a single icon button until it is asked for,
+ * for a bar where a permanent search box would outweigh what sits beside
+ * it: a Topbar's actions cluster, a Card header, a toolbar.
+ *
+ * The root keeps the closed square as its footprint at every moment and
+ * the field that opens out of it is positioned, not laid out. That is the
+ * whole design, and it is not a stylistic choice:
+ *
+ * A row like `.lbee-topbar__actions` is sized by its content, and content
+ * sizing does not survive an animating child. Transitioning the root's
+ * own width leaves the cluster resolved at the closed width for the whole
+ * transition and after it — measured in Chromium, reliably, three runs of
+ * three — so the field simply never appears. Taking the root out of the
+ * row's intrinsic sizing removes the question instead of timing around
+ * it, and buys the better behaviour anyway: the controls beside the
+ * search do not shift when it opens.
+ *
+ * It grows toward the inline start because it is anchored to its trailing
+ * edge and only that edge. In a Topbar that is the empty middle of the
+ * bar; in an RTL document it is the other side, without a second rule.
+ *
+ * The toggle stays exactly where it was, at the trailing end of the open
+ * field. It is what the user just clicked and what they will click to
+ * close, and an affordance that jumps out from under the pointer as it
+ * responds is one that has to be found again. This is why the icon leads
+ * in the default variant and trails in this one.
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-search-collapsed-size
+ *   --lbee-search-expanded-w
+ */
+.lbee-search--collapsible {
+  /* Square, and the same square as `.lbee-button--icon` beside it: this
+     variant exists to sit in a row of icon buttons, and a control 4px
+     off from its neighbours is the one thing that would give it away. */
+  --lbee-search-collapsed-size: 2.5rem;
+  --lbee-search-expanded-w: 18rem;
+
+  width: var(--lbee-search-collapsed-size);
+  /* Never shrink and never stretch: the footprint is the point. */
+  flex: none;
+}
+
+/*
+ * A real <button>, not the decorative `.lbee-search__icon`: closed, it is
+ * the only thing on screen and the only way in, so it has to be
+ * reachable by keyboard and carry a name. Positioned so it paints above
+ * the field, which is absolutely positioned and would otherwise cover it.
+ */
+.lbee-search__toggle {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lbee-search-collapsed-size);
+  height: var(--lbee-search-collapsed-size);
+  /* Same reason as `.lbee-search__clear`: base.css leaves the user agent's
+     own button padding alone, and under border-box it eats the box from
+     the inside. */
+  padding: 0;
+  border: 0;
+  /* The medium corner, not the small one the clear button takes: closed,
+     this is a 40px square standing in a row of .lbee-button--icon, and the
+     whole point of matching that box is not to be recognisable as
+     something else. A 5px corner between two 8px ones is exactly the
+     kind of tell the size was chosen to avoid. */
+  border-radius: var(--lbee-radius-md);
+  background: transparent;
+  color: var(--lbee-search-icon-clr);
+  cursor: pointer;
+  transition: color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-search__toggle:hover {
+  color: var(--lbee-search-clear-txt-clr-hover);
+}
+
+.lbee-search__toggle:focus-visible {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-search__toggle .lbee-icon {
+  width: var(--lbee-icon-size-md);
+  height: var(--lbee-icon-size-md);
+}
+
+/*
+ * The field itself. Anchored to the trailing edge so it opens toward the
+ * inline start, and padded on that edge to clear the toggle standing
+ * over it.
+ *
+ * The width token is 0ms under prefers-reduced-motion (tokens.css), so
+ * the variant honours that setting without a media query of its own.
+ *
+ * `visibility`, not opacity: closed, the field and its clear button leave
+ * the tab order and the accessibility tree, so the collapsed control is
+ * one button rather than one button with two unreachable siblings behind
+ * it. The timing is asymmetric on purpose — opening reveals at once, so
+ * the field can be typed into as it grows; closing waits out the width so
+ * the text does not vanish before the box does.
+ */
+.lbee-search--collapsible .lbee-input {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: var(--lbee-search-collapsed-size);
+  padding-inline-start: var(--lbee-space-12);
+  padding-inline-end: var(--lbee-search-collapsed-size);
+  visibility: hidden;
+  transition: width var(--lbee-duration-standard) var(--lbee-ease-standard),
+    visibility 0s linear var(--lbee-duration-standard);
+}
+
+.lbee-search--collapsible[data-lbee-search-expanded] .lbee-input {
+  width: var(--lbee-search-expanded-w);
+  visibility: visible;
+  transition: width var(--lbee-duration-standard) var(--lbee-ease-standard),
+    visibility 0s;
+}
+
+/* Just inside the toggle, not at the box's edge, where the toggle is. */
+.lbee-search--collapsible .lbee-search__clear {
+  inset-inline-end: var(--lbee-search-collapsed-size);
+  visibility: hidden;
+  transition: visibility 0s linear var(--lbee-duration-standard);
+}
+
+.lbee-search--collapsible[data-lbee-search-expanded] .lbee-search__clear {
+  visibility: visible;
+  transition: visibility 0s;
+}

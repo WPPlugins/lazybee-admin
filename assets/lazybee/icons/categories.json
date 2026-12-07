@@ -1,0 +1,20 @@
+{
+  "arrows": "Arrows, chevrons, and directional indicators",
+  "communication": "Mail, chat, phone, notifications",
+  "commerce": "Shopping, payment, currency",
+  "data": "Charts, databases, data visualization",
+  "development": "Code, terminals, tooling, APIs",
+  "devices": "Hardware, servers, screens, printers",
+  "documents": "Files, folders, clipboards, archives",
+  "editor": "Text editing and formatting",
+  "layout": "Grids, panels, windows, view controls",
+  "maps": "Location, navigation, travel",
+  "media": "Images, audio, video, playback",
+  "security": "Locks, keys, shields, identity",
+  "status": "State, alerts, progress, validation",
+  "time": "Clocks, calendars, scheduling",
+  "ui": "General interface actions",
+  "users": "People, accounts, groups",
+  "weather": "Weather and nature",
+  "misc": "Uncategorized"
+}

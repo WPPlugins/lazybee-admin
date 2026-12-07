@@ -1,0 +1,192 @@
+/*
+ * Lazybee Design System — Text Input
+ * Specification: /specifications/v1.0/components/forms/text-input.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-input-bg-clr(-disabled)
+ *   --lbee-input-brd-clr(-hover|-focus|-invalid)
+ *   --lbee-input-txt-clr(-disabled)
+ *
+ * `.lbee-input` is the shared control base; Textarea, Select, and
+ * File Upload extend it.
+ */
+
+.lbee-input {
+  /* A theme may leave fields see-through (Hive), so they take the
+     colour of whatever they sit on. */
+  --lbee-input-bg-clr: var(--lbee-control-fill, var(--lbee-surface-bg-clr-default));
+  --lbee-input-bg-clr-disabled: var(--lbee-surface-bg-clr-sunken);
+
+  /* A theme may give fields a firmer edge than other borders (Hive). */
+  --lbee-input-brd-clr: var(--lbee-control-frame, var(--lbee-brd-clr-default));
+  --lbee-input-brd-clr-hover: var(--lbee-control-frame-hover, var(--lbee-brd-clr-strong));
+  --lbee-input-brd-clr-focus: var(--lbee-clr-focus-ring);
+  --lbee-input-brd-clr-invalid: var(--lbee-clr-status-danger-strong);
+
+  --lbee-input-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-input-txt-clr-disabled: var(--lbee-txt-clr-disabled);
+  --lbee-input-txt-clr-placeholder: var(--lbee-txt-clr-muted);
+
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border: var(--lbee-control-brd-w, 1px) solid var(--lbee-input-brd-clr);
+  border-radius: var(--lbee-radius-field);
+  background: var(--lbee-input-bg-clr);
+  color: var(--lbee-input-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  line-height: var(--lbee-line-height-snug);
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-input::placeholder {
+  color: var(--lbee-input-txt-clr-placeholder);
+}
+
+.lbee-input:hover {
+  border-color: var(--lbee-input-brd-clr-hover);
+}
+
+.lbee-input:focus-visible {
+  /* The border takes the ring colour, so border and ring read as one focus
+     mark; the border keeps its width. */
+  border-color: var(--lbee-input-brd-clr-focus);
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-input-brd-clr-focus);
+}
+
+.lbee-input:disabled {
+  /* background-color, never the `background` shorthand: .lbee-select and
+     .lbee-select2 build on .lbee-input and carry the chevron as a
+     background-image. The shorthand resets every sub-property it does not
+     name, so a disabled select lost background-repeat and
+     background-position and tiled its chevron across the whole control -
+     reported from a WordPress settings screen on 10.09.2026, where this
+     rule outranks the adapter's own .lbee-scope .lbee-select at equal
+     specificity by being imported later. */
+  background-color: var(--lbee-input-bg-clr-disabled);
+  color: var(--lbee-input-txt-clr-disabled);
+  cursor: not-allowed;
+}
+
+.lbee-input[aria-invalid="true"] {
+  border-color: var(--lbee-input-brd-clr-invalid);
+}
+
+/* Same step Button --sm takes, and for the same reason: the corner is a
+   fraction of the box it cuts into, so a 32px control needs a smaller
+   one to read as square-shouldered as the 40px default. Inherited by
+   every control built on .lbee-input — Textarea, Select, Search, File
+   Upload — and by a Button Group's outer ends, which take their radius
+   from the segments themselves. */
+.lbee-input--sm {
+  min-height: 2rem;
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  border-radius: var(--lbee-radius-field-sm);
+  font-size: var(--lbee-font-size-label);
+}
+
+/* Verification-code style input (e.g. TOTP) */
+
+.lbee-input--code {
+  font-family: var(--lbee-font-family-mono);
+  font-size: var(--lbee-font-size-h4);
+  letter-spacing: 0.375em;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------- *
+ * Password — a password input with a show/hide toggle
+ *
+ *   <div class="lbee-password" data-lbee-password>
+ *     <input class="lbee-input" type="password">
+ *     <button type="button" class="lbee-password__toggle" data-lbee-password-toggle
+ *             aria-pressed="false" aria-label="Show password" hidden>
+ *       <svg class="lbee-icon lbee-password__icon-show">…eye…</svg>
+ *       <svg class="lbee-icon lbee-password__icon-hide">…eye-slash…</svg>
+ *     </button>
+ *   </div>
+ *
+ * Built like Search's clear button: the toggle sits inside the field, the
+ * input reserves the space for it. The toggle ships `hidden` and the
+ * script unhides it, so without JavaScript there is no button that does
+ * nothing.
+ * ---------------------------------------------------------------------- */
+
+.lbee-password {
+  --lbee-password-toggle-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-password-toggle-txt-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-password-toggle-bg-clr-hover: var(--lbee-clr-action-ghost-hover);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.lbee-password .lbee-input {
+  padding-inline-end: calc(var(--lbee-space-12) + var(--lbee-icon-size-md) + var(--lbee-space-4));
+}
+
+/* Edge and Safari draw their own reveal/key buttons in a password field;
+   two eye icons side by side is the one outcome worse than none. */
+.lbee-password .lbee-input::-ms-reveal,
+.lbee-password .lbee-input::-ms-clear {
+  display: none;
+}
+
+.lbee-password .lbee-input::-webkit-credentials-auto-fill-button {
+  margin-inline-end: var(--lbee-space-8);
+}
+
+.lbee-password__toggle {
+  position: absolute;
+  inset-inline-end: var(--lbee-space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* A hit target, not the icon's size — same reasoning as Search's clear
+     button, and the user agent's own button padding zeroed for the same
+     reason. */
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lbee-radius-sm);
+  background: transparent;
+  color: var(--lbee-password-toggle-txt-clr);
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-password__toggle[hidden] {
+  display: none;
+}
+
+.lbee-password__toggle:hover {
+  background: var(--lbee-password-toggle-bg-clr-hover);
+  color: var(--lbee-password-toggle-txt-clr-hover);
+}
+
+.lbee-password__toggle:focus-visible {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-password__toggle .lbee-icon {
+  width: var(--lbee-icon-size-md);
+  height: var(--lbee-icon-size-md);
+}
+
+/* The icon shows what a press will do: an open eye while hidden, a struck
+   eye while shown. The pressed state itself is aria-pressed, which is
+   also what a screen reader announces. */
+.lbee-password__toggle[aria-pressed="true"] .lbee-password__icon-show,
+.lbee-password__toggle:not([aria-pressed="true"]) .lbee-password__icon-hide {
+  display: none;
+}
+
+.lbee-password .lbee-input--sm + .lbee-password__toggle {
+  width: 1.5rem;
+  height: 1.5rem;
+}

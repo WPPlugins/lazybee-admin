@@ -1,0 +1,16 @@
+{
+  "circle": { "category": "status", "tags": ["shape", "dot", "info"] },
+  "square": { "category": "layout", "tags": ["shape", "box"] },
+  "triangle": { "category": "layout", "tags": ["shape", "warning"] },
+  "diamond": { "category": "layout", "tags": ["shape", "rhombus"] },
+  "check": { "category": "status", "tags": ["confirm", "done", "success"] },
+  "cross": { "category": "ui", "tags": ["close", "dismiss", "cancel", "x"] },
+  "plus": { "category": "ui", "tags": ["add", "create", "new"] },
+  "minus": { "category": "ui", "tags": ["remove", "subtract", "collapse"] },
+  "menu": { "category": "ui", "tags": ["navigation", "hamburger", "bars"] },
+  "lens": { "category": "ui", "tags": ["search", "magnifier", "find"] },
+  "chevron-down": { "category": "arrows", "tags": ["expand", "open", "dropdown"] },
+  "chevron-up": { "category": "arrows", "tags": ["collapse", "close"] },
+  "chevron-left": { "category": "arrows", "tags": ["back", "previous"] },
+  "chevron-right": { "category": "arrows", "tags": ["forward", "next"] }
+}

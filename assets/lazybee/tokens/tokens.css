@@ -1,0 +1,1516 @@
+/*
+ * Lazybee Design System — Design Tokens
+ * Specification: /specifications/v1.0/tokens/TOKEN_ARCHITECTURE.md
+ *
+ * The Lazybee look, complete: primitives, semantic tokens for light and
+ * dark, and the few accents Lazybee puts on components. Since 1.1.0 this
+ * file is the look itself; themes.css stays in the bundles only as the
+ * (empty) layer for a later variant.
+ *
+ * Levels:
+ *   1. Primitive tokens  (raw values — never consumed by components)
+ *   2. Semantic tokens   (purpose-based aliases — consumed by components)
+ *
+ * Component tokens live in each component's stylesheet and alias
+ * semantic tokens only. Exception: Code Block's --lbee-code-block-*
+ * tokens live here instead, because a code block's surface, its border
+ * and its whole syntax palette have to be resolved per mode, and that
+ * is a set of nine values rather than a colour or two.
+ *
+ * Selectors: every block applies on :root and on a .lbee-scope (wp-admin)
+ * without an attribute; data-lbee-theme="hive" is accepted and changes
+ * nothing. Every dark selector is at least one attribute more specific
+ * than the light one, which is what lets the dark block win wherever
+ * both match.
+ *
+ * Modes: light and dark are equal system modes. Dark mode activates
+ * via `prefers-color-scheme` (no JavaScript required) or explicitly
+ * via `data-lbee-mode="dark"` on the root element. The old spelling
+ * `data-lbee-theme="light|dark"` is honoured until 2.0.
+ */
+
+/* ------------------------------------------------------------------ *
+ * 1. Primitive tokens
+ * ------------------------------------------------------------------ */
+
+:root {
+  /* Red scale (danger, the Lazybee red) */
+  --lbee-red-50: #fdf2f4;
+  --lbee-red-100: #fbe3e8;
+  --lbee-red-200: #f7c9d3;
+  --lbee-red-300: #f09aac;
+  --lbee-red-400: #e56a83;
+  --lbee-red-500: #d8435f;
+  --lbee-red-600: #c42a4a;
+  --lbee-red-700: #a51f3d;
+  --lbee-red-800: #861b35;
+  --lbee-red-900: #6c1a30;
+
+
+  /* Status scales */
+  --lbee-green-50: #ecfdf3;
+  --lbee-green-200: #abefc6;
+  --lbee-green-500: #17b26a;
+  --lbee-green-600: #079455;
+  --lbee-green-700: #067647;
+  --lbee-green-900: #074d31;
+
+  --lbee-amber-50: #fffaeb;
+  --lbee-amber-200: #fedf89;
+  --lbee-amber-500: #f79009;
+  --lbee-amber-600: #dc6803;
+  --lbee-amber-700: #b54708;
+  --lbee-amber-900: #7a2e0e;
+
+  --lbee-blue-50: #eff8ff;
+  --lbee-blue-200: #b2ddff;
+  --lbee-blue-500: #2e90fa;
+  --lbee-blue-600: #1570ef;
+  --lbee-blue-700: #175cd3;
+  --lbee-blue-900: #194185;
+
+  /*
+   * Data-visualization series scale — see foundations/color.md.
+   *
+   * A categorical scale, not a status one: these identify "which series",
+   * never "how it is going". Since 1.41.0 the scale is built around the
+   * brand: lazybee red leads, the other six are muted hues tuned to sit
+   * beside it (dove blue, rose, plum, sand, petrol, indigo). Red appears
+   * once, as series 1, and only as identity — status still owns danger,
+   * and a chart never colours a series by how it is doing.
+   *
+   * The order is the mechanism, not decoration: it was chosen so that
+   * every *neighbouring* pair stays apart under simulated colour-vision
+   * deficiency, which is what a stacked bar or a legend puts side by side
+   * (and the last/first pair too, which a donut closes). Series are
+   * assigned slot 1, 2, 3 … in order and never cycled — past the seventh,
+   * fold the rest into one "Other" series or split the chart.
+   *
+   * Each hue carries two steps because the two themes are selected, not
+   * flipped: the dark step is the same hue restepped for a dark surface.
+   * Primitives stay theme-invariant (both live here); the semantic
+   * --lbee-clr-series-* tokens below pick per theme.
+   *
+   * Measured, not eyeballed: both sets pass the lightness band, chroma
+   * floor, adjacent-pair CVD separation and normal-vision floor against
+   * the card surface of their own theme. On the light surface rose and
+   * sand fall below 3:1 — which is why a legend and the data table are
+   * mandatory parts of the component, not options.
+   */
+  --lbee-viz-red-light: #d92d20;
+  --lbee-viz-red-dark: #de3d30;
+  --lbee-viz-dove-light: #2e64a6;
+  --lbee-viz-dove-dark: #5188cd;
+  --lbee-viz-rose-light: #ea89a1;
+  --lbee-viz-rose-dark: #ce778c;
+  --lbee-viz-plum-light: #823b7d;
+  --lbee-viz-plum-dark: #884797;
+  --lbee-viz-sand-light: #dca744;
+  --lbee-viz-sand-dark: #b7872b;
+  --lbee-viz-petrol-light: #008e96;
+  --lbee-viz-petrol-dark: #00958f;
+  --lbee-viz-indigo-light: #504799;
+  --lbee-viz-indigo-dark: #736dc3;
+
+  /* The scale before 1.41.0. No semantic token points here any more;
+     kept so a host that referenced a primitive directly keeps its colour.
+     Deprecated — removed in 2.0.0. */
+  --lbee-viz-blue-light: #2a78d6;
+  --lbee-viz-blue-dark: #3987e5;
+  --lbee-viz-orange-light: #eb6834;
+  --lbee-viz-orange-dark: #d95926;
+  --lbee-viz-aqua-light: #1baf7a;
+  --lbee-viz-aqua-dark: #199e70;
+  --lbee-viz-yellow-light: #eda100;
+  --lbee-viz-yellow-dark: #c98500;
+  --lbee-viz-magenta-light: #e87ba4;
+  --lbee-viz-magenta-dark: #d55181;
+  --lbee-viz-green-light: #008300;
+  --lbee-viz-green-dark: #008300;
+  --lbee-viz-violet-light: #4a3aa7;
+  --lbee-viz-violet-dark: #9085e9;
+
+  /* Typography */
+  --lbee-font-family-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lbee-font-family-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /*
+   * The whole type scale is one base table times one ratio. From the Large
+   * breakpoint on that ratio steps up (see the media query at the end of
+   * this file), which is what carries body text from 16px to 18px on a
+   * desktop-sized viewport and every other size with it.
+   *
+   * A ratio rather than a second table of values: sizes that are meant to
+   * stay in proportion cannot drift apart if there is only one number, and
+   * a host that wants the step-up not to apply - wp-admin, say, where 18px
+   * body text would tower over the surrounding admin chrome - pins
+   * `--lbee-font-scale: 1` on its own root.
+   *
+   * Only the -base values live here. The multiplication is one block down,
+   * and that split is not cosmetic: a custom property's var() references are
+   * substituted at computed-value time ON THE ELEMENT THAT DECLARES IT, and
+   * descendants inherit the already-substituted result. With the calc() on
+   * :root, --lbee-font-size-body computed to calc(1rem * 1.125) there and a
+   * scope root further down could redeclare --lbee-font-scale all it liked -
+   * nothing read it again. The opt-out silently did nothing, and .lbee-scope
+   * inside wp-admin rendered at 18px. Declaring the derivations on the scope
+   * root as well is what makes them resolve against its own ratio.
+   */
+  --lbee-font-scale: 1;
+
+  --lbee-font-size-caption-base: 0.75rem;
+  /* 12px */
+  --lbee-font-size-label-base: 0.8125rem;
+  /* 13px */
+  --lbee-font-size-body-sm-base: 0.875rem;
+  /* 14px */
+  --lbee-font-size-body-base: 1rem;
+  /* 16px */
+  --lbee-font-size-h6-base: 1rem;
+  /* 16px */
+  --lbee-font-size-h5-base: 1.125rem;
+  /* 18px */
+  --lbee-font-size-h4-base: 1.25rem;
+  /* 20px */
+  --lbee-font-size-h3-base: 1.5rem;
+  /* 24px */
+  --lbee-font-size-h2-base: 1.875rem;
+  /* 30px */
+  --lbee-font-size-h1-base: 2.25rem;
+  /* 36px */
+  --lbee-font-size-display-base: 3rem;
+  /* 48px */
+  /* Relative to its own context by design — already proportional, and so
+     deliberately outside the scale factor.
+
+     0.8125 is label ÷ body (13 ÷ 16), not a round number picked by eye:
+     it makes inline code land on exactly --lbee-font-size-label wherever it
+     sits in body text, which is the size Code Block and Code Editor set
+     their code in. Both halves scale by the same factor, so the match
+     holds at every step of the scale. At the previous 0.875em (= body-sm)
+     inline code was one step LARGER than the block of code below it — the
+     same identifier changing size depending on whether it was quoted in a
+     sentence or shown in a sample. */
+  --lbee-font-size-code: 0.8125em;
+
+  --lbee-font-weight-regular: 400;
+  --lbee-font-weight-medium: 500;
+  --lbee-font-weight-semibold: 600;
+  --lbee-font-weight-bold: 700;
+
+  --lbee-line-height-tight: 1.2;
+  --lbee-line-height-snug: 1.35;
+  --lbee-line-height-normal: 1.5;
+  --lbee-line-height-loose: 1.65;
+
+  --lbee-letter-spacing-tight: -0.01em;
+  --lbee-letter-spacing-normal: 0;
+  --lbee-letter-spacing-wide: 0.04em;
+
+  /* Spacing — 4px base scale */
+  --lbee-space-0: 0;
+  --lbee-space-4: 0.25rem;
+  --lbee-space-8: 0.5rem;
+  --lbee-space-12: 0.75rem;
+  --lbee-space-16: 1rem;
+  --lbee-space-20: 1.25rem;
+  --lbee-space-24: 1.5rem;
+  --lbee-space-32: 2rem;
+  --lbee-space-40: 2.5rem;
+  --lbee-space-48: 3rem;
+  --lbee-space-64: 4rem;
+  --lbee-space-80: 5rem;
+  --lbee-space-96: 6rem;
+  --lbee-space-128: 8rem;
+
+  /* Icon sizing (component tokens, see icons/icon.md) */
+  --lbee-icon-size-sm: 1rem;
+  --lbee-icon-size-md: 1.25rem;
+  --lbee-icon-size-lg: 1.5rem;
+  --lbee-icon-size-xl: 2rem;
+  --lbee-icon-stroke-width: 1.5;
+
+  /* Radius */
+  --lbee-radius-xs: 0.125rem;
+  /* The small-control radius: Button --sm, Input --sm and everything
+     built on them, plus the details that sit inside a control (a clear
+     button, a count pill's neighbours, a tab's top corners). Not a
+     quarter of a rem but a third, because at 4px a 32px-tall control
+     reads as square next to a 40px one at 8px — the corner has to fall
+     with the box, not stay behind it. */
+  --lbee-radius-sm: 0.33rem;
+  --lbee-radius-md: 0.75rem;
+  --lbee-radius-lg: 1.125rem;
+  --lbee-radius-xl: 1.5rem;
+  --lbee-radius-full: 9999px;
+
+  /* Shape roles (1.43.0): which corner a kind of control takes, so a theme
+     can make buttons pills without touching the radius scale every other
+     component reads. Aliases of the scale here; themes restate them
+     (THEMES.md — an alias is resolved where it is declared, so a theme
+     on a scope root cannot inherit a change to the scale through it). */
+  --lbee-radius-button: 9999px;
+  --lbee-radius-button-sm: 9999px;
+  --lbee-radius-field: 0.75rem;
+  --lbee-radius-field-sm: 0.5rem;
+  --lbee-radius-tag: 9999px;
+  --lbee-radius-check: 0.375rem;
+  /* Edge of form controls (Text Input and everything built on it,
+     Checkbox, Radio). 1px in every theme; a host may draw it firmer
+     (the lazybeehive.de frontend uses 2px for its larger fields). */
+  --lbee-control-brd-w: 1px;
+
+  /* Type roles (1.43.0). Meta: system values — table headers, axis ticks,
+     timestamps, tags. Figure: the large standalone number of a Stat Card
+     or a chart centre. Restated by every theme, like the shape roles. */
+  --lbee-font-family-meta: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --lbee-font-weight-figure: 300;
+  --lbee-letter-spacing-figure: -0.035em;
+
+  /* Badge: whether it leads with a status dot (inline-block) or not (none). */
+  --lbee-badge-dot-display: none;
+
+  /* Timeline: line weight, and whether line and markers follow the
+     signature gradient (100%) or keep their own colours (0%). */
+  --lbee-timeline-line-w: 3px;
+  --lbee-timeline-graded: 100%;
+
+  /* Slider track thickness. */
+  --lbee-slider-track-h: 0.625rem;
+  /* The unfilled part of a track (Progress, Slider): "none" here, so the
+     component's own solid colour shows. A theme hatching it sets the
+     pattern and --lbee-track-solid: rgb(17 17 17 / 0.1);
+  /* Status text on a tinted surface (Alert, Badge, Inline Message): how
+     far it moves toward the status -txt-strong step — more contrast, most
+     of all in dark. 0% in base, as before. */
+  --lbee-status-strong-mix: 100%;
+  /* Alert status variants: 0% = tinted surface with status text (base);
+     100% = full colour field with dark ink. */
+  --lbee-alert-fill-mix: 100%;
+  /* The same switch for info alone, so a theme can keep info off the
+     field (Lazybee: info is the plain glass alert). Follows the general
+     switch unless a theme sets it. */
+  --lbee-alert-info-fill-mix: 0%;
+
+  /* A faint texture for a surface that invites an action (Dropzone). */
+  --lbee-surface-pattern: repeating-linear-gradient(135deg, var(--lbee-brd-clr-default) 0 1px, transparent 1px 7px);
+
+  /* Link underline colour; currentColor here, a theme may quieten it. */
+  --lbee-link-decoration-clr: var(--lbee-brd-clr-strong);
+  --lbee-link-decoration-clr-hover: var(--lbee-txt-clr-primary);
+
+  /* Donut drawing: "flat" ring segments or "rounded" arcs with round ends. */
+  --lbee-chart-donut-style: rounded;
+  /* Line and sparkline stroke. */
+  --lbee-chart-line-w: 2.5px;
+
+  /* Motion */
+  --lbee-duration-fast: 120ms;
+  --lbee-duration-standard: 180ms;
+  --lbee-duration-slow: 280ms;
+  --lbee-ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
+
+  /* Layout — reference breakpoints (informational; media queries
+     cannot consume custom properties): 640 / 768 / 1024 / 1280 / 1440 */
+  --lbee-container-max: 80rem;
+  /* 1280px */
+  --lbee-container-max-md: 60rem;
+  /* 960px — prose measure: heading (h2-h6), paragraph, and list max-width.
+     .lbee-prose gives h1 --lbee-container-max instead (short, large display
+     text doesn't need as tight a cap). See components/layout/prose.md. */
+
+  /* Elevation */
+  --lbee-shadow-sm: 0 1px 2px rgb(16 16 16 / 0.04);
+  --lbee-shadow-md: 0 6px 16px -6px rgb(16 16 16 / 0.14);
+  --lbee-shadow-lg: 0 20px 40px -16px rgb(16 16 16 / 0.25);
+
+  /* Z-index scale.
+     --lbee-z-sidebar sits below sticky on purpose: a static Sidebar needs a
+     stacking context to lift its rail flyout above the content, but it
+     must never paint over the chrome it pins beneath. Giving it the
+     drawer's layer instead made the two stack in opposite orders per host
+     — the WordPress adapter then had to push its Topbar past the Sidebar
+     with a calc to get the obvious result back. The off-canvas drawer
+     still uses --lbee-z-drawer: there it is an overlay and covers the
+     Topbar, which is the point. */
+  --lbee-z-sidebar: 50;
+  --lbee-z-sticky: 100;
+  --lbee-z-drawer: 200;
+  --lbee-z-overlay: 300;
+  --lbee-z-toast: 400;
+}
+
+/* ------------------------------------------------------------------ *
+ * Type scale derivation
+ *
+ * The public size tokens, each its -base value times the ratio in effect
+ * where the declaration lands. This is the block that has to be repeated
+ * on every root that pins its own --lbee-font-scale, because var() inside a
+ * custom property is substituted on the declaring element and the result
+ * is what descendants inherit - so a ratio set further down is never read
+ * unless the derivation is set there too. That is the whole reason the
+ * -base table above exists: the numbers stay written down once and only
+ * these eleven mechanical lines repeat.
+ *
+ * .lbee-scope is listed here rather than in the WordPress adapter on
+ * purpose. It is the system's scope-root class, not a WordPress detail
+ * (WORDPRESS_ADAPTER.md: "the general pattern for a foreign shell, not a
+ * WordPress special case"), and one selector list is one place to add the
+ * next foreign shell to - a mirrored copy in the adapter would be one
+ * more thing to keep in sync, which is exactly how the adapter's own
+ * Checkbox/Radio mirror went stale.
+ * ------------------------------------------------------------------ */
+
+:root,
+.lbee-scope {
+  --lbee-font-size-caption: calc(var(--lbee-font-size-caption-base) * var(--lbee-font-scale));
+  --lbee-font-size-label: calc(var(--lbee-font-size-label-base) * var(--lbee-font-scale));
+  --lbee-font-size-body-sm: calc(var(--lbee-font-size-body-sm-base) * var(--lbee-font-scale));
+  --lbee-font-size-body: calc(var(--lbee-font-size-body-base) * var(--lbee-font-scale));
+  --lbee-font-size-h6: calc(var(--lbee-font-size-h6-base) * var(--lbee-font-scale));
+  --lbee-font-size-h5: calc(var(--lbee-font-size-h5-base) * var(--lbee-font-scale));
+  --lbee-font-size-h4: calc(var(--lbee-font-size-h4-base) * var(--lbee-font-scale));
+  --lbee-font-size-h3: calc(var(--lbee-font-size-h3-base) * var(--lbee-font-scale));
+  --lbee-font-size-h2: calc(var(--lbee-font-size-h2-base) * var(--lbee-font-scale));
+  --lbee-font-size-h1: calc(var(--lbee-font-size-h1-base) * var(--lbee-font-scale));
+  --lbee-font-size-display: calc(var(--lbee-font-size-display-base) * var(--lbee-font-scale));
+}
+
+/* ------------------------------------------------------------------ *
+ * 2. Semantic tokens — light mode (default)
+ * ------------------------------------------------------------------ */
+
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]),
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) [data-lbee-mode="light"],
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) [data-lbee-theme="light"] {
+  color-scheme: light;
+
+  /* Background */
+  --lbee-bg-clr-default: #f5f3f0;
+  --lbee-bg-clr-subtle: rgb(17 17 17 / 0.07);
+  --lbee-bg-clr-hover: #dedad3;
+
+  /* Surface */
+  --lbee-surface-bg-clr-default: #ffffff;
+  --lbee-surface-bg-clr-raised: #ffffff;
+  --lbee-surface-bg-clr-sunken: #ece9e4;
+  --lbee-surface-bg-clr-subtle: #f0eee9;
+  /* Glass: the translucent reading of `surface.default` — that surface's
+     own color at 30%, plus the blur that makes the translucency read as
+     glass instead of as a washed-out fill. Both halves are one material:
+     a component consumes the color and the backdrop together, never one
+     without the other. Written as a literal rgb(): a custom
+     property holding a hex colour can't take an alpha channel without a
+     relative-colour or channel-split token. */
+  --lbee-surface-bg-clr-glass: rgb(255 255 255 / 0.6);
+  --lbee-surface-backdrop-glass: blur(0.2rem);
+  /* Thick glass, for a surface that floats over content nobody chose.
+     Glass thickness is a function of how *controlled* the backdrop is: a
+     card sits on the page background and 30% is safe there, but a toast
+     can end up over a code block, a photo or an inverted panel, and at
+     that thickness the surface simply becomes whatever is behind it —
+     measured worst-case text contrast at 50% was already 1.06:1, and thin
+     glass has since been taken below that. At 90% the
+     backdrop still shows as a blurred suggestion while the text keeps a
+     contrast the component can guarantee. */
+  /* Medium glass, for a surface too small to establish itself at the
+     thin value. Thickness is a function of the backdrop for glass-thick;
+     here it is a function of *area*. A card is page-sized and carries its
+     own border, shadow and content, so 30% is plenty to read as material.
+     A strip a couple of lines tall with almost nothing in it — at 30% it
+     stops reading as a surface and becomes a smudge between the page and
+     itself.
+
+     Worked out on the tab bar, which no longer uses it: Tabs is a rule
+     with tabs standing on it rather than a filled strip. The value stays
+     because the argument is about a shape, not about that component. */
+  --lbee-surface-bg-clr-glass-medium: rgb(255 255 255 / 0.78);
+  --lbee-surface-bg-clr-glass-thick: rgb(255 255 255 / 0.93);
+
+  /* Text */
+  --lbee-txt-clr-primary: #111111;
+  --lbee-txt-clr-secondary: #4c4c4c;
+  --lbee-txt-clr-muted: #606060;
+  --lbee-txt-clr-disabled: #a5a5a5;
+  --lbee-txt-clr-on-primary: #ffffff;
+  --lbee-txt-clr-brand: #111111;
+  --lbee-txt-clr-link: var(--lbee-txt-clr-primary);
+  --lbee-txt-clr-link-hover: var(--lbee-txt-clr-primary);
+
+  /* Border */
+  --lbee-brd-clr-subtle: rgb(17 17 17 / 0.07);
+  --lbee-brd-clr-default: rgb(17 17 17 / 0.14);
+  --lbee-brd-clr-strong: #8f8f8f;
+
+  /* Action */
+  --lbee-clr-action-primary-default: #fff203;
+  --lbee-clr-action-primary-hover: #ebdf03;
+  --lbee-clr-action-primary-active: #d6cb03;
+  --lbee-clr-action-primary-disabled: #eaecf0;
+
+  --lbee-clr-action-secondary-default: #ffffff;
+  --lbee-clr-action-secondary-hover: #f6f4f1;
+  --lbee-clr-action-secondary-active: #ece9e4;
+
+  --lbee-clr-action-ghost-hover: rgb(17 17 17 / 0.08);
+  --lbee-clr-action-ghost-active: rgb(17 17 17 / 0.13);
+
+  /* Navigation item */
+  --lbee-nav-item-bg-clr-active: #111111;
+  /* The text on that fill. A pair: a theme that makes the active fill light
+     (Lazybee dark: an inverted pill) has to turn its text dark with it. */
+  --lbee-nav-item-txt-clr-active: var(--lbee-txt-clr-on-primary);
+
+  /* Code Block — light. Follows the theme like everything else; see the
+     file header for why it stopped being pinned to the dark values. */
+  --lbee-code-block-bg-clr: #f0eee9;
+  --lbee-code-block-brd-clr: var(--lbee-card-frame);
+  --lbee-code-block-txt-clr: #1a1a1a;
+  --lbee-code-block-txt-clr-secondary: #404040;
+  --lbee-code-block-txt-clr-muted: #5c5c5c;
+  --lbee-code-block-txt-clr-brand: var(--lbee-red-700);
+  --lbee-code-block-txt-clr-success: var(--lbee-green-700);
+  --lbee-code-block-txt-clr-warning: var(--lbee-amber-700);
+  --lbee-code-block-txt-clr-info: var(--lbee-blue-700);
+  /* The copy button sits on this surface, so its ghost states come from
+     here too — the page's own ghost tokens are mixed for the page
+     background, not for the block's. */
+  --lbee-code-block-bg-clr-hover: #dedad3;
+  --lbee-code-block-bg-clr-active: #d2cec6;
+
+  /* Status */
+  --lbee-clr-status-success-subtle: var(--lbee-green-50);
+  --lbee-clr-status-success-brd: var(--lbee-green-200);
+  --lbee-clr-status-success-txt: var(--lbee-green-700);
+  /* One step more contrast than -txt, for status text on a surface
+     whose backdrop is not controlled — a Toast floats over whatever
+     the reader was looking at, and the -txt steps are chosen against
+     a known pale surface. Measured worst case over a dark block at
+     90% thickness: -txt 3.42:1, -txt-strong 6.75:1. */
+  --lbee-clr-status-success-txt-strong: var(--lbee-green-900);
+  --lbee-clr-status-success-strong: var(--lbee-green-600);
+
+  --lbee-clr-status-warning-subtle: var(--lbee-amber-50);
+  --lbee-clr-status-warning-brd: var(--lbee-amber-200);
+  --lbee-clr-status-warning-txt: var(--lbee-amber-700);
+  --lbee-clr-status-warning-txt-strong: var(--lbee-amber-900);
+  --lbee-clr-status-warning-strong: var(--lbee-amber-600);
+
+  --lbee-clr-status-danger-subtle: var(--lbee-red-50);
+  --lbee-clr-status-danger-brd: var(--lbee-red-200);
+  --lbee-clr-status-danger-txt: var(--lbee-red-700);
+  --lbee-clr-status-danger-txt-strong: var(--lbee-red-900);
+  --lbee-clr-status-danger-strong: var(--lbee-red-600);
+
+  --lbee-clr-status-info-subtle: var(--lbee-blue-50);
+  --lbee-clr-status-info-brd: var(--lbee-blue-200);
+  --lbee-clr-status-info-txt: var(--lbee-blue-700);
+  --lbee-clr-status-info-txt-strong: var(--lbee-blue-900);
+  --lbee-clr-status-info-strong: var(--lbee-blue-600);
+
+  /* Data-visualization series — categorical identity, assigned in order
+     and never cycled. Red leads as series 1; see the primitive block. */
+  --lbee-clr-series-1: #fff203;
+  --lbee-clr-series-2: #8f4f9e;
+  --lbee-clr-series-3: var(--lbee-clr-rose);
+  --lbee-clr-series-4: #1f7a6e;
+  --lbee-clr-series-5: var(--lbee-alert-warning-fill);
+  --lbee-clr-series-6: #5b2a5e;
+  --lbee-clr-series-7: var(--lbee-alert-success-fill);
+
+  /* Signature gradient (themes.md): start → mid → end. In the base theme
+  all three are series 1, so anything drawn with it stays flat red;
+  Lazybee sets plum → red → sand. --lbee-chart-muted-pattern says how a
+  chart draws its context marks: "flat" or "hatch". */
+  --lbee-clr-signature-start: var(--lbee-clr-action-primary-default);
+  --lbee-clr-signature-mid: var(--lbee-clr-action-primary-default);
+  --lbee-clr-signature-end: var(--lbee-clr-action-primary-default);
+  /* The cool counterpart (blue, petrol, acid green): flat petrol here,
+     a real gradient where the look sets one (Lazybee). */
+  --lbee-clr-cool-start: #3550c8;
+  --lbee-clr-cool-mid: #008e96;
+  --lbee-clr-cool-end: #9fcf2c;
+  /* The dusk gradient (indigo, violet, rose): flat indigo here. */
+  --lbee-clr-dusk-start: #4a3f9e;
+  --lbee-clr-dusk-mid: #8a4fd1;
+  --lbee-clr-dusk-end: #e0609a;
+  --lbee-chart-muted-pattern: solid;
+  /* A donut's second slice. Series 2 here; a theme may make it ink. */
+  --lbee-chart-donut-clr-2: var(--lbee-clr-series-2);
+  /* Fill of a control that is "on" (Switch). A background, so a theme
+     may set a gradient. */
+  --lbee-control-on-fill: var(--lbee-clr-honey-end);
+  /* The same "on" state where it has to be layered (Checkbox, Radio):
+     an image drawn over the solid colour (none here), and the solid
+     colour a ring or an edge takes (transparent in a theme that paints
+     the image instead, so no second colour shows at the edge). */
+  --lbee-control-on-image: linear-gradient(var(--lbee-clr-honey-end), var(--lbee-clr-honey-end));
+  --lbee-control-on-clr: transparent;
+  --lbee-control-on-clr-disabled: var(--lbee-brd-clr-strong);
+  /* The ring of a control's handle (Slider thumb). */
+  --lbee-control-handle-brd: var(--lbee-txt-clr-primary);
+  /* Progress through steps (Stepper): done, the line between done steps,
+     and the current step. Status colours here; a theme may use its own. */
+  --lbee-step-done-fill: var(--lbee-alert-success-fill);
+  --lbee-step-done-brd: transparent;
+  --lbee-step-done-line: var(--lbee-txt-clr-primary);
+  --lbee-step-current-fill: var(--lbee-txt-clr-primary);
+  --lbee-step-current-brd: transparent;
+  --lbee-step-current-txt: var(--lbee-surface-bg-clr-default);
+  --lbee-step-current-halo: color-mix(in srgb, var(--lbee-txt-clr-primary) 16%, transparent);
+  /* The featured surface — the one recommended plan. A tint here; a theme
+     may make it a full colour surface, and then sets its text and its
+     button to read on it. */
+  /* The solid Alert (the strongest status step). */
+  --lbee-alert-solid-fill: var(--lbee-clr-action-primary-default);
+  --lbee-feature-fill: linear-gradient(var(--lbee-clr-honey-end), var(--lbee-clr-honey-end));
+  /* The featured column of a Comparison Table, painted top to bottom. */
+  --lbee-feature-col-fill: linear-gradient(var(--lbee-clr-honey-end), var(--lbee-clr-honey-end));
+  --lbee-feature-brd: rgb(17 17 17 / 0.12);
+  --lbee-feature-txt: #111111;
+  --lbee-feature-txt-2: rgb(17 17 17 / 0.82);
+  --lbee-feature-txt-3: rgb(17 17 17 / 0.68);
+  --lbee-feature-btn-bg: #111111;
+  --lbee-feature-btn-txt: #ffffff;
+  --lbee-feature-icon: #111111;
+  --lbee-feature-badge-bg: rgb(17 17 17 / 0.1);
+  --lbee-feature-badge-txt: #111111;
+  --lbee-feature-badge-brd: rgb(17 17 17 / 0.28);
+  /* How strongly a soft or status Card glows from its corner. Off in
+     base; a theme turns it on where the surface is dark enough for a
+     glow to read as light rather than as a stain. */
+  --lbee-card-corner-glow: 0%;
+
+  /* Overlay — the scrim behind a modal surface. A token pair, like glass:
+     the dim and the blur are one material and a component takes both or
+     neither. Dimming alone flattens the page into a grey slab; the blur
+     is what keeps it legible *as* the page you came from, still there and
+     out of focus, which is the whole message a scrim has to carry.
+
+     Lighter than the glass blur on purpose. Glass has to make a 30%
+     translucent panel read as a surface; a scrim is already 60% opaque
+     and only needs to push the page out of focus. Deliberately the same
+     value in every theme — the glass blur varies because how much light
+     passes through a thin panel differs by theme, and at this opacity
+     that argument does not apply. */
+  --lbee-clr-overlay: rgb(17 17 17 / 0.55);
+  --lbee-overlay-backdrop: blur(0.25rem);
+
+  /* Inverse */
+  --lbee-inverse-bg-clr: #161412;
+  --lbee-inverse-txt-clr: #f4f4f4;
+  --lbee-inverse-brd-clr: #2a2a2a;
+
+  /* Focus */
+  --lbee-clr-focus-ring: #111111;
+  --lbee-focus-ring: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-clr-focus-ring);
+
+  /* Lazybee look */
+  --lbee-font-family-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lbee-font-family-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --lbee-logo-pos-display: block;
+  --lbee-logo-neg-display: none;
+  --lbee-red-50: #fdf2f4;
+  --lbee-red-100: #fbe3e8;
+  --lbee-red-200: #f7c9d3;
+  --lbee-red-300: #f09aac;
+  --lbee-red-400: #e56a83;
+  --lbee-red-500: #d8435f;
+  --lbee-red-600: #c42a4a;
+  --lbee-red-700: #a51f3d;
+  --lbee-red-800: #861b35;
+  --lbee-red-900: #6c1a30;
+  --lbee-radius-md: 0.75rem;
+  --lbee-radius-lg: 1.125rem;
+  --lbee-radius-xl: 1.5rem;
+  --lbee-radius-button: 9999px;
+  --lbee-radius-button-sm: 9999px;
+  --lbee-radius-field: 0.75rem;
+  --lbee-radius-field-sm: 0.5rem;
+  --lbee-radius-tag: 9999px;
+  --lbee-alert-fill-mix: 100%;
+  --lbee-status-strong-mix: 100%;
+  --lbee-radius-check: 0.375rem;
+  --lbee-chart-donut-style: rounded;
+  --lbee-chart-line-w: 2.5px;
+  --lbee-slider-track-h: 0.625rem;
+  --lbee-timeline-line-w: 3px;
+  --lbee-timeline-graded: 100%;
+  --lbee-track-pattern: none;
+  --lbee-track-solid: rgb(17 17 17 / 0.1);
+  --lbee-chart-track-clr: var(--lbee-track-solid);
+  --lbee-surface-pattern: repeating-linear-gradient(135deg, var(--lbee-brd-clr-default) 0 1px, transparent 1px 7px);
+  --lbee-chart-gauge-clr: var(--lbee-clr-action-primary-default);
+  --lbee-font-family-meta: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --lbee-font-weight-figure: 300;
+  --lbee-letter-spacing-figure: -0.035em;
+  --lbee-badge-dot-display: none;
+  --lbee-page-bg: #f5f3f0;
+  --lbee-nav-hover-fill: rgb(17 17 17 / 0.09);
+  --lbee-nav-label-ink: #262626;
+  --lbee-link-decoration-clr: var(--lbee-brd-clr-strong);
+  --lbee-link-decoration-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-button-primary-ink: #111111;
+  --lbee-button-primary-brd: rgb(17 17 17 / 0.16);
+  --lbee-shadow-sm: 0 1px 2px rgb(16 16 16 / 0.04);
+  --lbee-shadow-md: 0 6px 16px -6px rgb(16 16 16 / 0.14);
+  --lbee-shadow-lg: 0 20px 40px -16px rgb(16 16 16 / 0.25);
+  --lbee-clr-honey-start: #7a4300;
+  --lbee-clr-honey-mid: #c47a00;
+  --lbee-clr-honey-end: #fff203;
+  --lbee-color-card-fill: var(--lbee-clr-action-primary-default);
+  --lbee-color-card-ink: #111111;
+  --lbee-clr-brown: #9c5a1a;
+  --lbee-alert-success-fill: var(--lbee-clr-cool-end);
+  --lbee-alert-warning-fill: #ffc078;
+  --lbee-alert-warning-tone: 100%;
+  --lbee-alert-danger-fill: #ff7a6e;
+  --lbee-alert-danger-tone: 100%;
+  --lbee-alert-danger-ink: #111111;
+  --lbee-alert-danger-veil: 1;
+  --lbee-alert-info-fill-mix: 0%;
+  --lbee-alert-info-tint-bg: var(--lbee-info-band-fill);
+  --lbee-alert-info-tint-brd: var(--lbee-alert-fill-brd);
+  --lbee-alert-info-txt: var(--lbee-info-band-ink);
+  --lbee-toast-info-tint-bg: var(--lbee-info-band-fill);
+  --lbee-toast-info-txt: var(--lbee-info-band-ink);
+  --lbee-badge-neutral-bg: transparent;
+  --lbee-badge-neutral-txt: var(--lbee-txt-clr-secondary);
+  --lbee-badge-neutral-brd: var(--lbee-neutral-chip-brd);
+  --lbee-badge-info-bg: var(--lbee-info-band-fill);
+  --lbee-badge-info-txt: var(--lbee-info-band-ink);
+  --lbee-badge-info-brd: var(--lbee-alert-fill-brd);
+  --lbee-tag-neutral-bg: transparent;
+  --lbee-tag-neutral-txt: var(--lbee-txt-clr-secondary);
+  --lbee-tag-neutral-brd: var(--lbee-neutral-chip-brd);
+  --lbee-tag-info-bg: var(--lbee-info-band-fill);
+  --lbee-tag-info-txt: var(--lbee-info-band-ink);
+  --lbee-tag-info-brd: var(--lbee-alert-fill-brd);
+  --lbee-tag-success-bg: color-mix(in srgb, var(--lbee-clr-cool-end) 80%, #ffffff);
+  --lbee-tag-warning-bg: var(--lbee-alert-warning-fill);
+  --lbee-tag-danger-bg: var(--lbee-alert-danger-fill);
+  --lbee-tag-danger-ink: #111111;
+  --lbee-tag-status-ink: #1c1408;
+  --lbee-tag-status-brd: var(--lbee-alert-fill-brd);
+  --lbee-badge-success-bg: var(--lbee-tag-success-bg);
+  --lbee-badge-warning-bg: var(--lbee-tag-warning-bg);
+  --lbee-badge-danger-bg: var(--lbee-tag-danger-bg);
+  --lbee-badge-danger-ink: var(--lbee-tag-danger-ink);
+  --lbee-badge-status-ink: var(--lbee-tag-status-ink);
+  --lbee-timeline-success-clr: var(--lbee-alert-success-fill);
+  --lbee-timeline-warning-clr: var(--lbee-alert-warning-fill);
+  --lbee-timeline-danger-clr: var(--lbee-alert-danger-fill);
+  --lbee-step-done-txt: #1c1408;
+  --lbee-step-error-fill: var(--lbee-alert-danger-fill);
+  --lbee-step-error-brd: transparent;
+  --lbee-step-error-txt: #111111;
+  --lbee-row-selected-fill: linear-gradient(color-mix(in srgb, var(--lbee-clr-honey-end) 20%, transparent), color-mix(in srgb, var(--lbee-clr-honey-end) 20%, transparent));
+  --lbee-table-head-fill: #e9e6df;
+  --lbee-table-head-ink: #111111;
+  --lbee-table-row-line: rgb(0 0 0 / 0.2);
+  --lbee-table-surface: #fcfbf9;
+  --lbee-card-frame: rgb(17 17 17 / 0.2);
+  --lbee-table-frame: var(--lbee-card-frame);
+  --lbee-control-frame: rgb(17 17 17 / 0.3);
+  --lbee-control-frame-hover: #111111;
+  --lbee-button-frame: var(--lbee-control-frame);
+  --lbee-control-fill: transparent;
+  --lbee-neutral-chip-brd: rgb(17 17 17 / 0.24);
+  --lbee-button-secondary-fill: transparent;
+  --lbee-button-secondary-fill-hover: var(--lbee-clr-action-ghost-hover);
+  --lbee-button-secondary-fill-active: var(--lbee-clr-action-ghost-active);
+  --lbee-step-upcoming-fill: transparent;
+  --lbee-switch-off-fill: rgb(17 17 17 / 0.2);
+  --lbee-stat-strip-rule: rgb(17 17 17 / 0.2);
+  --lbee-hatch-clr: rgb(17 17 17 / 0.22);
+  --lbee-info-band-fill: #ece5d6;
+  --lbee-info-band-ink: #111111;
+  --lbee-alert-neutral-bg: transparent;
+  --lbee-alert-neutral-txt: var(--lbee-txt-clr-secondary);
+  --lbee-alert-neutral-brd: var(--lbee-brd-clr-default);
+  --lbee-brand-chip-fill: var(--lbee-clr-action-primary-default);
+  --lbee-brand-chip-txt: #111111;
+  --lbee-brand-chip-brd: rgb(17 17 17 / 0.16);
+  --lbee-badge-status-bg: var(--lbee-inverse-bg-clr);
+  --lbee-badge-status-txt: var(--lbee-inverse-txt-clr);
+  --lbee-badge-status-brd: var(--lbee-alert-fill-brd);
+  --lbee-alert-solid-ink: #111111;
+  --lbee-alert-solid-veil: 1;
+  --lbee-clr-series-8: #d6407f;
+  --lbee-clr-series-9: #c4b0e6;
+  --lbee-clr-series-10: #c07a2a;
+  --lbee-control-on-ink: #111111;
+  --lbee-control-on-brd: rgb(17 17 17 / 0.16);
+  --lbee-chart-mark-brd: rgb(17 17 17 / 0.16);
+  --lbee-alert-fill-brd: rgb(17 17 17 / 0.16);
+  --lbee-feature-col-brd: rgb(17 17 17 / 0.16);
+  --lbee-tabs-toggle-track: #e9e6df;
+  --lbee-card-footer-fill: #e9e6df;
+  --lbee-slider-thumb-fill: var(--lbee-txt-clr-primary);
+  --lbee-chart-dots-ink: #111111;
+  --lbee-chart-dots-highlight: var(--lbee-clr-series-2);
+  --lbee-chart-line-lead: var(--lbee-txt-clr-primary);
+  --lbee-chart-area-lead: var(--lbee-alert-success-fill);
+  --lbee-clr-rose: #feb3d4;
+  --lbee-avatar-presence-success: var(--lbee-alert-success-fill);
+  --lbee-avatar-presence-warning: var(--lbee-alert-warning-fill);
+  --lbee-avatar-presence-danger: var(--lbee-alert-danger-fill);
+  --lbee-control-on-center: transparent;
+  --lbee-control-on-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.75 6 6 9-13.5'/%3E%3C/svg%3E");
+  --lbee-control-on-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  --lbee-choice-card-checked-fill: color-mix(in srgb, var(--lbee-clr-honey-end) 16%, #ffffff);
+}
+
+/* ------------------------------------------------------------------ *
+ * 2b. Semantic tokens — dark mode
+ *
+ * The same set is declared twice: once for explicit opt-in via
+ * data-lbee-mode="dark" (or the old data-lbee-theme="dark"), once for system
+ * preference when no explicit mode is set. Keep both blocks identical.
+ * ------------------------------------------------------------------ */
+
+[data-lbee-mode="dark"]:is(:root, .lbee-scope, [data-lbee-theme="hive"]),
+[data-lbee-mode="dark"] :is(:root, .lbee-scope, [data-lbee-theme="hive"]),
+[data-lbee-theme="dark"] :is(:root, .lbee-scope, [data-lbee-theme="hive"]),
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) [data-lbee-mode="dark"],
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) [data-lbee-theme="dark"] {
+  color-scheme: dark;
+
+  --lbee-bg-clr-default: #33312e;
+  --lbee-bg-clr-subtle: rgb(255 255 255 / 0.08);
+  --lbee-bg-clr-hover: #262422;
+
+  --lbee-surface-bg-clr-default: #11100d;
+  --lbee-surface-bg-clr-raised: #161412;
+  --lbee-surface-bg-clr-sunken: #1e1c19;
+  --lbee-surface-bg-clr-subtle: #11100d;
+  --lbee-surface-bg-clr-glass: rgb(15 15 15 / 0.55);
+  --lbee-surface-backdrop-glass: blur(0.125rem);
+  /* See the light block for why a small surface needs more than thin. */
+  --lbee-surface-bg-clr-glass-medium: rgb(15 15 15 / 0.75);
+  --lbee-surface-bg-clr-glass-thick: rgb(15 15 15 / 0.92);
+
+  --lbee-txt-clr-primary: #f4f4f4;
+  --lbee-txt-clr-secondary: #aaaaaa;
+  --lbee-txt-clr-muted: #9b9b9b;
+  --lbee-txt-clr-disabled: #565656;
+  --lbee-txt-clr-on-primary: #ffffff;
+  --lbee-txt-clr-brand: #fff203;
+  --lbee-txt-clr-link: var(--lbee-txt-clr-primary);
+  --lbee-txt-clr-link-hover: var(--lbee-txt-clr-primary);
+
+  --lbee-brd-clr-subtle: rgb(255 255 255 / 0.1);
+  --lbee-brd-clr-default: rgb(255 255 255 / 0.1);
+  --lbee-brd-clr-strong: #565656;
+
+  --lbee-clr-action-primary-default: #fff203;
+  --lbee-clr-action-primary-hover: #fff64f;
+  --lbee-clr-action-primary-active: #fff881;
+  --lbee-clr-action-primary-disabled: #222222;
+
+  --lbee-clr-action-secondary-default: #1c1a17;
+  --lbee-clr-action-secondary-hover: #262422;
+  --lbee-clr-action-secondary-active: #2f2d2a;
+
+  --lbee-clr-action-ghost-hover: rgb(255 255 255 / 0.1);
+  --lbee-clr-action-ghost-active: rgb(255 255 255 / 0.15);
+
+  --lbee-nav-item-bg-clr-active: #f5f3f0;
+  /* The text on that fill. A pair: a theme that makes the active fill light
+     (Lazybee dark: an inverted pill) has to turn its text dark with it. */
+  --lbee-nav-item-txt-clr-active: #111111;
+
+  /* Code Block — dark. Unchanged: this is what the block looked like in
+     both themes before, and it stays the dark-theme appearance. Keep in
+     sync with the @media (prefers-color-scheme: dark) block below. */
+  --lbee-code-block-bg-clr: #161412;
+  --lbee-code-block-brd-clr: var(--lbee-card-frame);
+  --lbee-code-block-txt-clr: #ececec;
+  --lbee-code-block-txt-clr-secondary: #c4c4c4;
+  --lbee-code-block-txt-clr-muted: #9b9b9b;
+  --lbee-code-block-txt-clr-brand: var(--lbee-red-400);
+  --lbee-code-block-txt-clr-success: var(--lbee-green-500);
+  --lbee-code-block-txt-clr-warning: var(--lbee-amber-500);
+  --lbee-code-block-txt-clr-info: var(--lbee-blue-500);
+  --lbee-code-block-bg-clr-hover: #262422;
+  --lbee-code-block-bg-clr-active: #0d0c0a;
+
+  --lbee-clr-status-success-subtle: rgb(7 148 85 / 0.15);
+  --lbee-clr-status-success-brd: var(--lbee-green-900);
+  --lbee-clr-status-success-txt: var(--lbee-green-500);
+  /* One step more contrast than -txt, for status text on a surface
+     whose backdrop is not controlled — a Toast floats over whatever
+     the reader was looking at, and the -txt steps are chosen against
+     a known pale surface. Measured worst case over a dark block at
+     90% thickness: -txt 3.42:1, -txt-strong 6.75:1. */
+  --lbee-clr-status-success-txt-strong: var(--lbee-green-200);
+  --lbee-clr-status-success-strong: var(--lbee-green-500);
+
+  --lbee-clr-status-warning-subtle: rgb(220 104 3 / 0.15);
+  --lbee-clr-status-warning-brd: var(--lbee-amber-900);
+  --lbee-clr-status-warning-txt: var(--lbee-amber-500);
+  --lbee-clr-status-warning-txt-strong: var(--lbee-amber-200);
+  --lbee-clr-status-warning-strong: var(--lbee-amber-500);
+
+  --lbee-clr-status-danger-subtle: rgb(196 42 74 / 0.15);
+  --lbee-clr-status-danger-brd: var(--lbee-red-900);
+  --lbee-clr-status-danger-txt: var(--lbee-red-400);
+  --lbee-clr-status-danger-txt-strong: var(--lbee-red-200);
+  --lbee-clr-status-danger-strong: var(--lbee-red-500);
+
+  --lbee-clr-status-info-subtle: rgb(21 112 239 / 0.15);
+  --lbee-clr-status-info-brd: var(--lbee-blue-900);
+  --lbee-clr-status-info-txt: var(--lbee-blue-500);
+  --lbee-clr-status-info-txt-strong: var(--lbee-blue-200);
+  --lbee-clr-status-info-strong: var(--lbee-blue-500);
+
+  /* Keep in sync with the light block — the dark steps are the same hues
+     restepped for a dark surface, not an automatic inversion. */
+  --lbee-clr-series-1: #fff203;
+  --lbee-clr-series-2: #a77bc4;
+  --lbee-clr-series-3: var(--lbee-clr-rose);
+  --lbee-clr-series-4: #3fae9c;
+  --lbee-clr-series-5: var(--lbee-alert-warning-fill);
+  --lbee-clr-series-6: #b07ab4;
+  --lbee-clr-series-7: var(--lbee-alert-success-fill);
+
+  /* Signature gradient (themes.md): start → mid → end. In the base theme
+  all three are series 1, so anything drawn with it stays flat red;
+  Lazybee sets plum → red → sand. --lbee-chart-muted-pattern says how a
+  chart draws its context marks: "flat" or "hatch". */
+  --lbee-clr-signature-start: var(--lbee-clr-action-primary-default);
+  --lbee-clr-signature-mid: var(--lbee-clr-action-primary-default);
+  --lbee-clr-signature-end: var(--lbee-clr-action-primary-default);
+  /* The cool counterpart (blue, petrol, acid green): flat petrol here,
+     a real gradient where the look sets one (Lazybee). */
+  --lbee-clr-cool-start: #5b75e8;
+  --lbee-clr-cool-mid: #12aaa4;
+  --lbee-clr-cool-end: #b6e646;
+  /* The dusk gradient (indigo, violet, rose): flat indigo here. */
+  --lbee-clr-dusk-start: #736dc3;
+  --lbee-clr-dusk-mid: #a67aee;
+  --lbee-clr-dusk-end: #f28ebb;
+  --lbee-chart-muted-pattern: solid;
+  /* A donut's second slice. Series 2 here; a theme may make it ink. */
+  --lbee-chart-donut-clr-2: var(--lbee-clr-series-2);
+  /* Fill of a control that is "on" (Switch). A background, so a theme
+     may set a gradient. */
+  --lbee-control-on-fill: var(--lbee-clr-honey-end);
+  /* The same "on" state where it has to be layered (Checkbox, Radio):
+     an image drawn over the solid colour (none here), and the solid
+     colour a ring or an edge takes (transparent in a theme that paints
+     the image instead, so no second colour shows at the edge). */
+  --lbee-control-on-image: linear-gradient(var(--lbee-clr-honey-end), var(--lbee-clr-honey-end));
+  --lbee-control-on-clr: transparent;
+  --lbee-control-on-clr-disabled: var(--lbee-brd-clr-strong);
+  /* The ring of a control's handle (Slider thumb). */
+  --lbee-control-handle-brd: var(--lbee-txt-clr-primary);
+  /* Progress through steps (Stepper): done, the line between done steps,
+     and the current step. Status colours here; a theme may use its own. */
+  --lbee-step-done-fill: var(--lbee-alert-success-fill);
+  --lbee-step-done-brd: transparent;
+  --lbee-step-done-line: var(--lbee-txt-clr-primary);
+  --lbee-step-current-fill: var(--lbee-txt-clr-primary);
+  --lbee-step-current-brd: transparent;
+  --lbee-step-current-txt: var(--lbee-surface-bg-clr-default);
+  --lbee-step-current-halo: color-mix(in srgb, var(--lbee-txt-clr-primary) 16%, transparent);
+  /* The featured surface — the one recommended plan. A tint here; a theme
+     may make it a full colour surface, and then sets its text and its
+     button to read on it. */
+  /* The solid Alert (the strongest status step). */
+  --lbee-alert-solid-fill: var(--lbee-clr-action-primary-default);
+  --lbee-feature-fill: linear-gradient(var(--lbee-clr-honey-end), var(--lbee-clr-honey-end));
+  /* The featured column of a Comparison Table, painted top to bottom. */
+  --lbee-feature-col-fill: linear-gradient(var(--lbee-clr-honey-end), var(--lbee-clr-honey-end));
+  --lbee-feature-brd: rgb(17 17 17 / 0.12);
+  --lbee-feature-txt: #111111;
+  --lbee-feature-txt-2: rgb(17 17 17 / 0.82);
+  --lbee-feature-txt-3: rgb(17 17 17 / 0.68);
+  --lbee-feature-btn-bg: #111111;
+  --lbee-feature-btn-txt: #ffffff;
+  --lbee-feature-icon: #111111;
+  --lbee-feature-badge-bg: rgb(17 17 17 / 0.1);
+  --lbee-feature-badge-txt: #111111;
+  --lbee-feature-badge-brd: rgb(17 17 17 / 0.28);
+  /* How strongly a soft or status Card glows from its corner. Off in
+     base; a theme turns it on where the surface is dark enough for a
+     glow to read as light rather than as a stain. */
+  --lbee-card-corner-glow: 0%;
+
+  /* Keep in sync with the light block's value — see the note there for
+     why the blur does not vary by theme. */
+  --lbee-clr-overlay: rgb(5 5 5 / 0.72);
+  --lbee-overlay-backdrop: blur(0.25rem);
+
+  --lbee-inverse-bg-clr: #f5f3f0;
+  --lbee-inverse-txt-clr: #111111;
+  --lbee-inverse-brd-clr: #d0d0d0;
+
+  --lbee-clr-focus-ring: #ffffff;
+  --lbee-focus-ring: 0 0 0 2px var(--lbee-bg-clr-default),
+    0 0 0 4px var(--lbee-clr-focus-ring);
+
+  --lbee-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --lbee-shadow-md: 0 8px 20px -8px rgb(0 0 0 / 0.6);
+  --lbee-shadow-lg: 0 24px 48px -14px rgb(0 0 0 / 0.75);
+
+  /* Lazybee look */
+  --lbee-font-family-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lbee-font-family-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --lbee-logo-pos-display: none;
+  --lbee-logo-neg-display: block;
+  --lbee-radius-md: 0.75rem;
+  --lbee-radius-lg: 1.125rem;
+  --lbee-radius-xl: 1.5rem;
+  --lbee-page-bg: #33312e;
+  --lbee-nav-hover-fill: rgb(255 255 255 / 0.1);
+  --lbee-nav-label-ink: #e4e4e4;
+  --lbee-status-strong-mix: 55%;
+  --lbee-link-decoration-clr: var(--lbee-brd-clr-strong);
+  --lbee-link-decoration-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-button-primary-ink: #111111;
+  --lbee-button-primary-brd: rgb(17 17 17 / 0.16);
+  --lbee-clr-honey-start: #7a4300;
+  --lbee-clr-honey-mid: #c47a00;
+  --lbee-clr-honey-end: #fff203;
+  --lbee-color-card-fill: var(--lbee-clr-action-primary-default);
+  --lbee-color-card-ink: #111111;
+  --lbee-clr-brown: #c98a4a;
+  --lbee-alert-success-fill: var(--lbee-clr-cool-end);
+  --lbee-alert-warning-fill: #ffc078;
+  --lbee-alert-warning-tone: 100%;
+  --lbee-alert-danger-fill: #ff7a6e;
+  --lbee-alert-danger-tone: 100%;
+  --lbee-alert-danger-ink: #111111;
+  --lbee-alert-danger-veil: 1;
+  --lbee-alert-info-fill-mix: 0%;
+  --lbee-alert-info-tint-bg: var(--lbee-info-band-fill);
+  --lbee-alert-info-tint-brd: var(--lbee-alert-fill-brd);
+  --lbee-alert-info-txt: var(--lbee-info-band-ink);
+  --lbee-toast-info-tint-bg: var(--lbee-info-band-fill);
+  --lbee-toast-info-txt: var(--lbee-info-band-ink);
+  --lbee-badge-neutral-bg: transparent;
+  --lbee-badge-neutral-txt: var(--lbee-txt-clr-secondary);
+  --lbee-badge-neutral-brd: var(--lbee-neutral-chip-brd);
+  --lbee-badge-info-bg: var(--lbee-info-band-fill);
+  --lbee-badge-info-txt: var(--lbee-info-band-ink);
+  --lbee-badge-info-brd: var(--lbee-alert-fill-brd);
+  --lbee-tag-neutral-bg: transparent;
+  --lbee-tag-neutral-txt: var(--lbee-txt-clr-secondary);
+  --lbee-tag-neutral-brd: var(--lbee-neutral-chip-brd);
+  --lbee-tag-info-bg: var(--lbee-info-band-fill);
+  --lbee-tag-info-txt: var(--lbee-info-band-ink);
+  --lbee-tag-info-brd: var(--lbee-alert-fill-brd);
+  --lbee-tag-success-bg: color-mix(in srgb, var(--lbee-clr-cool-end) 80%, #ffffff);
+  --lbee-tag-warning-bg: var(--lbee-alert-warning-fill);
+  --lbee-tag-danger-bg: var(--lbee-alert-danger-fill);
+  --lbee-tag-danger-ink: #111111;
+  --lbee-tag-status-ink: #1c1408;
+  --lbee-tag-status-brd: var(--lbee-alert-fill-brd);
+  --lbee-badge-success-bg: var(--lbee-tag-success-bg);
+  --lbee-badge-warning-bg: var(--lbee-tag-warning-bg);
+  --lbee-badge-danger-bg: var(--lbee-tag-danger-bg);
+  --lbee-badge-danger-ink: var(--lbee-tag-danger-ink);
+  --lbee-badge-status-ink: var(--lbee-tag-status-ink);
+  --lbee-timeline-success-clr: var(--lbee-alert-success-fill);
+  --lbee-timeline-warning-clr: var(--lbee-alert-warning-fill);
+  --lbee-timeline-danger-clr: var(--lbee-alert-danger-fill);
+  --lbee-step-done-txt: #1c1408;
+  --lbee-step-error-fill: var(--lbee-alert-danger-fill);
+  --lbee-step-error-brd: transparent;
+  --lbee-step-error-txt: #111111;
+  --lbee-row-selected-fill: linear-gradient(color-mix(in srgb, var(--lbee-clr-honey-end) 20%, transparent), color-mix(in srgb, var(--lbee-clr-honey-end) 20%, transparent));
+  --lbee-table-head-fill: rgb(0 0 0 / 0.4);
+  --lbee-table-head-ink: #ffffff;
+  --lbee-table-row-line: rgb(0 0 0 / 0.9);
+  --lbee-table-surface: #201e1b;
+  --lbee-card-frame: rgb(0 0 0 / 0.45);
+  --lbee-table-frame: var(--lbee-card-frame);
+  --lbee-control-frame: rgb(255 255 255 / 0.3);
+  --lbee-control-frame-hover: #ffffff;
+  --lbee-button-frame: var(--lbee-control-frame);
+  --lbee-control-fill: transparent;
+  --lbee-neutral-chip-brd: rgb(255 255 255 / 0.2);
+  --lbee-button-secondary-fill: transparent;
+  --lbee-button-secondary-fill-hover: var(--lbee-clr-action-ghost-hover);
+  --lbee-button-secondary-fill-active: var(--lbee-clr-action-ghost-active);
+  --lbee-step-upcoming-fill: transparent;
+  --lbee-stat-strip-rule: rgb(255 255 255 / 0.16);
+  --lbee-hatch-clr: rgb(255 255 255 / 0.17);
+  --lbee-track-solid: rgb(255 255 255 / 0.12);
+  --lbee-chart-track-clr: var(--lbee-track-solid);
+  --lbee-switch-off-fill: var(--lbee-brd-clr-default);
+  --lbee-info-band-fill: #524a3d;
+  --lbee-info-band-ink: #ffffff;
+  --lbee-alert-neutral-bg: transparent;
+  --lbee-alert-neutral-txt: var(--lbee-txt-clr-secondary);
+  --lbee-alert-neutral-brd: var(--lbee-brd-clr-default);
+  --lbee-brand-chip-fill: var(--lbee-clr-action-primary-default);
+  --lbee-brand-chip-txt: #111111;
+  --lbee-brand-chip-brd: rgb(17 17 17 / 0.16);
+  --lbee-badge-status-bg: var(--lbee-inverse-bg-clr);
+  --lbee-badge-status-txt: var(--lbee-inverse-txt-clr);
+  --lbee-badge-status-brd: var(--lbee-alert-fill-brd);
+  --lbee-alert-solid-ink: #111111;
+  --lbee-alert-solid-veil: 1;
+  --lbee-clr-series-8: #e86aa0;
+  --lbee-clr-series-9: #c4b0e6;
+  --lbee-clr-series-10: #e8a050;
+  --lbee-control-on-ink: #111111;
+  --lbee-control-on-brd: rgb(17 17 17 / 0.16);
+  --lbee-chart-mark-brd: rgb(17 17 17 / 0.16);
+  --lbee-alert-fill-brd: rgb(17 17 17 / 0.16);
+  --lbee-feature-col-brd: rgb(17 17 17 / 0.16);
+  --lbee-tabs-toggle-track: var(--lbee-table-surface);
+  --lbee-card-footer-fill: var(--lbee-bg-clr-subtle);
+  --lbee-slider-thumb-fill: var(--lbee-txt-clr-primary);
+  --lbee-chart-dots-ink: var(--lbee-clr-action-primary-default);
+  --lbee-chart-dots-highlight: var(--lbee-clr-series-2);
+  --lbee-chart-line-lead: var(--lbee-clr-action-primary-default);
+  --lbee-chart-area-lead: var(--lbee-alert-success-fill);
+  --lbee-clr-rose: #feb3d4;
+  --lbee-avatar-presence-success: var(--lbee-alert-success-fill);
+  --lbee-avatar-presence-warning: var(--lbee-alert-warning-fill);
+  --lbee-avatar-presence-danger: var(--lbee-alert-danger-fill);
+  --lbee-control-on-center: transparent;
+  --lbee-control-on-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.75 6 6 9-13.5'/%3E%3C/svg%3E");
+  --lbee-control-on-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  --lbee-choice-card-checked-fill: color-mix(in srgb, var(--lbee-clr-honey-end) 16%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-lbee-mode]):not([data-lbee-theme="light"]):not([data-lbee-theme="dark"]):is(:root, .lbee-scope, [data-lbee-theme="hive"]),
+  :root:not([data-lbee-mode]):not([data-lbee-theme="light"]):not([data-lbee-theme="dark"]) :is(:root, .lbee-scope, [data-lbee-theme="hive"]):not([data-lbee-mode="light"]) {
+    color-scheme: dark;
+
+    --lbee-bg-clr-default: #33312e;
+    --lbee-bg-clr-subtle: rgb(255 255 255 / 0.08);
+    --lbee-bg-clr-hover: #262422;
+
+    --lbee-surface-bg-clr-default: #11100d;
+    --lbee-surface-bg-clr-raised: #161412;
+    --lbee-surface-bg-clr-sunken: #1e1c19;
+    --lbee-surface-bg-clr-subtle: #11100d;
+    /* Keep in sync with the [data-lbee-theme="dark"] block above. */
+    --lbee-surface-bg-clr-glass: rgb(15 15 15 / 0.55);
+    --lbee-surface-backdrop-glass: blur(0.125rem);
+    --lbee-surface-bg-clr-glass-medium: rgb(15 15 15 / 0.75);
+    --lbee-surface-bg-clr-glass-thick: rgb(15 15 15 / 0.92);
+
+    --lbee-txt-clr-primary: #f4f4f4;
+    --lbee-txt-clr-secondary: #aaaaaa;
+    --lbee-txt-clr-muted: #9b9b9b;
+    /* Keep in sync with the [data-lbee-theme="dark"] block above. */
+    --lbee-txt-clr-disabled: #565656;
+    --lbee-txt-clr-on-primary: #ffffff;
+    --lbee-txt-clr-brand: #fff203;
+    --lbee-txt-clr-link: var(--lbee-txt-clr-primary);
+    --lbee-txt-clr-link-hover: var(--lbee-txt-clr-primary);
+
+    --lbee-brd-clr-subtle: rgb(255 255 255 / 0.1);
+    --lbee-brd-clr-default: rgb(255 255 255 / 0.1);
+    --lbee-brd-clr-strong: #565656;
+
+    --lbee-clr-action-primary-default: #fff203;
+    --lbee-clr-action-primary-hover: #fff64f;
+    --lbee-clr-action-primary-active: #fff881;
+    --lbee-clr-action-primary-disabled: #222222;
+
+    --lbee-clr-action-secondary-default: #1c1a17;
+    --lbee-clr-action-secondary-hover: #262422;
+    --lbee-clr-action-secondary-active: #2f2d2a;
+
+    --lbee-clr-action-ghost-hover: rgb(255 255 255 / 0.1);
+    --lbee-clr-action-ghost-active: rgb(255 255 255 / 0.15);
+
+    --lbee-nav-item-bg-clr-active: #f5f3f0;
+    /* The text on that fill. A pair: a theme that makes the active fill light
+       (Lazybee dark: an inverted pill) has to turn its text dark with it. */
+    --lbee-nav-item-txt-clr-active: #111111;
+
+    /* Keep in sync with the [data-lbee-theme="dark"] block above. */
+    --lbee-code-block-bg-clr: #161412;
+    --lbee-code-block-brd-clr: var(--lbee-card-frame);
+    --lbee-code-block-txt-clr: #ececec;
+    --lbee-code-block-txt-clr-secondary: #c4c4c4;
+    --lbee-code-block-txt-clr-muted: #9b9b9b;
+    --lbee-code-block-txt-clr-brand: var(--lbee-red-400);
+    --lbee-code-block-txt-clr-success: var(--lbee-green-500);
+    --lbee-code-block-txt-clr-warning: var(--lbee-amber-500);
+    --lbee-code-block-txt-clr-info: var(--lbee-blue-500);
+    --lbee-code-block-bg-clr-hover: #262422;
+    --lbee-code-block-bg-clr-active: #0d0c0a;
+
+    --lbee-clr-status-success-subtle: rgb(7 148 85 / 0.15);
+    --lbee-clr-status-success-brd: var(--lbee-green-900);
+    --lbee-clr-status-success-txt: var(--lbee-green-500);
+    --lbee-clr-status-success-txt-strong: var(--lbee-green-200);
+    --lbee-clr-status-success-strong: var(--lbee-green-500);
+
+    --lbee-clr-status-warning-subtle: rgb(220 104 3 / 0.15);
+    --lbee-clr-status-warning-brd: var(--lbee-amber-900);
+    --lbee-clr-status-warning-txt: var(--lbee-amber-500);
+    --lbee-clr-status-warning-txt-strong: var(--lbee-amber-200);
+    --lbee-clr-status-warning-strong: var(--lbee-amber-500);
+
+    --lbee-clr-status-danger-subtle: rgb(196 42 74 / 0.15);
+    --lbee-clr-status-danger-brd: var(--lbee-red-900);
+    --lbee-clr-status-danger-txt: var(--lbee-red-400);
+    --lbee-clr-status-danger-txt-strong: var(--lbee-red-200);
+    --lbee-clr-status-danger-strong: var(--lbee-red-500);
+
+    --lbee-clr-status-info-subtle: rgb(21 112 239 / 0.15);
+    --lbee-clr-status-info-brd: var(--lbee-blue-900);
+    --lbee-clr-status-info-txt: var(--lbee-blue-500);
+    --lbee-clr-status-info-txt-strong: var(--lbee-blue-200);
+    --lbee-clr-status-info-strong: var(--lbee-blue-500);
+
+    /* Keep in sync with the light block — the dark steps are the same hues
+       restepped for a dark surface, not an automatic inversion. */
+    --lbee-clr-series-1: #fff203;
+    --lbee-clr-series-2: #a77bc4;
+    --lbee-clr-series-3: var(--lbee-clr-rose);
+    --lbee-clr-series-4: #3fae9c;
+    --lbee-clr-series-5: var(--lbee-alert-warning-fill);
+    --lbee-clr-series-6: #b07ab4;
+    --lbee-clr-series-7: var(--lbee-alert-success-fill);
+
+    /* Signature gradient (themes.md): start → mid → end. In the base theme
+    all three are series 1, so anything drawn with it stays flat red;
+    Lazybee sets plum → red → sand. --lbee-chart-muted-pattern says how a
+    chart draws its context marks: "flat" or "hatch". */
+    --lbee-clr-signature-start: var(--lbee-clr-action-primary-default);
+    --lbee-clr-signature-mid: var(--lbee-clr-action-primary-default);
+    --lbee-clr-signature-end: var(--lbee-clr-action-primary-default);
+    /* The cool counterpart (blue, petrol, acid green): flat petrol here,
+       a real gradient where the look sets one (Lazybee). */
+    --lbee-clr-cool-start: #5b75e8;
+    --lbee-clr-cool-mid: #12aaa4;
+    --lbee-clr-cool-end: #b6e646;
+    /* The dusk gradient (indigo, violet, rose): flat indigo here. */
+    --lbee-clr-dusk-start: #736dc3;
+    --lbee-clr-dusk-mid: #a67aee;
+    --lbee-clr-dusk-end: #f28ebb;
+    --lbee-chart-muted-pattern: solid;
+    /* A donut's second slice. Series 2 here; a theme may make it ink. */
+    --lbee-chart-donut-clr-2: var(--lbee-clr-series-2);
+    /* Fill of a control that is "on" (Switch). A background, so a theme
+       may set a gradient. */
+    --lbee-control-on-fill: var(--lbee-clr-honey-end);
+    /* The same "on" state where it has to be layered (Checkbox, Radio):
+       an image drawn over the solid colour (none here), and the solid
+       colour a ring or an edge takes (transparent in a theme that paints
+       the image instead, so no second colour shows at the edge). */
+    --lbee-control-on-image: linear-gradient(var(--lbee-clr-honey-end), var(--lbee-clr-honey-end));
+    --lbee-control-on-clr: transparent;
+    --lbee-control-on-clr-disabled: var(--lbee-brd-clr-strong);
+    /* The ring of a control's handle (Slider thumb). */
+    --lbee-control-handle-brd: var(--lbee-txt-clr-primary);
+    /* Progress through steps (Stepper): done, the line between done steps,
+       and the current step. Status colours here; a theme may use its own. */
+    --lbee-step-done-fill: var(--lbee-alert-success-fill);
+    --lbee-step-done-brd: transparent;
+    --lbee-step-done-line: var(--lbee-txt-clr-primary);
+    --lbee-step-current-fill: var(--lbee-txt-clr-primary);
+    --lbee-step-current-brd: transparent;
+    --lbee-step-current-txt: var(--lbee-surface-bg-clr-default);
+    --lbee-step-current-halo: color-mix(in srgb, var(--lbee-txt-clr-primary) 16%, transparent);
+    /* The featured surface — the one recommended plan. A tint here; a theme
+       may make it a full colour surface, and then sets its text and its
+       button to read on it. */
+    /* The solid Alert (the strongest status step). */
+    --lbee-alert-solid-fill: var(--lbee-clr-action-primary-default);
+    --lbee-feature-fill: linear-gradient(var(--lbee-clr-honey-end), var(--lbee-clr-honey-end));
+    /* The featured column of a Comparison Table, painted top to bottom. */
+    --lbee-feature-col-fill: linear-gradient(var(--lbee-clr-honey-end), var(--lbee-clr-honey-end));
+    --lbee-feature-brd: rgb(17 17 17 / 0.12);
+    --lbee-feature-txt: #111111;
+    --lbee-feature-txt-2: rgb(17 17 17 / 0.82);
+    --lbee-feature-txt-3: rgb(17 17 17 / 0.68);
+    --lbee-feature-btn-bg: #111111;
+    --lbee-feature-btn-txt: #ffffff;
+    --lbee-feature-icon: #111111;
+    --lbee-feature-badge-bg: rgb(17 17 17 / 0.1);
+    --lbee-feature-badge-txt: #111111;
+    --lbee-feature-badge-brd: rgb(17 17 17 / 0.28);
+    /* How strongly a soft or status Card glows from its corner. Off in
+       base; a theme turns it on where the surface is dark enough for a
+       glow to read as light rather than as a stain. */
+    --lbee-card-corner-glow: 0%;
+
+    /* Keep in sync with the [data-lbee-theme="dark"] block above. */
+    --lbee-clr-overlay: rgb(5 5 5 / 0.72);
+    --lbee-overlay-backdrop: blur(0.25rem);
+
+    --lbee-inverse-bg-clr: #f5f3f0;
+    --lbee-inverse-txt-clr: #111111;
+    --lbee-inverse-brd-clr: #d0d0d0;
+
+    --lbee-clr-focus-ring: #ffffff;
+    --lbee-focus-ring: 0 0 0 2px var(--lbee-bg-clr-default),
+      0 0 0 4px var(--lbee-clr-focus-ring);
+
+    --lbee-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+    --lbee-shadow-md: 0 8px 20px -8px rgb(0 0 0 / 0.6);
+    --lbee-shadow-lg: 0 24px 48px -14px rgb(0 0 0 / 0.75);
+
+  /* Lazybee look */
+  --lbee-font-family-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lbee-font-family-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --lbee-logo-pos-display: none;
+  --lbee-logo-neg-display: block;
+  --lbee-radius-md: 0.75rem;
+  --lbee-radius-lg: 1.125rem;
+  --lbee-radius-xl: 1.5rem;
+  --lbee-page-bg: #33312e;
+  --lbee-nav-hover-fill: rgb(255 255 255 / 0.1);
+  --lbee-nav-label-ink: #e4e4e4;
+  --lbee-status-strong-mix: 55%;
+  --lbee-link-decoration-clr: var(--lbee-brd-clr-strong);
+  --lbee-link-decoration-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-button-primary-ink: #111111;
+  --lbee-button-primary-brd: rgb(17 17 17 / 0.16);
+  --lbee-clr-honey-start: #7a4300;
+  --lbee-clr-honey-mid: #c47a00;
+  --lbee-clr-honey-end: #fff203;
+  --lbee-color-card-fill: var(--lbee-clr-action-primary-default);
+  --lbee-color-card-ink: #111111;
+  --lbee-clr-brown: #c98a4a;
+  --lbee-alert-success-fill: var(--lbee-clr-cool-end);
+  --lbee-alert-warning-fill: #ffc078;
+  --lbee-alert-warning-tone: 100%;
+  --lbee-alert-danger-fill: #ff7a6e;
+  --lbee-alert-danger-tone: 100%;
+  --lbee-alert-danger-ink: #111111;
+  --lbee-alert-danger-veil: 1;
+  --lbee-alert-info-fill-mix: 0%;
+  --lbee-alert-info-tint-bg: var(--lbee-info-band-fill);
+  --lbee-alert-info-tint-brd: var(--lbee-alert-fill-brd);
+  --lbee-alert-info-txt: var(--lbee-info-band-ink);
+  --lbee-toast-info-tint-bg: var(--lbee-info-band-fill);
+  --lbee-toast-info-txt: var(--lbee-info-band-ink);
+  --lbee-badge-neutral-bg: transparent;
+  --lbee-badge-neutral-txt: var(--lbee-txt-clr-secondary);
+  --lbee-badge-neutral-brd: var(--lbee-neutral-chip-brd);
+  --lbee-badge-info-bg: var(--lbee-info-band-fill);
+  --lbee-badge-info-txt: var(--lbee-info-band-ink);
+  --lbee-badge-info-brd: var(--lbee-alert-fill-brd);
+  --lbee-tag-neutral-bg: transparent;
+  --lbee-tag-neutral-txt: var(--lbee-txt-clr-secondary);
+  --lbee-tag-neutral-brd: var(--lbee-neutral-chip-brd);
+  --lbee-tag-info-bg: var(--lbee-info-band-fill);
+  --lbee-tag-info-txt: var(--lbee-info-band-ink);
+  --lbee-tag-info-brd: var(--lbee-alert-fill-brd);
+  --lbee-tag-success-bg: color-mix(in srgb, var(--lbee-clr-cool-end) 80%, #ffffff);
+  --lbee-tag-warning-bg: var(--lbee-alert-warning-fill);
+  --lbee-tag-danger-bg: var(--lbee-alert-danger-fill);
+  --lbee-tag-danger-ink: #111111;
+  --lbee-tag-status-ink: #1c1408;
+  --lbee-tag-status-brd: var(--lbee-alert-fill-brd);
+  --lbee-badge-success-bg: var(--lbee-tag-success-bg);
+  --lbee-badge-warning-bg: var(--lbee-tag-warning-bg);
+  --lbee-badge-danger-bg: var(--lbee-tag-danger-bg);
+  --lbee-badge-danger-ink: var(--lbee-tag-danger-ink);
+  --lbee-badge-status-ink: var(--lbee-tag-status-ink);
+  --lbee-timeline-success-clr: var(--lbee-alert-success-fill);
+  --lbee-timeline-warning-clr: var(--lbee-alert-warning-fill);
+  --lbee-timeline-danger-clr: var(--lbee-alert-danger-fill);
+  --lbee-step-done-txt: #1c1408;
+  --lbee-step-error-fill: var(--lbee-alert-danger-fill);
+  --lbee-step-error-brd: transparent;
+  --lbee-step-error-txt: #111111;
+  --lbee-row-selected-fill: linear-gradient(color-mix(in srgb, var(--lbee-clr-honey-end) 20%, transparent), color-mix(in srgb, var(--lbee-clr-honey-end) 20%, transparent));
+  --lbee-table-head-fill: rgb(0 0 0 / 0.4);
+  --lbee-table-head-ink: #ffffff;
+  --lbee-table-row-line: rgb(0 0 0 / 0.9);
+  --lbee-table-surface: #201e1b;
+  --lbee-card-frame: rgb(0 0 0 / 0.45);
+  --lbee-table-frame: var(--lbee-card-frame);
+  --lbee-control-frame: rgb(255 255 255 / 0.3);
+  --lbee-control-frame-hover: #ffffff;
+  --lbee-button-frame: var(--lbee-control-frame);
+  --lbee-control-fill: transparent;
+  --lbee-neutral-chip-brd: rgb(255 255 255 / 0.2);
+  --lbee-button-secondary-fill: transparent;
+  --lbee-button-secondary-fill-hover: var(--lbee-clr-action-ghost-hover);
+  --lbee-button-secondary-fill-active: var(--lbee-clr-action-ghost-active);
+  --lbee-step-upcoming-fill: transparent;
+  --lbee-stat-strip-rule: rgb(255 255 255 / 0.16);
+  --lbee-hatch-clr: rgb(255 255 255 / 0.17);
+  --lbee-track-solid: rgb(255 255 255 / 0.12);
+  --lbee-chart-track-clr: var(--lbee-track-solid);
+  --lbee-switch-off-fill: var(--lbee-brd-clr-default);
+  --lbee-info-band-fill: #524a3d;
+  --lbee-info-band-ink: #ffffff;
+  --lbee-alert-neutral-bg: transparent;
+  --lbee-alert-neutral-txt: var(--lbee-txt-clr-secondary);
+  --lbee-alert-neutral-brd: var(--lbee-brd-clr-default);
+  --lbee-brand-chip-fill: var(--lbee-clr-action-primary-default);
+  --lbee-brand-chip-txt: #111111;
+  --lbee-brand-chip-brd: rgb(17 17 17 / 0.16);
+  --lbee-badge-status-bg: var(--lbee-inverse-bg-clr);
+  --lbee-badge-status-txt: var(--lbee-inverse-txt-clr);
+  --lbee-badge-status-brd: var(--lbee-alert-fill-brd);
+  --lbee-alert-solid-ink: #111111;
+  --lbee-alert-solid-veil: 1;
+  --lbee-clr-series-8: #e86aa0;
+  --lbee-clr-series-9: #c4b0e6;
+  --lbee-clr-series-10: #e8a050;
+  --lbee-control-on-ink: #111111;
+  --lbee-control-on-brd: rgb(17 17 17 / 0.16);
+  --lbee-chart-mark-brd: rgb(17 17 17 / 0.16);
+  --lbee-alert-fill-brd: rgb(17 17 17 / 0.16);
+  --lbee-feature-col-brd: rgb(17 17 17 / 0.16);
+  --lbee-tabs-toggle-track: var(--lbee-table-surface);
+  --lbee-card-footer-fill: var(--lbee-bg-clr-subtle);
+  --lbee-slider-thumb-fill: var(--lbee-txt-clr-primary);
+  --lbee-chart-dots-ink: var(--lbee-clr-action-primary-default);
+  --lbee-chart-dots-highlight: var(--lbee-clr-series-2);
+  --lbee-chart-line-lead: var(--lbee-clr-action-primary-default);
+  --lbee-chart-area-lead: var(--lbee-alert-success-fill);
+  --lbee-clr-rose: #feb3d4;
+  --lbee-avatar-presence-success: var(--lbee-alert-success-fill);
+  --lbee-avatar-presence-warning: var(--lbee-alert-warning-fill);
+  --lbee-avatar-presence-danger: var(--lbee-alert-danger-fill);
+  --lbee-control-on-center: transparent;
+  --lbee-control-on-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.75 6 6 9-13.5'/%3E%3C/svg%3E");
+  --lbee-control-on-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  --lbee-choice-card-checked-fill: color-mix(in srgb, var(--lbee-clr-honey-end) 16%, transparent);
+}
+}
+
+/* ------------------------------------------------------------------ *
+ * Reduced motion
+ * ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lbee-duration-fast: 0ms;
+    --lbee-duration-standard: 0ms;
+    --lbee-duration-slow: 0ms;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Type scale step-up
+ *
+ * From the Large breakpoint (1024px, foundations/layout.md) the scale
+ * steps up by 1.125: body text goes 16px → 18px and every other size
+ * follows in proportion, because they are all the same base times this
+ * one number. Below it nothing changes.
+ *
+ * Why here and not lower: 1024px is where the App Shell's sidebar stops
+ * being a drawer and the content column settles at its full measure. Up
+ * to that point the viewport, not the type, is what limits the line
+ * length, and enlarging the text would cost characters per line rather
+ * than buy comfort.
+ *
+ * Only font sizes move. Spacing, radii and control sizes are on their
+ * own rem scale and stay put, so a 24px target stays 24px and no layout
+ * reflows off the back of this.
+ * ------------------------------------------------------------------ */
+
+@media (min-width: 1024px) {
+  :root {
+    --lbee-font-scale: 1.125;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Lazybee accents on components (charts, Inline Message, Progress)
+ * ------------------------------------------------------------------ */
+
+/* Hive charts draw no gradient: bars, line, dots, gauge and keys are the
+   flat brand yellow (equal stops, so the chart renderer draws flat). Low
+   specificity, so a colour card (white or ink chart) and
+   data-lbee-chart-gradient="cool|dusk" still win. */
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) :where(.lbee-chart:not([data-lbee-chart-gradient])) {
+  --lbee-clr-signature-start: var(--lbee-clr-honey-end);
+  --lbee-clr-signature-mid: var(--lbee-clr-honey-end);
+  --lbee-clr-signature-end: var(--lbee-clr-honey-end);
+}
+
+/* Inline Message: the text stays ink (white in dark mode) whatever the
+   status, so it always reads at full contrast; the status shows as the
+   icon on a disc of its alert field, ink-edged like the fields. Neutral
+   keeps the plain secondary line. */
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) :is(.lbee-inline-message--success, .lbee-inline-message--warning, .lbee-inline-message--danger, .lbee-inline-message--info) {
+  --lbee-inline-message-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-inline-message-txt-clr-strong: var(--lbee-txt-clr-primary);
+}
+
+/* The disc is a layer of its own behind the icon, larger than the glyph and
+   centred on it. It hangs over the line box instead of growing it, so the
+   line height of the message stays that of plain text. */
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) :is(.lbee-inline-message--success, .lbee-inline-message--warning, .lbee-inline-message--danger, .lbee-inline-message--info):has(> .lbee-inline-message__icon) {
+  --lbee-inline-message-disc-size: calc(var(--lbee-inline-message-icon-size) + var(--lbee-space-8));
+  padding-inline-start: calc(var(--lbee-inline-message-disc-size) + var(--lbee-inline-message-gap));
+}
+
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) :is(.lbee-inline-message--success, .lbee-inline-message--warning, .lbee-inline-message--danger, .lbee-inline-message--info):has(> .lbee-inline-message__icon)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(0.125em - (var(--lbee-inline-message-disc-size) - var(--lbee-inline-message-icon-size)) / 2);
+  inline-size: var(--lbee-inline-message-disc-size);
+  block-size: var(--lbee-inline-message-disc-size);
+  border-radius: 50%;
+  background: var(--lbee-inline-message-disc);
+  box-shadow: inset 0 0 0 1px var(--lbee-alert-fill-brd, transparent);
+}
+
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) :is(.lbee-inline-message--success, .lbee-inline-message--warning, .lbee-inline-message--danger, .lbee-inline-message--info) > .lbee-inline-message__icon {
+  z-index: 1;
+  inset-inline-start: calc((var(--lbee-inline-message-disc-size) - var(--lbee-inline-message-icon-size)) / 2);
+  color: var(--lbee-inline-message-disc-ink, #111111);
+}
+
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) .lbee-inline-message--success { --lbee-inline-message-disc: var(--lbee-alert-success-fill); }
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) .lbee-inline-message--warning { --lbee-inline-message-disc: var(--lbee-alert-warning-fill); }
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) .lbee-inline-message--danger { --lbee-inline-message-disc: var(--lbee-alert-danger-fill); --lbee-inline-message-disc-ink: var(--lbee-alert-danger-ink); }
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) .lbee-inline-message--info { --lbee-inline-message-disc: var(--lbee-info-band-fill); --lbee-inline-message-disc-ink: var(--lbee-info-band-ink); }
+
+/* No hatching: the rest key of a legend is a solid swatch, and a Progress
+   on a colour card a solid track. */
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) .lbee-chart__legend-item[data-lbee-rest] .lbee-chart__key {
+  background: var(--lbee-chart-muted-clr);
+}
+
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) .lbee-card--color .lbee-progress {
+  --lbee-track-pattern: none;
+}
+
+/* Line charts and sparklines lead in ink on light, yellow on dark; area
+   charts and filled sparklines lead in the success green with rose second. */
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) :where(.lbee-chart:is([data-lbee-chart="line"], [data-lbee-chart="sparkline"]):not([data-lbee-chart-fill])) {
+  --lbee-clr-series-1: var(--lbee-chart-line-lead);
+  --lbee-clr-signature-start: var(--lbee-chart-line-lead);
+  --lbee-clr-signature-mid: var(--lbee-chart-line-lead);
+  --lbee-clr-signature-end: var(--lbee-chart-line-lead);
+}
+
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) :where(.lbee-chart:is([data-lbee-chart="area"], [data-lbee-chart="sparkline"][data-lbee-chart-fill])) {
+  --lbee-clr-series-1: var(--lbee-chart-area-lead);
+  --lbee-clr-series-2: var(--lbee-clr-rose);
+  --lbee-clr-signature-start: var(--lbee-chart-area-lead);
+  --lbee-clr-signature-mid: var(--lbee-chart-area-lead);
+  --lbee-clr-signature-end: var(--lbee-chart-area-lead);
+}
+
+/* Dot Matrix in the dot ink (ink, the brand yellow in dark mode: yellow
+   dots belong on black only). The deprecated gradient variant draws the same. */
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) :where(.lbee-chart[data-lbee-chart="dots"]:not([data-lbee-chart-gradient])) {
+  --lbee-clr-signature-start: var(--lbee-chart-dots-ink);
+  --lbee-clr-signature-mid: var(--lbee-chart-dots-ink);
+  --lbee-clr-signature-end: var(--lbee-chart-dots-ink);
+}
+
+/* Hive has no gradient charts: the former gradient variants cool and dusk
+   draw flat ink like data-lbee-chart-gradient="ink" (white in dark mode and
+   on a dark surface). A chart on a colour card keeps the card's colour. */
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) .lbee-chart:is([data-lbee-chart-gradient="cool"], [data-lbee-chart-gradient="dusk"]):not(.lbee-card--color .lbee-chart) {
+  --lbee-clr-signature-start: var(--lbee-txt-clr-primary);
+  --lbee-clr-signature-mid: var(--lbee-txt-clr-primary);
+  --lbee-clr-signature-end: var(--lbee-txt-clr-primary);
+}

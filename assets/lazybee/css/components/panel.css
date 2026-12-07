@@ -1,0 +1,196 @@
+/*
+ * Lazybee Design System — Panel
+ * Specification: /specifications/v1.0/components/data-display/panel.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-panel-brd-clr
+ *   --lbee-panel-title-clr
+ *   --lbee-panel-gap
+ *   --lbee-panel-header-pad
+ *
+ * A section of a page, not a bounded object — that is Card. The line is
+ * expressed here as an absence: Panel declares NO background token. A
+ * panel that needs a surface has become a Card, and providing a background
+ * token would make that mistake easy to reach for.
+ *
+ * Panel is also the collapsible one. You do not fold up an object; you
+ * fold up a section.
+ */
+
+.lbee-panel {
+  /* The theme's card frame where it sets one, like Card. */
+  --lbee-panel-brd-clr: var(--lbee-card-frame, var(--lbee-brd-clr-default));
+  --lbee-panel-title-clr: var(--lbee-txt-clr-primary);
+  /* A token rather than a fixed step, because a Panel's weight depends on
+     what encloses it. Titling a section of a page, h6 is right. Folding
+     away reference material inside a Card - a code sample, a preview -
+     the same size competes with the Card's own title and reads as a
+     second section rather than a detail of the first. Declared here, on
+     the container, so a host can set it from the Panel: a value written
+     on .lbee-panel__title could never be overridden from .lbee-panel, since a
+     custom property declared on an element beats the inherited one. */
+  --lbee-panel-title-size: var(--lbee-font-size-h6);
+  --lbee-panel-gap: var(--lbee-space-16);
+  --lbee-panel-header-pad: var(--lbee-space-12);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-panel-gap);
+}
+
+.lbee-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--lbee-space-8);
+  padding-block-end: var(--lbee-panel-header-pad);
+  border-block-end: 1px solid var(--lbee-panel-brd-clr);
+}
+
+.lbee-panel--plain > .lbee-panel__header {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+/*
+ * In a collapsible panel the title carries the toggle, so it has to take the
+ * width the toggle spans — otherwise the button fills a heading that is only
+ * as wide as its own text and the chevron never reaches the edge.
+ */
+.lbee-panel--collapsible > .lbee-panel__header > .lbee-panel__title {
+  flex: 1;
+}
+
+/*
+ * h6 rather than h5 (1rem, one step down).
+ *
+ * A panel titles a section *within* a view, and it is often repeated a dozen
+ * times down a page — one per scanner, one per finding. At h5 that column of
+ * headings competed with the card titles above them and read as the loudest
+ * thing on the screen, which inverts the hierarchy: the panel is a subdivision
+ * of the card, not a rival to it. The semibold weight and the header rule
+ * carry the "this is a heading" signal; the size does not have to.
+ */
+.lbee-panel__title {
+  margin: 0;
+  color: var(--lbee-panel-title-clr);
+  font-size: var(--lbee-panel-title-size);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lbee-space-8);
+}
+
+.lbee-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-12);
+}
+
+.lbee-panel__body[hidden] {
+  display: none;
+}
+
+.lbee-panel__footer {
+  padding-block-start: var(--lbee-panel-header-pad);
+  border-block-start: 1px solid var(--lbee-panel-brd-clr);
+}
+
+/* Collapsible ------------------------------------------------------- *
+ *
+ * The toggle lives inside the heading so the accessible name is the panel
+ * title and the heading still appears in the document outline. It is a
+ * bare button — the title's own type is inherited rather than restated.
+ */
+
+/*
+ * The toggle fills the header and puts its chevron at the far edge.
+ *
+ * It used to be an inline-flex box shrunk to its own text, which left the
+ * chevron tucked against the title in the middle of a wide header — the
+ * affordance sat where nothing else in the system sits, and on a full-width
+ * panel there was a lot of empty header to the right of it. A disclosure
+ * control belongs at the trailing edge of the row it discloses.
+ *
+ * `order` rather than a markup change: every existing panel writes the
+ * chevron before the label, and the two arrangements should not have to be
+ * distinguished by their HTML. Nothing a host has already written needs
+ * editing.
+ *
+ * The chevron is pushed out with an auto margin rather than the row being
+ * justified `space-between`. A toggle is not always a label and an arrow: it
+ * may carry a badge, a count, an icon beside its title. `space-between`
+ * spreads all of those across the full width and leaves the label stranded in
+ * the middle; an auto margin on the chevron alone keeps everything else packed
+ * at the start, which is where it belongs and where it sat before the toggle
+ * spanned the header.
+ */
+.lbee-panel__toggle {
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+
+.lbee-panel__toggle:focus-visible {
+  outline: none;
+  border-radius: var(--lbee-radius-sm);
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-clr-focus-ring);
+}
+
+.lbee-panel__chevron {
+  order: 1;
+  margin-inline-start: auto;
+  inline-size: var(--lbee-icon-size-md);
+  block-size: var(--lbee-icon-size-md);
+  flex: none;
+  transition: transform var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+/*
+ * Closed points down, open points up.
+ *
+ * The chevron used to swing between right (closed) and down (open), which
+ * reads as a tree's disclosure triangle: sideways means "there is more inside
+ * this node". A panel is not a tree — it is a section that opens downward, and
+ * the arrow should say which way it will move. Down: this opens below. Up: it
+ * closes back.
+ *
+ * Driven by aria-expanded rather than a class: the attribute is already the
+ * state, and a class would be a second source of truth able to disagree with
+ * what assistive technology is told.
+ *
+ * A vertical flip also needs no RTL counterpart — the rule that mirrored the
+ * old sideways rotation is gone, because up and down do not change with
+ * reading direction.
+ */
+.lbee-panel__toggle[aria-expanded="true"] .lbee-panel__chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-panel__chevron {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .lbee-panel__header,
+  .lbee-panel__footer {
+    border-color: CanvasText;
+  }
+}

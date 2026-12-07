@@ -1,0 +1,20 @@
+/*
+ * Lazybee Design System — Select
+ * Specification: /specifications/v1.0/components/forms/select.md
+ *
+ * Extends `.lbee-input`: <select class="lbee-input lbee-select">.
+ * The chevron uses a neutral mid-scale stroke that keeps contrast in
+ * both light and dark mode (data URIs cannot consume custom properties).
+ */
+
+.lbee-select {
+  appearance: none;
+  padding-inline-end: var(--lbee-space-40);
+  /* Chevron indicator; geometry: heroicons:outline:chevron-down (alias:
+     chevron-down). Data URI because CSS backgrounds cannot use
+     currentColor; color is neutral-500. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19.5 8.25-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--lbee-space-12) center;
+  cursor: pointer;
+}

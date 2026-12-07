@@ -1,0 +1,628 @@
+/*
+ * Lazybee Design System — Card
+ * Specification: /specifications/v1.0/components/data-display/card.md
+ *
+ * The card root carries no padding — header/body/footer slots each manage
+ * their own padding-inline so any slot can carry a full-bleed background,
+ * pattern, gradient, or image. `overflow: clip` keeps slot backgrounds
+ * (e.g. the footer's default background) inside the card's rounded corners.
+ */
+
+.lbee-card {
+  --lbee-card-pad-inline: var(--lbee-space-24);
+  --lbee-card-pad-block: var(--lbee-space-24);
+  --lbee-card-pad-block-sm: var(--lbee-space-16);
+
+  --lbee-card-bg-clr: var(--lbee-surface-bg-clr-glass);
+  --lbee-card-backdrop: var(--lbee-surface-backdrop-glass);
+  /* A theme may frame cards in a tone of their own (Hive dark: a dark
+     edge, the same as a table's on the page). */
+  --lbee-card-brd-clr: var(--lbee-card-frame, var(--lbee-brd-clr-default));
+  --lbee-card-brd-clr-hover: var(--lbee-brd-clr-strong);
+  --lbee-card-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  background: var(--lbee-card-bg-clr);
+  -webkit-backdrop-filter: var(--lbee-card-backdrop);
+  backdrop-filter: var(--lbee-card-backdrop);
+  border: 1px solid var(--lbee-card-brd-clr);
+  border-radius: var(--lbee-radius-lg);
+  box-shadow: var(--lbee-shadow-sm);
+}
+
+/* The raised card is the opaque one: the default card is glass in both
+   themes, so the two variants stay distinguishable by material, not only
+   by the value difference between surface.default and surface.raised
+   (in light mode those two resolve to the same value, so material is the
+   only thing telling them apart there).
+   The backdrop filter is switched off rather than left running behind an
+   opaque fill — it would cost a compositing layer and turn the card into
+   a containing block for fixed-position descendants for no visible gain. */
+
+.lbee-card--raised {
+  --lbee-card-bg-clr: var(--lbee-surface-bg-clr-raised);
+  --lbee-card-backdrop: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * Colour card — the one figure or action a view leads with. A full
+ * surface in the theme's card colour: the signature gradient with white
+ * text by default (flat brand red in the base theme), the flat brand
+ * yellow with ink in Hive (--lbee-color-card-fill, --lbee-color-card-ink).
+ *
+ *   data-lbee-card-color="brand" (flat brand colour, ink) | "rose" (flat
+ *   light rose, ink)
+ *   Retired, still valid, drawing as the default: "signature", "cool",
+ *   "dusk", "honey", "honey-bright", "warm", "deep".
+ *
+ * Everything on the card follows one ink (--lbee-card-color-ink): the text
+ * roles, the border, the key tile, a Badge, a chart and a Progress, as
+ * veils of that ink. Two details carry the effect:
+ * - background-origin: border-box. A background starts inside the border
+ *   by default, so under a transparent 1px border a gradient repeats from
+ *   its *opposite* end.
+ * - the border is the ink, translucent over the fill, never a second
+ *   colour.
+ * ------------------------------------------------------------------ */
+
+.lbee-card--color {
+  --lbee-card-color-fill: var(--lbee-color-card-fill, linear-gradient(135deg, var(--lbee-clr-signature-start) 0%, var(--lbee-clr-signature-mid) 58%, var(--lbee-clr-signature-end) 120%));
+  --lbee-card-color-ink: var(--lbee-color-card-ink, #ffffff);
+  --lbee-card-bg-clr: transparent;
+  --lbee-card-backdrop: none;
+  --lbee-card-brd-clr: color-mix(in srgb, var(--lbee-card-color-ink) 16%, transparent);
+  /* Hover like every other card: the edge firms up in the card's own ink and
+     the shadow lifts it; the fill stays, so a bright colour never brightens. */
+  --lbee-card-brd-clr-hover: color-mix(in srgb, var(--lbee-card-color-ink) 40%, transparent);
+
+  /* The card is its own small surface: everything inside reads the text
+     roles, so they are restated here rather than per child. */
+  --lbee-txt-clr-primary: var(--lbee-card-color-ink);
+  --lbee-txt-clr-secondary: color-mix(in srgb, var(--lbee-card-color-ink) 86%, transparent);
+  --lbee-txt-clr-muted: color-mix(in srgb, var(--lbee-card-color-ink) 76%, transparent);
+
+  background: var(--lbee-card-color-fill);
+  background-origin: border-box;
+  color: var(--lbee-txt-clr-primary);
+}
+
+/* Brand: the flat brand colour with ink, in every theme (yellow in Hive,
+   red in the base theme, where the ink is white). */
+.lbee-card--color[data-lbee-card-color="brand"] {
+  --lbee-card-color-fill: var(--lbee-clr-action-primary-default);
+  --lbee-card-color-ink: var(--lbee-button-primary-ink, var(--lbee-txt-clr-on-primary));
+}
+
+/* Rose: a light rose, flat, with ink (11.4:1). */
+.lbee-card--color[data-lbee-card-color="rose"] {
+  --lbee-card-color-fill: #feb3d4;
+  --lbee-card-color-ink: #111111;
+}
+
+/* What sits on a colour card follows its ink: the key tile and a neutral
+   or brand Badge become a veil of it — the brand colour on a brand fill
+   would vanish. A status Badge (success, warning, danger, info) and the
+   ink Badge (--strong) keep their own colours, as Tags do: a licence that
+   is active stays green on a yellow card, a version number stays black. */
+.lbee-card--color .lbee-card__key {
+  background: color-mix(in srgb, var(--lbee-card-color-ink) 18%, transparent);
+  color: var(--lbee-card-color-ink);
+}
+
+.lbee-card--color .lbee-badge:not(.lbee-badge--success, .lbee-badge--warning, .lbee-badge--danger, .lbee-badge--info, .lbee-badge--strong) {
+  --lbee-badge-bg-clr: color-mix(in srgb, var(--lbee-card-color-ink) 16%, transparent);
+  --lbee-badge-txt-clr: var(--lbee-card-color-ink);
+  --lbee-badge-txt-clr-strong: var(--lbee-card-color-ink);
+  --lbee-badge-brd-clr: color-mix(in srgb, var(--lbee-card-color-ink) 32%, transparent);
+}
+
+/* A strong badge on a flat colour card (brand, rose) is the card turned
+   round: the card's ink as fill, the card's colour as text. It no longer
+   follows the page's mode, so on the yellow it stays ink in dark mode too. */
+.lbee-card--color:is([data-lbee-card-color="brand"], [data-lbee-card-color="rose"]) .lbee-badge--strong {
+  --lbee-badge-bg-clr: var(--lbee-card-color-ink);
+  --lbee-badge-txt-clr: var(--lbee-card-color-fill);
+  --lbee-badge-brd-clr: transparent;
+}
+
+/* A chart or Progress on a colour card is drawn in the card's ink, not in
+   a colour or gradient on top of the fill. The signature stops collapse to
+   the ink, so the chart renderer draws flat; track, hatch and grid become
+   veils. A Progress with a status modifier keeps its status colour. */
+.lbee-card--color .lbee-chart {
+  --lbee-clr-signature-start: var(--lbee-card-color-ink);
+  --lbee-clr-signature-mid: var(--lbee-card-color-ink);
+  --lbee-clr-signature-end: var(--lbee-card-color-ink);
+  --lbee-chart-gauge-clr: var(--lbee-card-color-ink);
+  --lbee-chart-track-clr: color-mix(in srgb, var(--lbee-card-color-ink) 18%, transparent);
+  --lbee-chart-muted-clr: color-mix(in srgb, var(--lbee-card-color-ink) 38%, transparent);
+  --lbee-chart-grid-clr: color-mix(in srgb, var(--lbee-card-color-ink) 18%, transparent);
+  --lbee-chart-axis-clr: color-mix(in srgb, var(--lbee-card-color-ink) 40%, transparent);
+  --lbee-chart-marker-clr: var(--lbee-card-color-ink);
+  --lbee-chart-dots-on-clr: var(--lbee-card-color-ink);
+  --lbee-chart-gap-clr: transparent;
+}
+
+.lbee-card--color .lbee-progress {
+  --lbee-control-on-fill: var(--lbee-card-color-ink);
+  --lbee-track-pattern: repeating-linear-gradient(135deg, color-mix(in srgb, var(--lbee-card-color-ink) 36%, transparent) 0 2px, transparent 2px 6px);
+  --lbee-track-solid: color-mix(in srgb, var(--lbee-card-color-ink) 11%, transparent);
+}
+
+/* ------------------------------------------------------------------ *
+ * Ink card — the inverted surface Popover and Modal use: a dark card on a
+ * light page, a light card on a dark one. For one card that should stand
+ * apart from its neighbours without a colour of its own.
+ *
+ *   .lbee-card--ink
+ *
+ * The page values are captured on the card and remapped on its children
+ * (the Alert's method), so nothing refers to itself: inside, the text,
+ * surface, border and action roles follow the ink, and "inverse" means
+ * the page again — an ink badge or popover on an ink card turns back.
+ * ------------------------------------------------------------------ */
+
+.lbee-card--ink {
+  --lbee-card-ink-bg: var(--lbee-inverse-bg-clr);
+  --lbee-card-ink-txt: var(--lbee-inverse-txt-clr);
+  --lbee-card-ink-page-bg: var(--lbee-surface-bg-clr-default);
+  --lbee-card-ink-page-txt: var(--lbee-txt-clr-primary);
+  --lbee-card-bg-clr: var(--lbee-card-ink-bg);
+  --lbee-card-backdrop: none;
+  --lbee-card-brd-clr: var(--lbee-inverse-brd-clr);
+  --lbee-card-brd-clr-hover: color-mix(in srgb, var(--lbee-card-ink-txt) 40%, var(--lbee-card-ink-bg));
+
+  color: var(--lbee-card-ink-txt);
+}
+
+.lbee-card--ink > * {
+  --lbee-txt-clr-primary: var(--lbee-card-ink-txt);
+  --lbee-txt-clr-secondary: color-mix(in srgb, var(--lbee-card-ink-txt) 78%, var(--lbee-card-ink-bg));
+  --lbee-txt-clr-muted: color-mix(in srgb, var(--lbee-card-ink-txt) 64%, var(--lbee-card-ink-bg));
+  --lbee-surface-bg-clr-default: var(--lbee-card-ink-bg);
+  --lbee-surface-bg-clr-raised: color-mix(in srgb, var(--lbee-card-ink-txt) 6%, var(--lbee-card-ink-bg));
+  --lbee-surface-bg-clr-sunken: color-mix(in srgb, var(--lbee-card-ink-txt) 12%, var(--lbee-card-ink-bg));
+  --lbee-surface-bg-clr-subtle: color-mix(in srgb, var(--lbee-card-ink-txt) 7%, var(--lbee-card-ink-bg));
+  --lbee-bg-clr-subtle: color-mix(in srgb, var(--lbee-card-ink-txt) 8%, transparent);
+  --lbee-brd-clr-subtle: color-mix(in srgb, var(--lbee-card-ink-txt) 12%, transparent);
+  --lbee-brd-clr-default: color-mix(in srgb, var(--lbee-card-ink-txt) 20%, transparent);
+  --lbee-clr-action-secondary-default: color-mix(in srgb, var(--lbee-card-ink-txt) 10%, var(--lbee-card-ink-bg));
+  --lbee-clr-action-secondary-hover: color-mix(in srgb, var(--lbee-card-ink-txt) 18%, var(--lbee-card-ink-bg));
+  --lbee-clr-action-secondary-active: color-mix(in srgb, var(--lbee-card-ink-txt) 24%, var(--lbee-card-ink-bg));
+  --lbee-clr-action-ghost-hover: color-mix(in srgb, var(--lbee-card-ink-txt) 12%, transparent);
+  --lbee-clr-action-ghost-active: color-mix(in srgb, var(--lbee-card-ink-txt) 18%, transparent);
+  --lbee-inverse-bg-clr: var(--lbee-card-ink-page-bg);
+  --lbee-inverse-txt-clr: var(--lbee-card-ink-page-txt);
+}
+
+/* Lazybee draws status badges as ink through roles resolved where the theme
+   declares them (--lbee-badge-status-*), so remapping "inverse" on the
+   children does not reach them; restated here, they turn to the page
+   colours on an ink card and stay readable. */
+:is(:root, .lbee-scope, [data-lbee-theme="hive"]) .lbee-card--ink > * {
+  --lbee-badge-status-bg: var(--lbee-card-ink-page-bg);
+  --lbee-badge-status-txt: var(--lbee-card-ink-page-txt);
+  /* The outlined secondary button: its frame and hover veil are resolved
+     where the theme declares them too, so they would keep the page's ink
+     and vanish on the card. */
+  --lbee-button-frame: color-mix(in srgb, var(--lbee-card-ink-txt) 32%, transparent);
+  --lbee-button-secondary-fill-hover: color-mix(in srgb, var(--lbee-card-ink-txt) 14%, transparent);
+  --lbee-button-secondary-fill-active: color-mix(in srgb, var(--lbee-card-ink-txt) 20%, transparent);
+}
+
+/* The card footer is a band of its own on the ink, as on the page. */
+.lbee-card--ink .lbee-card__footer {
+  --lbee-card-footer-bg-clr: color-mix(in srgb, var(--lbee-card-ink-txt) 8%, transparent);
+}
+
+/* ------------------------------------------------------------------ *
+ * Brand area — an exception, not a footer style: a section of its own in
+ * brand yellow, for the one card on a screen whose form is the point of
+ * the page (a licence key, a first setup step). It sits between body and
+ * footer; the footer keeps its own neutral band and is still used for
+ * what belongs there.
+ *
+ *   .lbee-card__brand
+ *
+ * Yellow with ink in both modes, like the brand chip: the brand colour has
+ * one value. A yellow primary button would vanish on it, so the primary
+ * action turns ink with yellow text; fields are white with an ink edge;
+ * text, borders, secondary buttons and the focus ring follow the ink.
+ * ------------------------------------------------------------------ */
+
+.lbee-card__brand {
+  --lbee-card-brand-bg: var(--lbee-brand-chip-fill);
+  --lbee-card-brand-ink: var(--lbee-brand-chip-txt);
+
+  padding-inline: var(--lbee-card-pad-inline);
+  padding-block: var(--lbee-card-pad-block-sm);
+  background: var(--lbee-card-brand-bg);
+  color: var(--lbee-card-brand-ink);
+  /* Roles for everything inside, resolved against the yellow. */
+  --lbee-txt-clr-primary: var(--lbee-card-brand-ink);
+  --lbee-txt-clr-secondary: color-mix(in srgb, var(--lbee-card-brand-ink) 80%, var(--lbee-card-brand-bg));
+  --lbee-txt-clr-muted: color-mix(in srgb, var(--lbee-card-brand-ink) 66%, var(--lbee-card-brand-bg));
+  --lbee-brd-clr-default: color-mix(in srgb, var(--lbee-card-brand-ink) 28%, transparent);
+  --lbee-brd-clr-strong: var(--lbee-card-brand-ink);
+  --lbee-clr-focus-ring: var(--lbee-card-brand-ink);
+  /* Fields: white with an ink edge, in both modes. */
+  --lbee-control-fill: #ffffff;
+  --lbee-control-frame: color-mix(in srgb, var(--lbee-card-brand-ink) 40%, transparent);
+  --lbee-control-frame-hover: var(--lbee-card-brand-ink);
+  /* Primary action: ink on the yellow. */
+  --lbee-clr-action-primary-default: var(--lbee-card-brand-ink);
+  --lbee-clr-action-primary-hover: color-mix(in srgb, var(--lbee-card-brand-ink) 84%, var(--lbee-card-brand-bg));
+  --lbee-clr-action-primary-active: color-mix(in srgb, var(--lbee-card-brand-ink) 72%, var(--lbee-card-brand-bg));
+  --lbee-button-primary-ink: var(--lbee-card-brand-bg);
+  --lbee-button-primary-brd: var(--lbee-card-brand-ink);
+  /* Secondary: an ink outline with a faint ink veil on hover. */
+  --lbee-button-frame: var(--lbee-card-brand-ink);
+  --lbee-button-secondary-fill: transparent;
+  --lbee-button-secondary-fill-hover: color-mix(in srgb, var(--lbee-card-brand-ink) 10%, transparent);
+  --lbee-button-secondary-fill-active: color-mix(in srgb, var(--lbee-card-brand-ink) 16%, transparent);
+  --lbee-clr-action-ghost-hover: color-mix(in srgb, var(--lbee-card-brand-ink) 10%, transparent);
+}
+
+/* The field text stays ink on white also where the dark mode set it light. */
+.lbee-card__brand .lbee-input {
+  --lbee-input-txt-clr: #111111;
+  --lbee-input-txt-clr-placeholder: #5c5c5c;
+}
+
+/* Ink variant — the same exception on the inverted surface, like the ink
+   card: ink with light text on a light page, light with ink text on a dark
+   one. The primary action keeps its yellow with an ink edge, which reads
+   on both; fields are white with an edge in the area's text colour. */
+.lbee-card__brand.lbee-card__brand--ink {
+  --lbee-card-brand-bg: var(--lbee-inverse-bg-clr);
+  --lbee-card-brand-ink: var(--lbee-inverse-txt-clr);
+  --lbee-clr-action-primary-default: var(--lbee-brand-chip-fill);
+  --lbee-clr-action-primary-hover: color-mix(in srgb, var(--lbee-brand-chip-fill) 86%, #ffffff);
+  --lbee-clr-action-primary-active: color-mix(in srgb, var(--lbee-brand-chip-fill) 80%, var(--lbee-brand-chip-txt));
+  --lbee-button-primary-ink: var(--lbee-brand-chip-txt);
+  --lbee-button-primary-brd: var(--lbee-brand-chip-txt);
+}
+
+/* ------------------------------------------------------------------ *
+ * Soft and status card — the standard surface with colour only from the
+ * bottom-right corner, as strong as the theme's --lbee-card-corner-glow
+ * (0% in base and Hive light, where the card stays plain;
+ * Hive dark turns it on). The border stays the card's own: a coloured
+ * border competes with the content, the glow does not.
+ *
+ *   .lbee-card--soft    data-lbee-series="1…7" picks the colour (default 4, plum)
+ *   .lbee-card--status  data-lbee-status="danger|warning|success|info"
+ *
+ * The status is never the glow alone: the card says it in a Badge too.
+ * ------------------------------------------------------------------ */
+
+.lbee-card--soft,
+.lbee-card--status {
+  --lbee-card-glow-clr: var(--lbee-clr-series-4);
+  --lbee-card-bg-clr: var(--lbee-surface-bg-clr-raised);
+  --lbee-card-backdrop: none;
+
+  background:
+    radial-gradient(80% 115% at 100% 100%, color-mix(in srgb, var(--lbee-card-glow-clr) var(--lbee-card-corner-glow), transparent), transparent 70%),
+    var(--lbee-card-bg-clr);
+}
+
+.lbee-card--soft[data-lbee-series="1"] { --lbee-card-glow-clr: var(--lbee-clr-series-1); }
+.lbee-card--soft[data-lbee-series="2"] { --lbee-card-glow-clr: var(--lbee-clr-series-2); }
+.lbee-card--soft[data-lbee-series="3"] { --lbee-card-glow-clr: var(--lbee-clr-series-3); }
+.lbee-card--soft[data-lbee-series="5"] { --lbee-card-glow-clr: var(--lbee-clr-series-5); }
+.lbee-card--soft[data-lbee-series="6"] { --lbee-card-glow-clr: var(--lbee-clr-series-6); }
+.lbee-card--soft[data-lbee-series="7"] { --lbee-card-glow-clr: var(--lbee-clr-series-7); }
+
+.lbee-card--status[data-lbee-status="danger"] { --lbee-card-glow-clr: var(--lbee-clr-status-danger-strong); }
+.lbee-card--status[data-lbee-status="warning"] { --lbee-card-glow-clr: var(--lbee-clr-status-warning-strong); }
+.lbee-card--status[data-lbee-status="success"] { --lbee-card-glow-clr: var(--lbee-clr-status-success-strong); }
+.lbee-card--status[data-lbee-status="info"] { --lbee-card-glow-clr: var(--lbee-clr-status-info-strong); }
+
+@media (forced-colors: active) {
+  .lbee-card--color,
+  .lbee-card--soft,
+  .lbee-card--status {
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Coded card — a product (a plugin) with an identity colour from the
+ * series scale: data-lbee-series="1…7". The colour shows as a tile in the
+ * header (.lbee-card__key, holding an initial or an icon) and as a wash on
+ * hover, never as a border. Same rule as the coded List: colour is an
+ * effect, the name always stands beside it.
+ * ------------------------------------------------------------------ */
+
+.lbee-card--coded {
+  --lbee-card-code-clr: var(--lbee-txt-clr-muted);
+
+  position: relative;
+}
+
+.lbee-card--coded[data-lbee-series="1"] { --lbee-card-code-clr: var(--lbee-clr-series-1); }
+.lbee-card--coded[data-lbee-series="2"] { --lbee-card-code-clr: var(--lbee-clr-series-2); }
+.lbee-card--coded[data-lbee-series="3"] { --lbee-card-code-clr: var(--lbee-clr-series-3); }
+.lbee-card--coded[data-lbee-series="4"] { --lbee-card-code-clr: var(--lbee-clr-series-4); }
+.lbee-card--coded[data-lbee-series="5"] { --lbee-card-code-clr: var(--lbee-clr-series-5); }
+.lbee-card--coded[data-lbee-series="6"] { --lbee-card-code-clr: var(--lbee-clr-series-6); }
+.lbee-card--coded[data-lbee-series="7"] { --lbee-card-code-clr: var(--lbee-clr-series-7); }
+.lbee-card--coded[data-lbee-series="8"] { --lbee-card-code-clr: var(--lbee-clr-series-8, var(--lbee-txt-clr-muted)); }
+.lbee-card--coded[data-lbee-series="9"] { --lbee-card-code-clr: var(--lbee-clr-series-9, var(--lbee-txt-clr-muted)); }
+.lbee-card--coded[data-lbee-series="10"] { --lbee-card-code-clr: var(--lbee-clr-series-10, var(--lbee-txt-clr-muted)); }
+.lbee-card--coded[data-lbee-series="11"] { --lbee-card-code-clr: var(--lbee-clr-series-11, var(--lbee-txt-clr-muted)); }
+.lbee-card--coded[data-lbee-series="12"] { --lbee-card-code-clr: var(--lbee-clr-series-12, var(--lbee-txt-clr-muted)); }
+
+.lbee-card--coded::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--lbee-card-code-clr) 16%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity var(--lbee-duration-standard) var(--lbee-ease-standard);
+  pointer-events: none;
+}
+
+.lbee-card--coded:hover::before,
+.lbee-card--coded:focus-within::before {
+  opacity: 1;
+}
+
+.lbee-card__key {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-card-code-clr);
+  /* The tile carries an initial or a small icon in white; series steps are
+     chosen as fills, and white on them is the readable pairing. Ink (a
+     theme's series 2) takes the surface colour instead. */
+  color: var(--lbee-surface-bg-clr-default);
+  font-size: var(--lbee-font-size-label);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+@media (forced-colors: active) {
+  .lbee-card--coded::before { display: none; }
+  .lbee-card__key { border: 1px solid CanvasText; }
+}
+
+/* Header: 0-n per card (one per content section). padding-top mirrors the
+   shared inline value; there is no padding-bottom of its own — the
+   following slot's own top padding provides the gap. */
+
+.lbee-card__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lbee-space-12);
+  padding-inline: var(--lbee-card-pad-inline);
+  padding-block-start: var(--lbee-card-pad-block);
+}
+
+/* Card title icon: lives in the header, not inside .lbee-card__title.
+   align-items: flex-start (above) keeps the icon and any trailing
+   metadata pinned to the title's first line when the title wraps to
+   several lines, instead of centering against the whole wrapped block;
+   this small top nudge optically aligns the icon with the cap-height of
+   that first line rather than the title's line-height box. */
+
+.lbee-card__icon {
+  width: var(--lbee-icon-size-md);
+  height: var(--lbee-icon-size-md);
+  margin-block-start: 0.125rem;
+  flex: none;
+}
+
+.lbee-card__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--lbee-font-size-h5);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+/* A card can carry several headers, one per content section (see the
+   comment above .lbee-card__header). Only the first is the card's own
+   title; every later one is a sub-section heading and steps down a size
+   so the hierarchy reads correctly. */
+.lbee-card__header:not(:first-child) .lbee-card__title {
+  font-size: var(--lbee-font-size-h6);
+}
+
+/* Body: 0-n per card. padding-block is half the inline value on both
+   sides — the smaller value is what gives header→body and body→body
+   transitions their rhythm. Structurally distinct children (a paragraph
+   next to a list, a cluster of buttons, …) get the same vertical gap
+   .lbee-stack would give them — reusing --lbee-stack-gap means .lbee-stack--lg
+   still widens it, and no separate class is needed for the common case. */
+
+.lbee-card__body {
+  --lbee-card-body-txt-clr: var(--lbee-txt-clr-secondary);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-stack-gap, var(--lbee-space-16));
+  padding-inline: var(--lbee-card-pad-inline);
+  padding-block: var(--lbee-card-pad-block-sm);
+  color: var(--lbee-card-body-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+}
+.lbee-card__body:first-child {
+  padding-block-start: var(--lbee-card-pad-block);
+}
+.lbee-card__body:last-child {
+  padding-block-end: var(--lbee-card-pad-block);
+}
+
+/* Footer: 0-1 per card. padding-block matches the full inline value and
+   carries a tinted background, distinguishing it as the card's action
+   area.
+
+   The tint is the full token, not a translucent share of it. It used to
+   be color-mix(… 50%, transparent), on the reasoning that a footer should
+   stay the same glass material as the rest of the card — but half a tint
+   over a translucent card is a band whose strength depends on whatever
+   the page happens to put behind it, and at 50% it was barely a band at
+   all. The action area either reads as its own strip or there is no
+   reason to tint it. It gets no backdrop-filter of its own: the card
+   already blurs everything behind it, and a second filter here would blur
+   the already-blurred result.
+
+   This also removes a special case. `--raised` used to restate the solid
+   value because a translucent tint on an opaque card read as a weaker
+   version of the same band; now both are the same declaration and there
+   is nothing to keep in step. */
+
+.lbee-card__footer {
+  /* A theme may give the footer its own band colour (Hive: a sand). */
+  --lbee-card-footer-bg-clr: var(--lbee-card-footer-fill, var(--lbee-bg-clr-subtle));
+
+  margin-block-start: auto;
+  padding-inline: var(--lbee-card-pad-inline);
+  padding-block: var(--lbee-card-pad-block-sm);
+  background: var(--lbee-card-footer-bg-clr);
+}
+
+/* Interactive card: the whole card is one link target. The card gains
+   hover/focus styling from a single .lbee-card__link inside the title. */
+
+.lbee-card--interactive {
+  position: relative;
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    box-shadow var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-card--interactive:hover {
+  border-color: var(--lbee-card-brd-clr-hover);
+  box-shadow: var(--lbee-shadow-md);
+}
+
+.lbee-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lbee-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.lbee-card--interactive:has(.lbee-card__link:focus-visible) {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-card-brd-clr-focus);
+}
+
+.lbee-card__link:focus-visible {
+  box-shadow: none;
+}
+
+/* Table in a card: the table sits directly in .lbee-card (never in
+   .lbee-card__body — see Table's Anatomy), flush against the card's own
+   left/right edges. The wrapper drops its own border/background/radius
+   (the card already provides those; .lbee-card's overflow: clip rounds
+   the table's flat top/bottom edges to match the card's corners with no
+   radius needed on the table itself). First/last column padding is
+   bumped to the card's own padding-inline so cell content lines up with
+   every other slot — through Table's --lbee-table-cell-pad-inline-* rather
+   than the padding longhand, so that a sortable header's button, which
+   carries its cell's padding, is bumped with it (table.css, "Cell
+   padding").
+
+   A <form> is allowed between the two. A Data Grid in a card needs one —
+   its row checkboxes have to post somewhere — so a rule that insisted on
+   a direct child could never apply to the case it most needs to cover,
+   and the grid would render as a bordered, rounded panel inset inside
+   another one. Exactly one intervening form, not a descendant selector:
+   .lbee-card__body remains excluded, which is what keeps Table's "never in
+   .lbee-card__body" rule enforceable in CSS rather than only in prose.
+
+   Spelled out rather than folded into :where(), which carries no
+   specificity — these have to outweigh .lbee-table-wrapper's own border and
+   background in table.css, and relying on source order alone would break
+   the moment the import order changed. */
+
+.lbee-card > .lbee-table-wrapper,
+.lbee-card > form > .lbee-table-wrapper {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding-block: var(--lbee-card-pad-block-sm);
+}
+
+.lbee-card > .lbee-table-wrapper .lbee-table th:first-child,
+.lbee-card > .lbee-table-wrapper .lbee-table td:first-child,
+.lbee-card > form > .lbee-table-wrapper .lbee-table th:first-child,
+.lbee-card > form > .lbee-table-wrapper .lbee-table td:first-child {
+  --lbee-table-cell-pad-inline-start: var(--lbee-card-pad-inline);
+}
+
+.lbee-card > .lbee-table-wrapper .lbee-table th:last-child,
+.lbee-card > .lbee-table-wrapper .lbee-table td:last-child,
+.lbee-card > form > .lbee-table-wrapper .lbee-table th:last-child,
+.lbee-card > form > .lbee-table-wrapper .lbee-table td:last-child {
+  --lbee-table-cell-pad-inline-end: var(--lbee-card-pad-inline);
+}
+
+.lbee-card > .lbee-table-wrapper .lbee-table thead th,
+.lbee-card > form > .lbee-table-wrapper .lbee-table thead th {
+  border-radius: 0;
+}
+
+/*
+ * Closing line under the last row — only when something follows the table
+ * inside the card.
+ *
+ * Table drops this line by default (table.css), because the container it
+ * sits in normally draws the bottom edge: the wrapper's own border
+ * standalone, the card's border here. That leaves exactly one case
+ * uncovered — several tables stacked in one card, or a table above a
+ * footer, where the next block would otherwise run straight into the last
+ * row. The card's footer is a background band with no border of its own,
+ * so it needs the line drawn rather than supplying one.
+ *
+ * A visible sibling after the table is what distinguishes the two: the table
+ * that ends the card is closed by the card, and adding a line there is what
+ * produced the double border in the first place. Hidden siblings do not
+ * count, so markup a script keeps out of sight (search keywords, templates)
+ * does not turn a closing table into one that is followed by something.
+ */
+.lbee-card > .lbee-table-wrapper:has(~ :not([hidden])) .lbee-table tbody tr:last-child > *,
+.lbee-card > form:has(~ :not([hidden])) > .lbee-table-wrapper .lbee-table tbody tr:last-child > * {
+  border-block-end: 1px solid var(--lbee-table-row-brd-clr);
+}
+
+/*
+ * No space under a table that ends the card or meets its footer.
+ *
+ * The block padding keeps a table clear of what sits above and below it in
+ * the card. When nothing follows, the card's own bottom edge closes the last
+ * row, the same way it replaces the closing line above. When only the footer
+ * follows, the closing line (above) separates the two and the footer band
+ * starts right under it. Padding in either place only left an empty strip.
+ */
+.lbee-card > .lbee-table-wrapper:not(:has(~ :not([hidden]):not(.lbee-card__footer))),
+.lbee-card > form:not(:has(~ :not([hidden]):not(.lbee-card__footer))) > .lbee-table-wrapper:not(:has(~ :not([hidden]))) {
+  padding-block-end: 0;
+}
+
+/* The bulk bar belongs to the grid below it, so in a card it lines up
+   with the card's own inline padding instead of floating in from the
+   edge. It keeps its sunken background — that is what distinguishes it
+   from the card surface — but loses the rounding and the side borders,
+   the same trade the table wrapper makes. */
+
+.lbee-card > .lbee-data-grid__bulk,
+.lbee-card > form > .lbee-data-grid__bulk {
+  margin-block-end: 0;
+  border-inline: 0;
+  border-radius: 0;
+  padding-inline: var(--lbee-card-pad-inline);
+}

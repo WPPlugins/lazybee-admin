@@ -1,0 +1,232 @@
+/*
+ * Lazybee Design System — Slider
+ * Specification: /specifications/v1.0/components/forms/slider.md
+ *
+ * Progressive enhancement: a single <input type="range" class="lbee-slider">
+ * is a fully functional, keyboard-accessible slider with zero JavaScript
+ * (native role, value, and keyboard behavior). The filled track uses the
+ * --lbee-slider-percent custom property, set inline at render time from the
+ * current value so the fill is correct on first paint without JavaScript;
+ * lazybee.slider keeps it live while dragging.
+ *
+ * The range (two-thumb) variant overlays two native range inputs in one
+ * .lbee-slider-track wrapper. Both stay pointer-events: auto (a
+ * pointer-events: none-on-track / auto-on-thumb split looks tempting but
+ * does not work — a native range input's ::-webkit-slider-thumb is not
+ * hit-tested independently of the host's own pointer-events value, so it
+ * silently disables the thumb too). Without JavaScript both thumbs still
+ * work independently via native keyboard/pointer support, just without
+ * z-index priority (whichever is later in the DOM sits on top); with
+ * lazybee.slider, whichever thumb the pointer is nearer gets priority
+ * before the click happens, plus the connecting fill and min <= max
+ * clamping.
+ */
+
+.lbee-slider-track {
+  --lbee-slider-track-bg-clr: var(--lbee-track-solid, var(--lbee-brd-clr-default));
+  --lbee-slider-track-bg-clr-filled: var(--lbee-clr-action-primary-default);
+  --lbee-slider-thumb-bg-clr: var(--lbee-slider-thumb-fill, var(--lbee-surface-bg-clr-default));
+  /* The filled part's edge (Hive: the checked controls' translucent ink edge). */
+  --lbee-slider-fill-brd-clr: var(--lbee-control-on-brd, transparent);
+  --lbee-slider-thumb-brd-clr: var(--lbee-control-handle-brd);
+  --lbee-slider-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 8rem;
+  /* Sized to the thumb, so a 24px thumb is never clipped by its own
+     wrapper. See the thumb rule for why it is 24px. */
+  height: 1.5rem;
+}
+
+.lbee-slider {
+  --lbee-slider-percent: 0%;
+
+  appearance: none;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lbee-slider::-webkit-slider-runnable-track {
+  height: var(--lbee-slider-track-h);
+  border-radius: var(--lbee-radius-full);
+  /* Top layer: the theme's "on" image (none in base), sized to the filled
+     part so the whole gradient runs across what is filled. */
+  /* The edge of the filled part, drawn in the track's background since a
+     range track has no element for it: a ring at the round start (the
+     track's own radius cuts it to 1px), then a hairline above and below.
+     The thumb covers the far end. */
+  --lbee-slider-cap: calc(var(--lbee-slider-track-h) / 2);
+  background:
+    radial-gradient(circle at 100% 50%, transparent calc(var(--lbee-slider-cap) - 1px), var(--lbee-slider-fill-brd-clr) calc(var(--lbee-slider-cap) - 1px)) 0 0 / var(--lbee-slider-cap) 100% no-repeat,
+    linear-gradient(var(--lbee-slider-fill-brd-clr), var(--lbee-slider-fill-brd-clr)) var(--lbee-slider-cap) 0 / max(0px, calc(var(--lbee-slider-percent) - var(--lbee-slider-cap))) 1px no-repeat,
+    linear-gradient(var(--lbee-slider-fill-brd-clr), var(--lbee-slider-fill-brd-clr)) var(--lbee-slider-cap) 100% / max(0px, calc(var(--lbee-slider-percent) - var(--lbee-slider-cap))) 1px no-repeat,
+    var(--lbee-control-on-image) 0 0 / var(--lbee-slider-percent) 100% no-repeat,
+    linear-gradient(
+      to right,
+      var(--lbee-slider-track-bg-clr-filled) var(--lbee-slider-percent),
+      var(--lbee-slider-track-bg-clr) var(--lbee-slider-percent)
+    ),
+    var(--lbee-track-pattern);
+}
+
+.lbee-slider::-moz-range-track {
+  height: var(--lbee-slider-track-h);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-track-pattern), var(--lbee-slider-track-bg-clr);
+}
+
+.lbee-slider::-moz-range-progress {
+  height: var(--lbee-slider-track-h);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-control-on-image), var(--lbee-slider-track-bg-clr-filled);
+  box-shadow: inset 0 0 0 1px var(--lbee-slider-fill-brd-clr);
+}
+
+.lbee-slider::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  /*
+   * 24px, the SC 2.5.8 minimum. The thumb was 18px, and it is the one
+   * control in the system where the target cannot be moved off the control
+   * onto a row around it: dragging a range input is hit-tested against the
+   * thumb box itself, so the target and the visible handle are the same
+   * object and the handle has to carry the size.
+   *
+   * A transparent border enlarging the box while painting an 18px circle
+   * was the alternative. It was rejected: the focus ring and drop shadow
+   * are drawn on the border box, so both would have stood 3px off the
+   * visible circle, and a 24px handle on a 6px track is an ordinary size
+   * for a slider anyway - Material's is 20px, iOS's is 28px.
+   *
+   * box-sizing is set explicitly because the global `*` reset does not
+   * match vendor pseudo-elements, and the border below is part of this
+   * measurement.
+   */
+  width: 1.5rem;
+  height: 1.5rem;
+  /* (track height - thumb height) / 2, centring the thumb on the 6px track. */
+  margin-top: calc((var(--lbee-slider-track-h) - 1.5rem) / 2);
+  border-radius: var(--lbee-radius-full);
+  border: 2px solid var(--lbee-slider-thumb-brd-clr);
+  background: var(--lbee-slider-thumb-bg-clr);
+  box-shadow: var(--lbee-shadow-sm);
+  cursor: pointer;
+  transition: box-shadow var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--lbee-radius-full);
+  border: 2px solid var(--lbee-slider-thumb-brd-clr);
+  background: var(--lbee-slider-thumb-bg-clr);
+  box-shadow: var(--lbee-shadow-sm);
+  cursor: pointer;
+}
+
+.lbee-slider:focus-visible {
+  outline: none;
+}
+
+.lbee-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-slider-brd-clr-focus);
+}
+
+.lbee-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-slider-brd-clr-focus);
+}
+
+.lbee-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.lbee-slider:disabled::-webkit-slider-thumb,
+.lbee-slider:disabled::-moz-range-thumb {
+  cursor: not-allowed;
+}
+
+/* Range (two-thumb) variant: two inputs share one track wrapper, plus a
+   connecting fill element positioned by lazybee.slider (or inline style
+   at render time — see spec HTML example). */
+
+.lbee-slider-track--range {
+  position: relative;
+}
+
+.lbee-slider-track--range::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: 0;
+  margin-block: auto;
+  height: var(--lbee-slider-track-h);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-track-pattern), var(--lbee-slider-track-bg-clr);
+}
+
+.lbee-slider-track--range .lbee-slider {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  background: none;
+}
+
+/* The base line above stands in for the empty track, so each input's own
+   track must be transparent — otherwise it paints over .lbee-slider-fill. */
+.lbee-slider-track--range .lbee-slider::-webkit-slider-runnable-track {
+  background: transparent;
+}
+
+.lbee-slider-track--range .lbee-slider::-moz-range-track,
+.lbee-slider-track--range .lbee-slider::-moz-range-progress {
+  background: transparent;
+}
+
+.lbee-slider-fill {
+  position: absolute;
+  inset-block: 0;
+  margin-block: auto;
+  height: var(--lbee-slider-track-h);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-control-on-image), var(--lbee-slider-track-bg-clr-filled);
+  box-shadow: inset 0 0 0 1px var(--lbee-slider-fill-brd-clr);
+  pointer-events: none;
+}
+
+/* Vertical orientation: the input stays a normal horizontal range input
+   (full native support, correct hit-testing/keyboard behavior) and is
+   rotated with a transform — unlike the CSS `writing-mode: vertical-lr`
+   approach, a `transform` reliably remaps pointer coordinates together
+   with the paint in every browser, so dragging keeps working. */
+
+.lbee-slider-track--vertical {
+  position: relative;
+  width: 1.5rem;
+  height: 8rem;
+}
+
+.lbee-slider-track--vertical .lbee-slider {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8rem;
+  height: 1.5rem;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-slider::-webkit-slider-thumb {
+    transition: none;
+  }
+}

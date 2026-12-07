@@ -1,0 +1,164 @@
+/*
+ * Lazybee Design System — Progress
+ * Specification: /specifications/v1.0/components/data-display/progress.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-progress-track-clr
+ *   --lbee-progress-fill-clr
+ *   --lbee-progress-size
+ *   --lbee-progress-radius
+ *   --lbee-progress-label-txt-clr
+ *
+ * Determinate only. If the proportion is unknown, the component is
+ * Spinner — a bar animating on a loop without a real value is a spinner
+ * that lies about knowing something it does not.
+ *
+ * The fill's inline-size is set by the application, alongside
+ * aria-valuenow. Setting one without the other is how the two drift apart.
+ */
+
+.lbee-progress {
+  /* Solid in base; a theme may hatch the unfilled part instead
+     (--lbee-track-pattern over a transparent --lbee-track-solid). */
+  --lbee-progress-track-clr: var(--lbee-track-solid, var(--lbee-surface-bg-clr-sunken));
+  /* A background, so a theme may make it a gradient (--lbee-control-on-fill). */
+  --lbee-progress-fill-clr: var(--lbee-control-on-fill);
+  /* The fill's edge (Hive: the checked controls' translucent ink edge). */
+  --lbee-progress-fill-brd-clr: var(--lbee-control-on-brd, transparent);
+  --lbee-progress-size: 1rem;
+  --lbee-progress-radius: var(--lbee-radius-full);
+
+  inline-size: 100%;
+  block-size: var(--lbee-progress-size);
+  overflow: hidden;
+  border-radius: var(--lbee-progress-radius);
+  background: var(--lbee-track-pattern), var(--lbee-progress-track-clr);
+}
+
+/* Marked: a value pill above the fill's end and a hairline down to it,
+   for a progress the reader is asked about by number ("62 % of the term
+   used"). The label is the fill's data-lbee-progress-label; the track drops
+   its clipping so the pill can stand above it. */
+.lbee-progress--marked {
+  overflow: visible;
+  margin-block-start: var(--lbee-space-32);
+}
+
+.lbee-progress--marked .lbee-progress__fill {
+  position: relative;
+}
+
+.lbee-progress--marked .lbee-progress__fill::after {
+  content: attr(data-lbee-progress-label);
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + var(--lbee-space-8));
+  transform: translateX(50%);
+  padding: 0.125rem var(--lbee-space-8);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-inverse-bg-clr);
+  color: var(--lbee-inverse-txt-clr);
+  font-family: var(--lbee-font-family-meta);
+  font-size: var(--lbee-font-size-caption);
+  white-space: nowrap;
+}
+
+.lbee-progress--marked .lbee-progress__fill::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: -1px;
+  inset-block: calc(-1 * var(--lbee-space-8)) calc(-1 * var(--lbee-space-4));
+  inline-size: 2px;
+  border-radius: 1px;
+  background: var(--lbee-inverse-bg-clr);
+}
+
+.lbee-progress__fill {
+  block-size: 100%;
+  /* Default so a fill with no inline width is empty rather than full —
+     an unset progress bar must not read as complete. */
+  inline-size: 0;
+  border-radius: inherit;
+  background: var(--lbee-progress-fill-clr);
+  box-shadow: inset 0 0 0 1px var(--lbee-progress-fill-brd-clr);
+  transition: inline-size var(--lbee-duration-standard) var(--lbee-ease-standard);
+}
+
+.lbee-progress--sm {
+  --lbee-progress-size: 0.5rem;
+}
+
+/*
+ * The label row that sits above the bar — name on one side, value on the
+ * other. A separate block rather than a child, because it is a sibling of
+ * the bar and not inside it (the bar's own box is the track).
+ *
+ * Label size, not body size: this is a caption for an 8-to-16-pixel bar,
+ * and at body size the text outweighs the thing it describes. Same
+ * reasoning as an axis tick — furniture around a mark reads quieter than
+ * the mark.
+ */
+
+.lbee-progress-label {
+  --lbee-progress-label-txt-clr: var(--lbee-txt-clr-secondary);
+
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--lbee-space-8);
+  /* space.8, not space.4: the bar is a 1rem block now, and a caption
+     sitting 4px above a block that tall reads as attached to it rather
+     than as a line of its own. The gap and the margin are the same value
+     on purpose — the row's own rhythm carried downward. */
+  margin-block-end: var(--lbee-space-8);
+  color: var(--lbee-progress-label-txt-clr);
+  font-size: var(--lbee-font-size-label);
+  line-height: var(--lbee-line-height-snug);
+}
+
+/* The value carries the number and aligns in a column of bars. */
+.lbee-progress-label__value {
+  flex: none;
+  color: var(--lbee-txt-clr-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Variants: for quota and capacity pressure. The colour is reinforcement —
+   the value is always stated in words as well (see the spec). */
+
+/* Deprecated (1.45.0, removed in 2.0): single-colour status fills. A
+   progress bar says how far, not how well; state belongs in text or a
+   Badge beside it. Kept rendering until 2.0. */
+.lbee-progress--success {
+  --lbee-progress-fill-clr: var(--lbee-clr-status-success-strong);
+}
+
+.lbee-progress--warning {
+  --lbee-progress-fill-clr: var(--lbee-clr-status-warning-strong);
+}
+
+.lbee-progress--danger {
+  --lbee-progress-fill-clr: var(--lbee-clr-status-danger-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-progress__fill {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  /*
+   * A background-only fill is invisible once the palette is replaced —
+   * forced-colors drops background images and flattens colours, so the
+   * bar would read as an empty track at every value. A border on the
+   * track plus a system-colour fill keeps the proportion legible.
+   */
+  .lbee-progress {
+    border: 1px solid CanvasText;
+  }
+
+  .lbee-progress__fill {
+    background: Highlight;
+  }
+}

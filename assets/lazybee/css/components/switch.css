@@ -1,0 +1,94 @@
+/*
+ * Lazybee Design System — Switch
+ * Specification: /specifications/v1.0/components/forms/switch.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-switch-bg-clr(-checked|-disabled)
+ *   --lbee-switch-thumb-bg-clr
+ *   --lbee-switch-brd-clr-checked
+ *   --lbee-switch-brd-clr-focus
+ */
+
+.lbee-switch {
+  /* A theme may set the off track a tick firmer (Hive light). */
+  --lbee-switch-bg-clr: var(--lbee-switch-off-fill, var(--lbee-brd-clr-default));
+  --lbee-switch-bg-clr-checked: var(--lbee-control-on-fill);
+  --lbee-switch-bg-clr-disabled: var(--lbee-brd-clr-default);
+  --lbee-switch-bg-clr-mixed: var(--lbee-brd-clr-strong);
+  --lbee-switch-thumb-bg-clr: var(--lbee-txt-clr-on-primary);
+  /* A theme may edge the "on" track (Hive: the colour card's translucent ink). */
+  --lbee-switch-brd-clr-checked: var(--lbee-control-on-brd, transparent);
+  --lbee-switch-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 0;
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-switch-bg-clr);
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-switch::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  width: calc(1.25rem - 4px);
+  height: calc(1.25rem - 4px);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-switch-thumb-bg-clr);
+  box-shadow: var(--lbee-shadow-sm);
+  transition: transform var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-switch:checked {
+  background: var(--lbee-switch-bg-clr-checked);
+  /* An inset edge, so the track keeps its size. */
+  box-shadow: inset 0 0 0 1px var(--lbee-switch-brd-clr-checked);
+}
+
+.lbee-switch:checked::after {
+  /* A theme with a light "on" fill gives the thumb its ink (Hive). */
+  background: var(--lbee-control-on-ink, var(--lbee-switch-thumb-bg-clr));
+  transform: translateX(1rem);
+}
+
+.lbee-switch:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-switch-brd-clr-focus);
+}
+
+.lbee-switch:checked:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--lbee-switch-brd-clr-checked),
+    0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-switch-brd-clr-focus);
+}
+
+.lbee-switch:disabled {
+  /* The shorthand, not background-color: the "on" fill may be a gradient
+     (--lbee-control-on-fill), which background-color would leave in place. */
+  background: var(--lbee-switch-bg-clr-disabled);
+  cursor: not-allowed;
+}
+
+/*
+ * Mixed: a master switch whose column is partly on (see lazybee.switchAll).
+ *
+ * Visual only, and deliberately so. `role="switch"` has no mixed value -
+ * aria-checked="mixed" is defined for checkbox, not for switch - so the
+ * control stays honestly unchecked for assistive technology, and one press
+ * turns the whole column on. The centred thumb tells a sighted user what the
+ * unchecked state alone would misreport: that some rows below are already on.
+ */
+.lbee-switch--mixed {
+  background: var(--lbee-switch-bg-clr-mixed);
+}
+
+.lbee-switch--mixed::after {
+  transform: translateX(0.5rem);
+}

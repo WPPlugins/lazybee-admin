@@ -1,0 +1,317 @@
+/*
+ * Lazybee Design System — Calendar View
+ * Specification: /specifications/v1.0/components/data-display/calendar-view.md
+ *
+ * Dated entries in a month grid or a week row, rendered by the server.
+ * The toolbar switches period and view with ordinary links; an entry is a
+ * button that opens its details (usually a Drawer via data-lbee-modal-open).
+ * Below a container width of 40rem the grid becomes a list of the days
+ * that have entries — a seven-column grid on a phone is too narrow to read.
+ * No JavaScript of its own.
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-calendar-view-brd-clr
+ *   --lbee-calendar-view-frame-clr
+ *   --lbee-calendar-view-head-bg-clr
+ *   --lbee-calendar-view-head-txt-clr
+ *   --lbee-calendar-view-day-bg-clr
+ *   --lbee-calendar-view-outside-bg-clr
+ *   --lbee-calendar-view-weekend-bg-clr
+ *   --lbee-calendar-view-day-min-h
+ *   --lbee-calendar-view-week-min-h
+ *   --lbee-calendar-view-radius
+ */
+
+.lbee-calendar-view {
+  /* Lines and header as Table's, through the same theme hooks: a calendar
+     grid is a table and should not read as a lighter cousin of one. */
+  --lbee-calendar-view-brd-clr: var(--lbee-table-row-line, var(--lbee-brd-clr-default));
+  --lbee-calendar-view-frame-clr: var(--lbee-table-frame, var(--lbee-brd-clr-default));
+  --lbee-calendar-view-head-bg-clr: var(--lbee-table-head-fill, var(--lbee-surface-bg-clr-sunken));
+  --lbee-calendar-view-head-txt-clr: var(--lbee-table-head-ink, var(--lbee-txt-clr-secondary));
+  --lbee-calendar-view-day-bg-clr: var(--lbee-surface-bg-clr-raised);
+  --lbee-calendar-view-outside-bg-clr: var(--lbee-surface-bg-clr-sunken);
+  /* Half a step towards sunken: set apart from weekdays, still lighter
+     than the days of another month. */
+  --lbee-calendar-view-weekend-bg-clr: color-mix(in srgb, var(--lbee-surface-bg-clr-raised) 50%, var(--lbee-surface-bg-clr-sunken));
+  --lbee-calendar-view-day-min-h: 7rem;
+  --lbee-calendar-view-week-min-h: 20rem;
+  --lbee-calendar-view-radius: var(--lbee-radius-md);
+
+  container-type: inline-size;
+  /* Inline-size containment ignores content; without a definite width the
+     calendar would collapse inside a grid or flex parent. */
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-16);
+}
+
+/* Toolbar: title, period navigation, view switch (Tabs --toggle). */
+.lbee-calendar-view__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lbee-space-12) var(--lbee-space-16);
+}
+
+.lbee-calendar-view__title {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: var(--lbee-font-size-h4);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-calendar-view__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-4);
+}
+
+/* The grid is a table: weekdays are column headers, a day is a cell. */
+.lbee-calendar-view__grid {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--lbee-calendar-view-frame-clr);
+  border-radius: var(--lbee-calendar-view-radius);
+  overflow: hidden;
+}
+
+.lbee-calendar-view__grid th {
+  padding: var(--lbee-space-12) var(--lbee-space-8);
+  border-block-end: 1px solid var(--lbee-calendar-view-brd-clr);
+  background: var(--lbee-calendar-view-head-bg-clr);
+  color: var(--lbee-calendar-view-head-txt-clr);
+  font-family: var(--lbee-font-family-meta);
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-semibold);
+  letter-spacing: var(--lbee-letter-spacing-wide);
+  text-align: start;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lbee-calendar-view__grid abbr {
+  text-decoration: none;
+}
+
+.lbee-calendar-view__day {
+  block-size: var(--lbee-calendar-view-day-min-h);
+  padding: var(--lbee-space-8);
+  vertical-align: top;
+  background: var(--lbee-calendar-view-day-bg-clr);
+  border-block-end: 1px solid var(--lbee-calendar-view-brd-clr);
+  border-inline-end: 1px solid var(--lbee-calendar-view-brd-clr);
+}
+
+.lbee-calendar-view__grid tr > .lbee-calendar-view__day:last-child {
+  border-inline-end: 0;
+}
+
+.lbee-calendar-view__grid tbody tr:last-child > .lbee-calendar-view__day {
+  border-block-end: 0;
+}
+
+.lbee-calendar-view__day.is-weekend {
+  background: var(--lbee-calendar-view-weekend-bg-clr);
+}
+
+.lbee-calendar-view__day.is-outside {
+  background: var(--lbee-calendar-view-outside-bg-clr);
+}
+
+.lbee-calendar-view__day.is-outside .lbee-calendar-view__date {
+  color: var(--lbee-txt-clr-muted);
+}
+
+.lbee-calendar-view--week .lbee-calendar-view__day {
+  block-size: var(--lbee-calendar-view-week-min-h);
+}
+
+/* Date line: the number, in week view also the weekday's long form. */
+.lbee-calendar-view__date {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-4);
+  margin-block-end: var(--lbee-space-4);
+  color: var(--lbee-txt-clr-secondary);
+  font-size: var(--lbee-font-size-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.lbee-calendar-view__daynum {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding-inline: var(--lbee-space-4);
+  border-radius: var(--lbee-radius-full);
+}
+
+.lbee-calendar-view__day.is-today .lbee-calendar-view__daynum {
+  background: var(--lbee-inverse-bg-clr);
+  color: var(--lbee-inverse-txt-clr);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+/* Visible only where the column header is not (list layout). */
+.lbee-calendar-view__weekday {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lbee-calendar-view__events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* An entry: a button, so it is reachable by keyboard and opens details. */
+.lbee-calendar-view__event {
+  --lbee-calendar-view-event-bg-clr: var(--lbee-bg-clr-subtle);
+  --lbee-calendar-view-event-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-calendar-view-event-brd-clr: var(--lbee-calendar-view-brd-clr);
+
+  display: block;
+  inline-size: 100%;
+  padding: 0.125rem var(--lbee-space-8);
+  border: 1px solid var(--lbee-calendar-view-event-brd-clr);
+  border-inline-start-width: 3px;
+  border-radius: var(--lbee-radius-sm);
+  background: var(--lbee-calendar-view-event-bg-clr);
+  color: var(--lbee-calendar-view-event-txt-clr);
+  font: inherit;
+  font-size: var(--lbee-font-size-caption);
+  line-height: var(--lbee-line-height-snug);
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lbee-calendar-view__event:hover {
+  border-color: var(--lbee-calendar-view-event-txt-clr);
+}
+
+.lbee-calendar-view__event:focus-visible {
+  outline: none;
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-calendar-view__event-meta {
+  display: block;
+  color: var(--lbee-txt-clr-secondary);
+  white-space: normal;
+}
+
+.lbee-calendar-view--week .lbee-calendar-view__event {
+  padding-block: var(--lbee-space-4);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.lbee-calendar-view__event--info {
+  --lbee-calendar-view-event-bg-clr: var(--lbee-clr-status-info-subtle);
+  --lbee-calendar-view-event-txt-clr: var(--lbee-clr-status-info-txt);
+  --lbee-calendar-view-event-brd-clr: var(--lbee-clr-status-info-brd);
+}
+
+.lbee-calendar-view__event--success {
+  --lbee-calendar-view-event-bg-clr: var(--lbee-clr-status-success-subtle);
+  --lbee-calendar-view-event-txt-clr: var(--lbee-clr-status-success-txt);
+  --lbee-calendar-view-event-brd-clr: var(--lbee-clr-status-success-brd);
+}
+
+.lbee-calendar-view__event--warning {
+  --lbee-calendar-view-event-bg-clr: var(--lbee-clr-status-warning-subtle);
+  --lbee-calendar-view-event-txt-clr: var(--lbee-clr-status-warning-txt);
+  --lbee-calendar-view-event-brd-clr: var(--lbee-clr-status-warning-brd);
+}
+
+.lbee-calendar-view__event--danger {
+  --lbee-calendar-view-event-bg-clr: var(--lbee-clr-status-danger-subtle);
+  --lbee-calendar-view-event-txt-clr: var(--lbee-clr-status-danger-txt);
+  --lbee-calendar-view-event-brd-clr: var(--lbee-clr-status-danger-brd);
+}
+
+/* Done entries stay readable but step back. */
+.lbee-calendar-view__event.is-done {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+/* Narrow: a list of the days that have entries, plus today. */
+@container (max-width: 40rem) {
+  .lbee-calendar-view__grid,
+  .lbee-calendar-view__grid tbody,
+  .lbee-calendar-view__grid tr {
+    display: block;
+  }
+
+  .lbee-calendar-view__grid thead {
+    display: none;
+  }
+
+  .lbee-calendar-view__day {
+    display: flex;
+    gap: var(--lbee-space-12);
+    block-size: auto;
+    border-inline-end: 0;
+  }
+
+  .lbee-calendar-view--week .lbee-calendar-view__day {
+    block-size: auto;
+  }
+
+  .lbee-calendar-view__day:not(.has-events):not(.is-today) {
+    display: none;
+  }
+
+  .lbee-calendar-view__date {
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    inline-size: 3.5rem;
+    margin: 0;
+  }
+
+  .lbee-calendar-view__weekday {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    font-family: var(--lbee-font-family-meta);
+    font-size: var(--lbee-font-size-caption);
+    text-transform: uppercase;
+  }
+
+  .lbee-calendar-view__events {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .lbee-calendar-view__event {
+    white-space: normal;
+  }
+}
+
+@media (forced-colors: active) {
+  .lbee-calendar-view__event {
+    border-color: ButtonText;
+  }
+
+  .lbee-calendar-view__day.is-today .lbee-calendar-view__daynum {
+    outline: 2px solid CanvasText;
+  }
+}

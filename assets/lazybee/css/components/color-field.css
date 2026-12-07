@@ -1,0 +1,250 @@
+/*
+ * Lazybee Design System — Color Field
+ * Specification: /specifications/v1.0/components/forms/color-field.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-color-field-swatch-size        (--sm sets it)
+ *   --lbee-color-field-swatch-brd-clr(-hover)
+ *   --lbee-color-field-empty-bg-clr
+ *   --lbee-color-field-empty-stroke-clr
+ *   --lbee-color-field-preset-size        (--sm sets it)
+ *   --lbee-color-field-preset-ring-clr
+ *   --lbee-color-field-preset-clr         (per preset, written by the script)
+ *
+ * One colour, in a visible hex field, with the platform's picker behind a
+ * swatch. The native control cannot be empty, so it is not the value: the
+ * Text Input beside it is, and the swatch fills it. Behaviour is
+ * lazybee.colorField.
+ */
+
+.lbee-color-field {
+  --lbee-color-field-swatch-size: 2.5rem;
+  --lbee-color-field-swatch-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-color-field-swatch-brd-clr-hover: var(--lbee-brd-clr-strong);
+  --lbee-color-field-empty-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-color-field-empty-stroke-clr: var(--lbee-txt-clr-muted);
+  --lbee-color-field-preset-size: 1.75rem;
+  /* Neutral on purpose: the focus ring is the brand colour, and a preset
+     that is both selected and focused has to show both. */
+  --lbee-color-field-preset-ring-clr: var(--lbee-txt-clr-primary);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lbee-space-8);
+  min-inline-size: 0;
+}
+
+.lbee-color-field--sm {
+  --lbee-color-field-swatch-size: 2rem;
+  --lbee-color-field-preset-size: 1.5rem;
+}
+
+.lbee-color-field__control {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  max-inline-size: 100%;
+}
+
+/* The swatch ----------------------------------------------------------- *
+ *
+ * Written as `[type="color"]` for the specificity, not for the match:
+ * wp-admin's forms.css styles input[type="color"] at (0,1,1) with its own
+ * border, a 2px radius and a white background, and a bare class loses to
+ * that. (0,2,0) wins on any host and changes nothing where nobody styles
+ * the element - the same trade Date Picker makes for the segment editor.
+ */
+
+.lbee-color-field__swatch[type="color"] {
+  flex: none;
+  inline-size: var(--lbee-color-field-swatch-size);
+  block-size: var(--lbee-color-field-swatch-size);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  /* Not decoration: a white value on a white surface, or a near-black one
+     on the dark surface, is otherwise nothing to click. */
+  border: 1px solid var(--lbee-color-field-swatch-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background-color: var(--lbee-color-field-empty-bg-clr);
+  box-shadow: none;
+  cursor: pointer;
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-color-field--sm .lbee-color-field__swatch[type="color"] {
+  border-radius: var(--lbee-radius-sm);
+}
+
+.lbee-color-field__swatch[type="color"]:hover {
+  border-color: var(--lbee-color-field-swatch-brd-clr-hover);
+}
+
+/* wp-admin's input[type="color"]:focus (0,2,1) paints its own border and
+   an admin-coloured shadow on every focus, pointer included. */
+.lbee-color-field__swatch[type="color"]:focus {
+  border-color: var(--lbee-color-field-swatch-brd-clr);
+  box-shadow: none;
+  outline: 2px solid transparent;
+}
+
+.lbee-color-field__swatch[type="color"]:focus-visible {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-color-field__swatch[type="color"]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* The colour itself fills the box: the platform's inset padding and inner
+   border would draw a second frame inside ours. Vendor pseudo-elements in
+   separate rules - one unknown selector drops a whole list. */
+.lbee-color-field__swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.lbee-color-field__swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+
+.lbee-color-field__swatch::-moz-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+
+/*
+ * Empty: no valid colour in the value field. The native control still
+ * holds one - #000000 if it never had another - and a black patch for an
+ * unset value reads as "black". The platform sets the patch's colour as
+ * background-color; an image paints above it, so the stroke covers it
+ * without touching the control's own value.
+ */
+.lbee-color-field[data-lbee-color-field-empty] .lbee-color-field__swatch::-webkit-color-swatch {
+  background-image: linear-gradient(
+    to top right,
+    var(--lbee-color-field-empty-bg-clr) calc(50% - 1px),
+    var(--lbee-color-field-empty-stroke-clr) calc(50% - 1px),
+    var(--lbee-color-field-empty-stroke-clr) calc(50% + 1px),
+    var(--lbee-color-field-empty-bg-clr) calc(50% + 1px)
+  );
+}
+
+.lbee-color-field[data-lbee-color-field-empty] .lbee-color-field__swatch::-moz-color-swatch {
+  background-image: linear-gradient(
+    to top right,
+    var(--lbee-color-field-empty-bg-clr) calc(50% - 1px),
+    var(--lbee-color-field-empty-stroke-clr) calc(50% - 1px),
+    var(--lbee-color-field-empty-stroke-clr) calc(50% + 1px),
+    var(--lbee-color-field-empty-bg-clr) calc(50% + 1px)
+  );
+}
+
+/* The value ------------------------------------------------------------ */
+
+.lbee-color-field__value {
+  /* Seven characters and the box around them. A hex value is short, and a
+     full-width field would claim otherwise. */
+  flex: 0 1 7.5rem;
+  inline-size: 7.5rem;
+  min-inline-size: 0;
+  font-family: var(--lbee-font-family-mono);
+}
+
+.lbee-color-field__clear {
+  flex: none;
+}
+
+/* The palette ---------------------------------------------------------- */
+
+.lbee-color-field__palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lbee-space-8);
+}
+
+.lbee-color-field__preset {
+  flex: none;
+  inline-size: var(--lbee-color-field-preset-size);
+  block-size: var(--lbee-color-field-preset-size);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--lbee-color-field-swatch-brd-clr);
+  border-radius: var(--lbee-radius-sm);
+  background-color: var(--lbee-color-field-preset-clr, var(--lbee-color-field-empty-bg-clr));
+  cursor: pointer;
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-color-field__preset:hover {
+  border-color: var(--lbee-color-field-swatch-brd-clr-hover);
+}
+
+.lbee-color-field__preset:focus {
+  outline: 2px solid transparent;
+}
+
+.lbee-color-field__preset:focus-visible {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-color-field__preset[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-color-field-preset-ring-clr);
+}
+
+/* Selected and focused: the focus ring goes outside the selection ring
+   rather than replacing it, so a keyboard user sees which preset is the
+   value while standing on it. */
+.lbee-color-field__preset[aria-pressed="true"]:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-color-field-preset-ring-clr),
+    0 0 0 6px var(--lbee-clr-focus-ring);
+}
+
+.lbee-color-field__preset:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/*
+ * Before the script binds, the swatch, the clear button and the palette
+ * are controls that do not reach the submitted value. The swatch keeps its
+ * space so a column of fields stays aligned; the palette takes none.
+ */
+.lbee-color-field:not([data-lbee-color-field-ready]) .lbee-color-field__swatch {
+  visibility: hidden;
+}
+
+.lbee-color-field:not([data-lbee-color-field-ready]) .lbee-color-field__palette {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  /* The colour is the content: flattening it to the system palette would
+     leave a row of identical squares. */
+  .lbee-color-field__swatch[type="color"],
+  .lbee-color-field__preset {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  .lbee-color-field__preset[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px Canvas, 0 0 0 4px CanvasText;
+  }
+
+  .lbee-color-field__swatch[type="color"]:focus-visible,
+  .lbee-color-field__preset:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-color-field__swatch[type="color"],
+  .lbee-color-field__preset {
+    transition: none;
+  }
+}

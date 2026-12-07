@@ -1,0 +1,336 @@
+/*
+ * Lazybee Design System — Date Picker
+ * Specification: /specifications/v1.0/components/forms/date-picker.md
+ *
+ * Extends `.lbee-input`: <input type="date" class="lbee-input lbee-date-input">.
+ *
+ * The field is native, the calendar is ours. The platform's date input
+ * keeps what it is good at — editing by segment, locale-correct display,
+ * the submitted value, a screen-reader model users know. Its popup is the
+ * one part no page can style, so lazybee.datePicker wraps the field in
+ * `.lbee-date-control`, hides the browser's calendar button and opens an
+ * ink `.lbee-calendar` instead. data-lbee-date-native keeps the browser's.
+ * Without JavaScript the field is the plain native one, popup included.
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-calendar-bg-clr
+ *   --lbee-calendar-brd-clr
+ *   --lbee-calendar-txt-clr
+ *   --lbee-calendar-selected-fill
+ *   --lbee-calendar-selected-txt-clr
+ *   --lbee-calendar-day-size
+ */
+
+.lbee-date-input {
+  /* The one thing of the platform's calendar popup a page may colour: its
+     accent (selected day, focus) where the browser honours accent-color.
+     Surface and type of the popup stay the browser's own. */
+  accent-color: var(--lbee-clr-action-primary-default);
+  /* A date input wants to be as wide as its longest value, and browsers
+     give it an intrinsic min-width that beats a flex or grid cell. Zero
+     it so the field shrinks like every other .lbee-input. */
+  min-inline-size: 0;
+  /* Keeps the field the height of a text input: the box, not the segment
+     editor inside it, decides. */
+  line-height: var(--lbee-line-height-snug);
+}
+
+/*
+ * The segment editor (dd.mm.yyyy) is a pseudo-element with a line box of
+ * its own, and a host can set that line box from outside any class this
+ * component controls — wp-admin's forms.css does, at 26px, which made the
+ * field 2px taller than the Text Input beside it. `inherit` hands it the
+ * input's own line-height, so the box is decided once. Host-neutral: on
+ * a host that sets nothing, this changes nothing.
+ */
+.lbee-date-input::-webkit-datetime-edit {
+  padding: 0;
+  line-height: inherit;
+}
+
+/* The calendar button. Its glyph is the platform's and follows
+   color-scheme; the affordance is ours. */
+.lbee-date-input::-webkit-calendar-picker-indicator {
+  margin-inline-start: var(--lbee-space-4);
+  padding: var(--lbee-space-4);
+  border-radius: var(--lbee-radius-xs);
+  opacity: 0.75;
+  cursor: pointer;
+  transition: opacity var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-date-input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.lbee-date-input:disabled::-webkit-calendar-picker-indicator {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Enhanced: our trigger replaces the platform's. */
+.lbee-date-control .lbee-date-input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* Control --------------------------------------------------------------- *
+ * Built like Password's toggle: the button sits inside the field, the
+ * input reserves the room for it.
+ */
+
+.lbee-date-control {
+  --lbee-calendar-bg-clr: var(--lbee-inverse-bg-clr);
+  --lbee-calendar-brd-clr: var(--lbee-inverse-brd-clr);
+  --lbee-calendar-txt-clr: var(--lbee-inverse-txt-clr);
+  --lbee-calendar-selected-fill: var(--lbee-brand-chip-fill, var(--lbee-clr-action-primary-default));
+  --lbee-calendar-selected-txt-clr: #ffffff;
+  --lbee-calendar-day-size: 2.25rem;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.lbee-date-control .lbee-date-input {
+  inline-size: 100%;
+  padding-inline-end: calc(var(--lbee-space-12) + var(--lbee-icon-size-md) + var(--lbee-space-4));
+}
+
+.lbee-date-control__trigger {
+  position: absolute;
+  inset-inline-end: var(--lbee-space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lbee-radius-full);
+  background: transparent;
+  color: var(--lbee-txt-clr-secondary);
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-date-control__trigger:hover,
+.lbee-date-control__trigger[aria-expanded="true"] {
+  background: var(--lbee-clr-action-ghost-hover);
+  color: var(--lbee-txt-clr-primary);
+}
+
+.lbee-date-control__trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-date-control__trigger:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.lbee-date-control__trigger .lbee-icon {
+  inline-size: var(--lbee-icon-size-md);
+  block-size: var(--lbee-icon-size-md);
+}
+
+/* Calendar -------------------------------------------------------------- *
+ * Ink, like Popover: an inverted, opaque panel that separates itself from
+ * whatever it opens over. Placed in viewport coordinates in the top layer
+ * by lazybee.datePicker.
+ */
+
+.lbee-calendar {
+  position: fixed;
+  inset: auto;
+  z-index: var(--lbee-z-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-8);
+  inline-size: max-content;
+  margin: 0;
+  padding: var(--lbee-space-12);
+  border: 1px solid var(--lbee-calendar-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-calendar-bg-clr);
+  box-shadow: var(--lbee-shadow-lg);
+  color: var(--lbee-calendar-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  /* Everything inside reads its roles off the ink. */
+  --lbee-cal-hover: color-mix(in srgb, var(--lbee-calendar-txt-clr) 12%, transparent);
+  --lbee-cal-muted: color-mix(in srgb, var(--lbee-calendar-txt-clr) 55%, var(--lbee-calendar-bg-clr));
+  --lbee-cal-band: color-mix(in srgb, var(--lbee-calendar-txt-clr) 10%, transparent);
+}
+
+.lbee-calendar[hidden] {
+  display: none;
+}
+
+.lbee-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lbee-space-8);
+}
+
+.lbee-calendar__title {
+  margin: 0;
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+.lbee-calendar__nav,
+.lbee-calendar__day,
+.lbee-calendar__action {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-calendar__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border-radius: var(--lbee-radius-full);
+}
+
+.lbee-calendar__nav .lbee-icon {
+  inline-size: var(--lbee-icon-size-sm);
+  block-size: var(--lbee-icon-size-sm);
+}
+
+.lbee-calendar__nav:hover,
+.lbee-calendar__day:hover:not([aria-disabled="true"]),
+.lbee-calendar__action:hover:not(:disabled) {
+  background: var(--lbee-cal-hover);
+}
+
+.lbee-calendar__grid {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.lbee-calendar__grid th {
+  block-size: 1.75rem;
+  padding: 0;
+  color: var(--lbee-cal-muted);
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-medium);
+  text-align: center;
+}
+
+.lbee-calendar__grid td {
+  padding: 1px 0;
+}
+
+.lbee-calendar__day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--lbee-calendar-day-size);
+  block-size: var(--lbee-calendar-day-size);
+  padding: 0;
+  border-radius: var(--lbee-radius-full);
+  font-variant-numeric: tabular-nums;
+}
+
+.lbee-calendar__day--outside {
+  color: var(--lbee-cal-muted);
+}
+
+.lbee-calendar__day[aria-current="date"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbee-calendar-txt-clr) 45%, transparent);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+.lbee-calendar__day[aria-pressed="true"] {
+  background: var(--lbee-calendar-selected-fill);
+  box-shadow: none;
+  color: var(--lbee-calendar-selected-txt-clr);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+.lbee-calendar__day[aria-disabled="true"] {
+  color: var(--lbee-cal-muted);
+  opacity: 0.45;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.lbee-calendar__nav:focus-visible,
+.lbee-calendar__day:focus-visible,
+.lbee-calendar__action:focus-visible {
+  outline: 2px solid var(--lbee-calendar-txt-clr);
+  outline-offset: 1px;
+}
+
+/* A range draws its span as one band behind the days. */
+.lbee-calendar__cell--in-range {
+  background: var(--lbee-cal-band);
+}
+
+.lbee-calendar__cell--range-start {
+  border-start-start-radius: var(--lbee-radius-full);
+  border-end-start-radius: var(--lbee-radius-full);
+}
+
+.lbee-calendar__cell--range-end {
+  border-start-end-radius: var(--lbee-radius-full);
+  border-end-end-radius: var(--lbee-radius-full);
+}
+
+.lbee-calendar__footer {
+  display: flex;
+  justify-content: space-between;
+  padding-block-start: var(--lbee-space-8);
+  border-block-start: 1px solid color-mix(in srgb, var(--lbee-calendar-txt-clr) 14%, transparent);
+}
+
+.lbee-calendar__action {
+  padding: var(--lbee-space-4) var(--lbee-space-12);
+  border-radius: var(--lbee-radius-full);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+.lbee-calendar__action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Range ---------------------------------------------------------------- *
+ *
+ * Two fields, one span. Each keeps its own label — "From" and "To" are
+ * two questions, and a screen reader asks them one at a time — and the
+ * script keeps them consistent. The separator is decorative.
+ */
+
+.lbee-date-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--lbee-space-8);
+}
+
+/* 8rem is the least a date and its calendar button need without
+   clipping, so two fields, the separator and the gaps want ~18rem in a
+   row — a full-width form row, not half of one. Narrower than that the
+   second field wraps under the first, which is the right answer on a
+   phone and the wrong one in a two-column grid: give a range the row. */
+.lbee-date-range > .lbee-field {
+  flex: 1 1 8rem;
+}
+
+.lbee-date-range__separator {
+  /* Sits on the fields' baseline row, not on the labels'. */
+  padding-block-end: calc(var(--lbee-space-12) - 1px);
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-body-sm);
+}

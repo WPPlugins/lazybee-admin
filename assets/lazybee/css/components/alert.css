@@ -1,0 +1,320 @@
+/*
+ * Lazybee Design System — Alert
+ * Specification: /specifications/v1.0/components/feedback/alert.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-alert-bg-clr
+ *   --lbee-alert-brd-clr
+ *   --lbee-alert-txt-clr
+ *   --lbee-alert-backdrop
+ *
+ * State is always conveyed by text, never by color alone.
+ *
+ * The surface is Card's glass, tinted by the status colour — not the
+ * status colour at a low alpha. That distinction is the whole design: a
+ * bare tint over whatever happens to be behind the alert would make its
+ * text contrast depend on that content, while a glass surface carries
+ * the same base a card does and the hue rides on top of it. It also
+ * means one formula covers both themes, instead of a solid fill in light
+ * and an already-translucent one in dark.
+ */
+
+.lbee-alert {
+  /* The neutral alert: glass, unless a theme sets its own look
+     (Hive: an outline with no fill, --lbee-alert-neutral-*). The status
+     variants below set all three themselves. */
+  --lbee-alert-bg-clr: var(--lbee-alert-neutral-bg, var(--lbee-surface-bg-clr-glass));
+  --lbee-alert-backdrop: var(--lbee-surface-backdrop-glass);
+  --lbee-alert-brd-clr: var(--lbee-alert-neutral-brd, var(--lbee-brd-clr-default));
+  --lbee-alert-txt-clr: var(--lbee-alert-neutral-txt, var(--lbee-txt-clr-secondary));
+
+  /*
+   * The hue this message lends to the chips inside it — inline <code>
+   * (base.css) and a plain Badge both read these. Derived from the
+   * message's own text colour rather than declared per variant, so every
+   * variant including the neutral one is right by construction and a new
+   * one needs nothing added here.
+   *
+   * Percentages, not the status tokens' own -subtle: those are mixed
+   * against the page, while a chip sits on the message's already-tinted
+   * surface and has to stay distinguishable from it. Low enough that the
+   * chip reads as a chip and not as a second alert.
+   */
+  --lbee-inline-chip-bg-clr: color-mix(in srgb, var(--lbee-alert-txt-clr) 10%, transparent);
+  --lbee-inline-chip-brd-clr: color-mix(in srgb, var(--lbee-alert-txt-clr) 30%, transparent);
+  --lbee-inline-chip-txt-clr: var(--lbee-alert-txt-clr);
+
+  /* Read by the box, by the icon's offset and by the icon-reserving rule,
+     so the `--flush` variant below can move all three with one value. */
+  --lbee-alert-pad-inline: var(--lbee-space-16);
+
+  /*
+   * Normal block flow, deliberately not a flex container. An alert holds
+   * prose, and prose carries its own inline markup: a <strong> lead-in, a
+   * <code> path, a link. As flex items each of those became a box of its
+   * own with the container's gap around it, so a sentence tore open
+   * wherever it was emphasised — a layout every host had to work around
+   * by wrapping the message in a single element. The icon keeps its
+   * column without costing that (see .lbee-alert__icon below).
+   */
+  position: relative;
+  display: flow-root;
+  padding: var(--lbee-space-12) var(--lbee-alert-pad-inline);
+  border: 1px solid var(--lbee-alert-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-alert-bg-clr);
+  /* A gradient fill (--solid in Hive) from the outer edge: from the
+     padding box it repeats its far end under the transparent border, a
+     bright sliver down the left side. */
+  background-origin: border-box;
+  -webkit-backdrop-filter: var(--lbee-alert-backdrop);
+  backdrop-filter: var(--lbee-alert-backdrop);
+  /* The status colour, moved toward its -txt-strong step where the theme
+     asks for more contrast on the tinted surface (--lbee-status-strong-mix:
+     0% in base, 100% in Hive). */
+  color: color-mix(in srgb, var(--lbee-alert-txt-clr-strong, var(--lbee-alert-txt-clr)) var(--lbee-status-strong-mix), var(--lbee-alert-txt-clr));
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+/* Stacked blocks keep the rhythm the flex gap used to provide. Inline
+   children are unaffected — a vertical margin does nothing to them, which
+   is precisely why a sentence stays a sentence. */
+.lbee-alert > * + * {
+  margin-block-start: var(--lbee-space-8);
+}
+
+/*
+ * The icon is taken out of flow and the text column is reserved with
+ * padding instead. That keeps the message an ordinary block box — its
+ * lines align under one another rather than wrapping beneath the icon,
+ * which is what a float would give, and its own markup lays out as it
+ * would anywhere else on the page.
+ */
+.lbee-alert:has(> .lbee-alert__icon) {
+  padding-inline-start: calc(
+    var(--lbee-alert-pad-inline) + var(--lbee-icon-size-md) + var(--lbee-space-12)
+  );
+}
+
+.lbee-alert__icon {
+  position: absolute;
+  inset-block-start: var(--lbee-space-12);
+  inset-inline-start: var(--lbee-alert-pad-inline);
+  width: var(--lbee-icon-size-md);
+  height: var(--lbee-icon-size-md);
+}
+
+/* The icon occupies no line of its own, so the first real child must not
+   be pushed down by the stacking rule above. */
+.lbee-alert > .lbee-alert__icon + * {
+  margin-block-start: 0;
+}
+
+.lbee-alert__title {
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+.lbee-alert--success {
+  /* A theme may give the full colour field its own tone (Hive: from its
+     gradients, flat) — the status-strong steps read muddy as a field. */
+  --lbee-alert-fill: var(--lbee-alert-success-fill, var(--lbee-clr-status-success-strong));
+  --lbee-alert-tint-bg: color-mix(in srgb, var(--lbee-clr-status-success-strong) 14%, var(--lbee-surface-bg-clr-glass));
+  --lbee-alert-tint-brd: var(--lbee-clr-status-success-brd);
+  --lbee-alert-txt-clr: var(--lbee-clr-status-success-txt);
+  --lbee-alert-txt-clr-strong: var(--lbee-clr-status-success-txt-strong);
+}
+
+.lbee-alert--warning {
+  --lbee-alert-fill: var(--lbee-alert-warning-fill, var(--lbee-clr-status-warning-strong));
+  --lbee-alert-fill-tone: var(--lbee-alert-warning-tone, 80%);
+  --lbee-alert-tint-bg: color-mix(in srgb, var(--lbee-clr-status-warning-strong) 14%, var(--lbee-surface-bg-clr-glass));
+  --lbee-alert-tint-brd: var(--lbee-clr-status-warning-brd);
+  --lbee-alert-txt-clr: var(--lbee-clr-status-warning-txt);
+  --lbee-alert-txt-clr-strong: var(--lbee-clr-status-warning-txt-strong);
+}
+
+.lbee-alert--danger {
+  /* A theme may give danger its own field (Hive: full red, unmixed,
+     with white ink). */
+  --lbee-alert-fill: var(--lbee-alert-danger-fill, var(--lbee-clr-status-danger-strong));
+  --lbee-alert-fill-tone: var(--lbee-alert-danger-tone, 80%);
+  --lbee-alert-tint-bg: color-mix(in srgb, var(--lbee-clr-status-danger-strong) 14%, var(--lbee-surface-bg-clr-glass));
+  --lbee-alert-tint-brd: var(--lbee-clr-status-danger-brd);
+  --lbee-alert-txt-clr: var(--lbee-clr-status-danger-txt);
+  --lbee-alert-txt-clr-strong: var(--lbee-clr-status-danger-txt-strong);
+}
+
+/* Solid: the warning that must not be scrolled past — a filled block in the
+   status colour with near-black text (≈10:1 on amber), no glass. Only for
+   warning: a solid danger block reads as an error page, and a solid
+   success one shouts about nothing. */
+/*
+ * Status variants: a tint (base) or a full colour field with dark ink
+ * (themes that set --lbee-alert-fill-mix: 100%, Hive). The field is the
+ * status colour lightened a little, so near-black text clears 4.5:1 on
+ * every status — at full strength the danger red would sit on the line.
+ */
+.lbee-alert--success,
+.lbee-alert--warning,
+.lbee-alert--danger,
+.lbee-alert--info {
+  --lbee-alert-ink: #1c1408;
+  --lbee-alert-bg-clr: color-mix(in srgb, color-mix(in srgb, var(--lbee-alert-fill) var(--lbee-alert-fill-tone, 80%), #ffffff) var(--lbee-alert-fill-mix), var(--lbee-alert-tint-bg));
+  /* A full field takes the theme's fill edge (Hive: the colour card's
+     translucent ink edge), a tint its own status border. */
+  --lbee-alert-brd-clr: color-mix(in srgb, var(--lbee-alert-fill-brd, transparent) var(--lbee-alert-fill-mix), var(--lbee-alert-tint-brd));
+  --lbee-inline-chip-txt-clr: color-mix(in srgb, var(--lbee-alert-ink) var(--lbee-alert-fill-mix), var(--lbee-alert-txt-clr));
+
+  color: color-mix(in srgb, var(--lbee-alert-ink) var(--lbee-alert-fill-mix), color-mix(in srgb, var(--lbee-alert-txt-clr-strong, var(--lbee-alert-txt-clr)) var(--lbee-status-strong-mix), var(--lbee-alert-txt-clr)));
+}
+
+/* After the shared ink above, so a theme's danger ink wins. On a dark
+   field the white veils inside thin out, as on the solid card. */
+.lbee-alert--danger {
+  --lbee-alert-ink: var(--lbee-alert-danger-ink, #1c1408);
+  --lbee-alert-veil: var(--lbee-alert-danger-veil, 1);
+}
+
+/*
+ * What sits inside a status alert — a Secret, a field, a Button — follows
+ * the alert's surface. On a full colour field (--lbee-alert-fill-mix: 100%)
+ * the text roles turn to the dark ink and surfaces, borders and secondary
+ * actions to translucent white over the colour; on the tint (0%) every
+ * role keeps its page value. The page values are captured on the alert
+ * and remapped on its children, so no property refers to itself.
+ */
+.lbee-alert--success,
+.lbee-alert--warning,
+.lbee-alert--danger,
+.lbee-alert--info {
+  --lbee-alert-p0: var(--lbee-txt-clr-primary);
+  --lbee-alert-p1: var(--lbee-txt-clr-secondary);
+  --lbee-alert-p2: var(--lbee-txt-clr-muted);
+  --lbee-alert-p3: var(--lbee-txt-clr-link);
+  --lbee-alert-p4: var(--lbee-txt-clr-link-hover);
+  --lbee-alert-p5: var(--lbee-surface-bg-clr-default);
+  --lbee-alert-p6: var(--lbee-surface-bg-clr-raised);
+  --lbee-alert-p7: var(--lbee-surface-bg-clr-subtle);
+  --lbee-alert-p8: var(--lbee-surface-bg-clr-sunken);
+  --lbee-alert-p9: var(--lbee-brd-clr-subtle);
+  --lbee-alert-p10: var(--lbee-brd-clr-default);
+  --lbee-alert-p11: var(--lbee-brd-clr-strong);
+  --lbee-alert-p12: var(--lbee-clr-action-secondary-default);
+  --lbee-alert-p13: var(--lbee-clr-action-secondary-hover);
+  --lbee-alert-p14: var(--lbee-clr-action-secondary-active);
+  --lbee-alert-p15: var(--lbee-clr-action-ghost-hover);
+  --lbee-alert-p16: var(--lbee-clr-action-ghost-active);
+}
+
+.lbee-alert--success > *,
+.lbee-alert--warning > *,
+.lbee-alert--danger > *,
+.lbee-alert--info > * {
+  --lbee-txt-clr-primary: color-mix(in srgb, var(--lbee-alert-ink) var(--lbee-alert-fill-mix), var(--lbee-alert-p0));
+  --lbee-txt-clr-secondary: color-mix(in srgb, color-mix(in srgb, var(--lbee-alert-ink) 82%, transparent) var(--lbee-alert-fill-mix), var(--lbee-alert-p1));
+  --lbee-txt-clr-muted: color-mix(in srgb, color-mix(in srgb, var(--lbee-alert-ink) 68%, transparent) var(--lbee-alert-fill-mix), var(--lbee-alert-p2));
+  --lbee-txt-clr-link: color-mix(in srgb, var(--lbee-alert-ink) var(--lbee-alert-fill-mix), var(--lbee-alert-p3));
+  --lbee-txt-clr-link-hover: color-mix(in srgb, var(--lbee-alert-ink) var(--lbee-alert-fill-mix), var(--lbee-alert-p4));
+  --lbee-surface-bg-clr-default: color-mix(in srgb, rgb(255 255 255 / calc(0.55 * var(--lbee-alert-veil, 1))) var(--lbee-alert-fill-mix), var(--lbee-alert-p5));
+  --lbee-surface-bg-clr-raised: color-mix(in srgb, rgb(255 255 255 / calc(0.7 * var(--lbee-alert-veil, 1))) var(--lbee-alert-fill-mix), var(--lbee-alert-p6));
+  --lbee-surface-bg-clr-subtle: color-mix(in srgb, rgb(255 255 255 / calc(0.4 * var(--lbee-alert-veil, 1))) var(--lbee-alert-fill-mix), var(--lbee-alert-p7));
+  --lbee-surface-bg-clr-sunken: color-mix(in srgb, rgb(255 255 255 / calc(0.45 * var(--lbee-alert-veil, 1))) var(--lbee-alert-fill-mix), var(--lbee-alert-p8));
+  --lbee-brd-clr-subtle: color-mix(in srgb, color-mix(in srgb, var(--lbee-alert-ink) 12%, transparent) var(--lbee-alert-fill-mix), var(--lbee-alert-p9));
+  --lbee-brd-clr-default: color-mix(in srgb, color-mix(in srgb, var(--lbee-alert-ink) 24%, transparent) var(--lbee-alert-fill-mix), var(--lbee-alert-p10));
+  --lbee-brd-clr-strong: color-mix(in srgb, color-mix(in srgb, var(--lbee-alert-ink) 45%, transparent) var(--lbee-alert-fill-mix), var(--lbee-alert-p11));
+  --lbee-clr-action-secondary-default: color-mix(in srgb, rgb(255 255 255 / calc(0.6 * var(--lbee-alert-veil, 1))) var(--lbee-alert-fill-mix), var(--lbee-alert-p12));
+  --lbee-clr-action-secondary-hover: color-mix(in srgb, rgb(255 255 255 / calc(0.75 * var(--lbee-alert-veil, 1))) var(--lbee-alert-fill-mix), var(--lbee-alert-p13));
+  --lbee-clr-action-secondary-active: color-mix(in srgb, rgb(255 255 255 / calc(0.85 * var(--lbee-alert-veil, 1))) var(--lbee-alert-fill-mix), var(--lbee-alert-p14));
+  /* On an alert field the secondary button keeps its veil, whatever the
+     theme does with secondary fills elsewhere. */
+  --lbee-button-secondary-fill: var(--lbee-clr-action-secondary-default);
+  --lbee-button-secondary-fill-hover: var(--lbee-clr-action-secondary-hover);
+  --lbee-button-secondary-fill-active: var(--lbee-clr-action-secondary-active);
+  --lbee-clr-action-ghost-hover: color-mix(in srgb, color-mix(in srgb, var(--lbee-alert-ink) 10%, transparent) var(--lbee-alert-fill-mix), var(--lbee-alert-p15));
+  --lbee-clr-action-ghost-active: color-mix(in srgb, color-mix(in srgb, var(--lbee-alert-ink) 16%, transparent) var(--lbee-alert-fill-mix), var(--lbee-alert-p16));
+}
+
+.lbee-alert--warning.lbee-alert--solid {
+  /* The strongest step: a theme may make it a gradient (Hive: the deep
+     colour card, plum to red, with white ink). */
+  --lbee-alert-bg-clr: var(--lbee-alert-solid-fill);
+  --lbee-alert-backdrop: none;
+  --lbee-alert-brd-clr: var(--lbee-alert-fill-brd, transparent);
+  --lbee-alert-txt-clr: #241600;
+  --lbee-alert-txt-clr-strong: #241600;
+  /* On a dark fill (Hive: the deep colour card) the ink turns white and
+     the white veils inside — fields, secondary buttons — thin out, so a
+     field reads as glass over the colour instead of a pale slab on it. */
+  --lbee-alert-ink: var(--lbee-alert-solid-ink, #1c1408);
+  --lbee-alert-veil: var(--lbee-alert-solid-veil, 1);
+}
+
+.lbee-alert--info {
+  /* A theme may keep info off the full field (Hive: the table head's
+     grey band) through its own mix and tint roles, or give the field its
+     own fill and ink. After the shared ink, so its ink wins. */
+  --lbee-alert-fill-mix: var(--lbee-alert-info-fill-mix, 0%);
+  --lbee-alert-fill: var(--lbee-alert-info-fill, var(--lbee-clr-status-info-strong));
+  --lbee-alert-ink: var(--lbee-alert-info-ink, #1c1408);
+  --lbee-alert-veil: var(--lbee-alert-info-veil, 1);
+  /* Lighter than the other fields: a saturated mid blue under dark ink
+     passes 4.5:1 and still reads poorly — blue is the hue the eye resolves
+     least sharply. */
+  --lbee-alert-fill-tone: var(--lbee-alert-info-tone, 58%);
+  --lbee-alert-tint-bg: var(--lbee-alert-info-tint-bg, color-mix(in srgb, var(--lbee-clr-status-info-strong) 14%, var(--lbee-surface-bg-clr-glass)));
+  --lbee-alert-tint-brd: var(--lbee-alert-info-tint-brd, var(--lbee-clr-status-info-brd));
+  --lbee-alert-txt-clr: var(--lbee-alert-info-txt, var(--lbee-clr-status-info-txt));
+  --lbee-alert-txt-clr-strong: var(--lbee-alert-info-txt, var(--lbee-clr-status-info-txt-strong));
+}
+
+/*
+ * Flush: an alert as a band across its Card, not a box inside it.
+ *
+ * The same treatment Table already gets in a Card — drop the frame, run to
+ * the edges, keep the content on the card's own inline rhythm — except that
+ * a Table's is structural (a .lbee-table-wrapper in a .lbee-card is always
+ * flush) while this is opt-in. Both readings are wanted: a notice that
+ * interrupts a card reads better as a band, and a notice that is one item
+ * among several still reads better as a box. The class is the choice.
+ *
+ * How it works: a negative inline margin the size of the card's own inline
+ * padding pulls the box out to the card's edges, and the same value as
+ * padding puts the text back on the line the paragraphs above it keep. So
+ * the tint bleeds, the sentence does not move — which is the whole point,
+ * and the reason this is not simply "remove the padding".
+ *
+ * It therefore belongs inside a padded slot — .lbee-card__body, or a Modal's
+ * body — where there is padding to cancel. Placed as a direct child of
+ * .lbee-card, which has no inline padding of its own, the negative margin has
+ * nothing to work against and the alert hangs outside the card instead.
+ *
+ * Block borders stay: a band needs a line where it starts and ends, or it
+ * reads as a change of background rather than as an interruption. The
+ * inline borders and the radius go, because an edge-to-edge band has no
+ * inline edges to draw. The card's `overflow: clip` takes care of the
+ * corners.
+ *
+ * The fallback in the padding keeps the class from collapsing to zero
+ * outside a card; `--lbee-card-pad-inline` is declared on .lbee-card and
+ * inherits, so inside one the card's own value wins, including a card that
+ * has tuned it per instance.
+ */
+
+.lbee-alert--flush {
+  --lbee-alert-pad-inline: var(--lbee-card-pad-inline, var(--lbee-space-24));
+
+  margin-inline: calc(-1 * var(--lbee-alert-pad-inline));
+  border-inline: 0;
+  border-radius: 0;
+}
+
+/*
+ * Inside a card or a modal the alert keeps the tinted surface but drops
+ * its own filter: that ancestor already blurs everything behind it, and
+ * a second filter would blur the already-blurred result.
+ */
+
+.lbee-card .lbee-alert,
+.lbee-modal .lbee-alert {
+  --lbee-alert-backdrop: none;
+}

@@ -1,0 +1,345 @@
+/*
+ * Lazybee Design System — Select2
+ * Specification: /specifications/v1.0/components/forms/select2.md
+ *
+ * Reskins the vendored Select2 (src/js/vendor/select2/select2.min.css,
+ * loaded before this file — see components/select2.html's <link>
+ * order) to match `.lbee-input`'s visual language. `.lbee-select2` /
+ * `.lbee-select2-dropdown` are applied by the `lazybee.select2` adapter
+ * as Select2's containerCssClass / dropdownCssClass.
+ *
+ * DOM reality (verified against select2.full.min.js — do not assume
+ * from the option's name):
+ *
+ *   <span class="select2 select2-container select2-container--default">
+ *     <span class="selection">
+ *       <span class="select2-selection select2-selection--single lbee-select2">
+ *         <span class="select2-selection__rendered">…</span>
+ *         <span class="select2-selection__arrow"><b></b></span>
+ *       </span>
+ *     </span>
+ *     <span class="dropdown-wrapper">…</span>
+ *   </span>
+ *
+ * `containerCssClass` — despite its name — lands on the *selection*
+ * element, not on `.select2-container`. `.lbee-select2` therefore always
+ * co-occurs with `.select2-selection`/`--single`/`--multiple` on one
+ * and the same element; selectors must never require
+ * `.select2-container--default` and `.lbee-select2` together (they are
+ * never on the same node). State classes Select2 manages itself
+ * (`select2-container--open/--focus/--disabled`) live on the *outer*
+ * container instead, so those need the opposite shape: ancestor state
+ * class → descendant `.lbee-select2`.
+ *
+ * The dropdown panel is a separate story again: `dropdownCssClass`
+ * lands directly on `.select2-dropdown` itself (verified the same
+ * way), which Select2 appends to `document.body` — a sibling of
+ * `.lbee-select2` in the DOM, never a descendant, so it needs its own
+ * copy of every token it uses (custom properties don't inherit across
+ * that gap). See the `.lbee-select2-dropdown` block below.
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-select2-bg-clr(-disabled)
+ *   --lbee-select2-brd-clr(-hover|-focus|-invalid)
+ *   --lbee-select2-txt-clr(-disabled|-placeholder)
+ *   --lbee-select2-choice-bg-clr / --lbee-select2-choice-txt-clr
+ *   --lbee-select2-option-bg-clr-highlighted
+ *   --lbee-select2-option-bg-clr-selected
+ *   --lbee-select2-dropdown-bg-clr / --lbee-select2-dropdown-shadow
+ */
+
+.lbee-select2 {
+  /* A theme may leave fields see-through (Hive), so they take the
+     colour of whatever they sit on. */
+  --lbee-select2-bg-clr: var(--lbee-control-fill, var(--lbee-surface-bg-clr-default));
+  --lbee-select2-bg-clr-disabled: var(--lbee-surface-bg-clr-sunken);
+
+  /* A theme may give fields a firmer edge than other borders (Hive). */
+  --lbee-select2-brd-clr: var(--lbee-control-frame, var(--lbee-brd-clr-default));
+  --lbee-select2-brd-clr-hover: var(--lbee-control-frame-hover, var(--lbee-brd-clr-strong));
+  --lbee-select2-brd-clr-focus: var(--lbee-clr-focus-ring);
+  --lbee-select2-brd-clr-invalid: var(--lbee-clr-status-danger-strong);
+
+  --lbee-select2-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-select2-txt-clr-disabled: var(--lbee-txt-clr-disabled);
+  --lbee-select2-txt-clr-placeholder: var(--lbee-txt-clr-muted);
+
+  /* The pills are Tags in the brand colour: Badge --brand's fill (the
+     signature gradient in Hive, the red tint elsewhere). */
+  --lbee-select2-choice-bg-clr: var(--lbee-brand-chip-fill, var(--lbee-clr-status-danger-subtle));
+  --lbee-select2-choice-txt-clr: var(--lbee-brand-chip-txt, var(--lbee-txt-clr-brand));
+  --lbee-select2-choice-brd-clr: var(--lbee-brand-chip-brd, var(--lbee-clr-status-danger-brd));
+
+  display: block;
+  width: 100%;
+  font-size: var(--lbee-font-size-body-sm);
+  line-height: var(--lbee-line-height-snug);
+}
+
+/* Single selection box
+ *
+ * `.select2-selection` is included in every selector below purely to
+ * out-specify the vendor's own same-shaped rules regardless of
+ * stylesheet load order — belt and suspenders on top of the already-
+ * corrected <link> order in components/select2.html.
+ *
+ * Flex + min-height (not a fixed height) centers the rendered value
+ * regardless of its line-height, mirroring `.lbee-input`'s own
+ * min-height-as-a-floor sizing.
+ */
+
+.lbee-select2.select2-selection.select2-selection--single {
+  display: flex;
+  align-items: center;
+  height: auto;
+  min-height: 2.5rem;
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border: 1px solid var(--lbee-select2-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-select2-bg-clr);
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-select2.select2-selection.select2-selection--single .select2-selection__rendered {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* let text-overflow: ellipsis (vendor) truncate inside a flex item */
+  padding: 0 var(--lbee-space-24) 0 0;
+  color: var(--lbee-select2-txt-clr);
+}
+
+.lbee-select2.select2-selection.select2-selection--single .select2-selection__placeholder {
+  color: var(--lbee-select2-txt-clr-placeholder);
+}
+
+/* Same chevron as native Select (select.css): a static data-URI SVG,
+   never Select2's default CSS-triangle `<b>` hack, and — matching the
+   native control — it does not flip on open. Data URIs can't consume
+   custom properties, so the color (neutral-500) is hardcoded, exactly
+   like select.css's own documented exception. */
+
+.lbee-select2.select2-selection.select2-selection--single .select2-selection__arrow {
+  height: 100%;
+  top: 0;
+  right: var(--lbee-space-8);
+  width: var(--lbee-icon-size-sm);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19.5 8.25-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.lbee-select2.select2-selection.select2-selection--single .select2-selection__arrow b {
+  display: none;
+}
+
+/* Multiple selection / choice pills */
+
+.lbee-select2.select2-selection.select2-selection--multiple {
+  min-height: 2.5rem;
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border: 1px solid var(--lbee-select2-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-select2-bg-clr);
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+/* Flex + gap replaces the vendor's float-based wrapping: spacing lives
+ * once, on the parent, instead of duplicated as per-choice margins.
+ * Select2's own auto-grow sizing for the inline search field
+ * (resizeSearch() in select2.full.min.js) only ever measures this
+ * element's own .width() or computes from the typed string's length —
+ * neither depends on float vs. flex, so this is a safe swap. `float`
+ * on the choice/search <li>s also computes to `none` automatically
+ * once they become flex items (spec-mandated), no explicit override
+ * needed.
+ */
+
+.lbee-select2.select2-selection.select2-selection--multiple .select2-selection__rendered {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lbee-space-4);
+  padding: 0;
+}
+
+.lbee-select2.select2-selection.select2-selection--multiple .select2-selection__choice {
+  margin: 0;
+  padding: 0.125rem var(--lbee-space-8);
+  border: 1px solid var(--lbee-select2-choice-brd-clr);
+  border-radius: var(--lbee-radius-tag);
+  background: var(--lbee-select2-choice-bg-clr);
+  /* A gradient runs under the border too, as on Badge. */
+  background-origin: border-box;
+  color: var(--lbee-select2-choice-txt-clr);
+  font-family: var(--lbee-font-family-sans);
+  font-size: var(--lbee-font-size-label);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+.lbee-select2.select2-selection.select2-selection--multiple .select2-selection__choice__remove {
+  margin-right: var(--lbee-space-4);
+  color: inherit;
+  opacity: 0.75;
+}
+
+.lbee-select2.select2-selection.select2-selection--multiple .select2-selection__choice__remove:hover {
+  color: inherit;
+  opacity: 1;
+}
+
+/* `margin: 0` finishes the float → flex swap above. The vendor's own
+ * `margin-top: 5px` (select2.min.css) separated the search field from
+ * the floated choice pills; with flex + `gap` + `align-items: center`
+ * that spacing already comes from the parent, and the leftover top
+ * margin only pushes the field — and with it the whole flex line — 5px
+ * below the pills' center line, so a box holding at least one pill ends
+ * up 5px taller than its own min-height. Same reasoning as
+ * `.select2-selection__choice { margin: 0 }` above.
+ *
+ * Host stylesheets that give bare `input` elements a min-height (notably
+ * wp-admin's forms.css) blow the box up the same way, only far more
+ * visibly; that is neutralized in wordpress-adapter.css rather than here
+ * — see the Select2 block there.
+ */
+
+.lbee-select2.select2-selection .select2-search--inline .select2-search__field {
+  margin: 0;
+  color: var(--lbee-select2-txt-clr);
+  font-family: inherit;
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+/* Hover / focus / disabled / invalid states
+ *
+ * Hover is native `:hover` on the visible box itself (`.lbee-select2`
+ * *is* the visible box). Open/focus/disabled are different: Select2
+ * toggles those as `select2-container--*` classes on the *outer*
+ * `.select2-container` — an ancestor of `.lbee-select2`, never the same
+ * element — so these must be written ancestor-state → descendant
+ * `.lbee-select2`, the mirror image of the single/multiple rules above.
+ * `lbee-select2--invalid` follows the same outer-container pattern: the
+ * `lazybee.select2` adapter toggles it via the Select2 instance's own
+ * `$container` reference (src/js/lazybee-select2.js's `syncInvalid`).
+ */
+
+.lbee-select2.select2-selection:hover {
+  border-color: var(--lbee-select2-brd-clr-hover);
+}
+
+.select2-container--default.select2-container--focus .lbee-select2.select2-selection,
+.select2-container--default.select2-container--open .lbee-select2.select2-selection {
+  border-color: var(--lbee-select2-brd-clr-focus);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-select2-brd-clr-focus);
+}
+
+.select2-container--default.select2-container--disabled .lbee-select2.select2-selection {
+  background: var(--lbee-select2-bg-clr-disabled);
+  color: var(--lbee-select2-txt-clr-disabled);
+  cursor: not-allowed;
+}
+
+.lbee-select2--invalid .lbee-select2.select2-selection {
+  border-color: var(--lbee-select2-brd-clr-invalid);
+}
+
+.lbee-select2--sm.select2-selection.select2-selection--single {
+  min-height: 2rem;
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  font-size: var(--lbee-font-size-label);
+}
+
+.lbee-select2--sm.select2-selection.select2-selection--multiple {
+  min-height: 2rem;
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  font-size: var(--lbee-font-size-label);
+}
+
+/* Dropdown panel — its own token root; see the file-level comment on
+   why these are redeclared rather than inherited from .lbee-select2. */
+
+.lbee-select2-dropdown {
+  --lbee-select2-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-select2-brd-clr-focus: var(--lbee-clr-focus-ring);
+  --lbee-select2-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-select2-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-select2-txt-clr-disabled: var(--lbee-txt-clr-disabled);
+  --lbee-select2-txt-clr-placeholder: var(--lbee-txt-clr-muted);
+  /* Like a Data Grid row: the pointer or keyboard position is the grey
+     row hover, the chosen option the selection fill (the signature wash
+     in Hive). */
+  --lbee-select2-option-bg-clr-highlighted: var(--lbee-bg-clr-subtle);
+  --lbee-select2-option-txt-clr-highlighted: var(--lbee-txt-clr-primary);
+  --lbee-select2-option-bg-clr-selected: var(--lbee-row-selected-fill, var(--lbee-clr-status-info-subtle));
+  --lbee-select2-dropdown-bg-clr: var(--lbee-surface-bg-clr-raised);
+  --lbee-select2-dropdown-shadow: var(--lbee-shadow-md);
+
+  border: 1px solid var(--lbee-select2-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-select2-dropdown-bg-clr);
+  box-shadow: var(--lbee-select2-dropdown-shadow);
+  z-index: var(--lbee-z-overlay);
+}
+
+.lbee-select2-dropdown .select2-search--dropdown {
+  padding: var(--lbee-space-8);
+}
+
+/* `min-height: 0` for the same reason as the inline search field above —
+ * a host stylesheet's blanket min-height on `input` would otherwise
+ * stretch this box past the height its own padding and font size define.
+ * Unlike the inline field this one cannot be handled by
+ * wordpress-adapter.css: Select2 appends the dropdown to `document.body`,
+ * where `.lbee-scope` never reaches it (see the file-level comment). The
+ * declaration is inert in every embedding that does not impose one. */
+
+.lbee-select2-dropdown .select2-search--dropdown .select2-search__field {
+  min-height: 0;
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  border: 1px solid var(--lbee-select2-brd-clr);
+  border-radius: var(--lbee-radius-sm);
+  background: var(--lbee-select2-bg-clr);
+  color: var(--lbee-select2-txt-clr);
+  font-family: inherit;
+}
+
+.lbee-select2-dropdown .select2-search--dropdown .select2-search__field:focus-visible {
+  outline: none;
+  border-color: var(--lbee-select2-brd-clr-focus);
+}
+
+.lbee-select2-dropdown .select2-results__option {
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  color: var(--lbee-select2-txt-clr);
+}
+
+.lbee-select2-dropdown .select2-results__option[aria-disabled="true"] {
+  color: var(--lbee-select2-txt-clr-disabled);
+}
+
+.lbee-select2-dropdown .select2-results__option--highlighted[aria-selected] {
+  background: var(--lbee-select2-option-bg-clr-highlighted);
+  color: var(--lbee-select2-option-txt-clr-highlighted);
+}
+
+/* Selection outranks the highlight, as in Data Grid: a chosen option stays
+   visibly chosen under the pointer. */
+.lbee-select2-dropdown .select2-results__option[aria-selected="true"],
+.lbee-select2-dropdown .select2-results__option--highlighted[aria-selected="true"] {
+  background: var(--lbee-select2-option-bg-clr-selected);
+  color: var(--lbee-select2-txt-clr);
+}
+
+.lbee-select2-dropdown .select2-results__group {
+  color: var(--lbee-select2-txt-clr-placeholder);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-select2.select2-selection.select2-selection--single,
+  .lbee-select2.select2-selection.select2-selection--multiple {
+    transition: none;
+  }
+}

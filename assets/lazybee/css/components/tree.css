@@ -1,0 +1,172 @@
+/*
+ * Lazybee Design System — Tree
+ * Specification: /specifications/v1.0/components/data-display/tree.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-tree-indent
+ *   --lbee-tree-item-bg-clr-hover
+ *   --lbee-tree-item-bg-clr-selected
+ *   --lbee-tree-item-txt-clr
+ *   --lbee-tree-line-clr
+ *   --lbee-tree-twisty-size
+ *
+ * The keyboard model in lazybee.tree is the component; this file only
+ * draws it. A tree with the indentation and without the model is worse
+ * than a nested list, because it looks operable and is not.
+ *
+ * State is read from ARIA attributes throughout — aria-expanded,
+ * aria-selected, aria-disabled — rather than from classes. The attribute
+ * is already the state, and a parallel class is a second source of truth
+ * able to disagree with what assistive technology is told.
+ */
+
+/* No root `margin: 0` — see description-list.css: it beat the prose rhythm. */
+.lbee-tree {
+  --lbee-tree-indent: var(--lbee-space-20);
+  --lbee-tree-item-bg-clr-hover: var(--lbee-clr-action-ghost-hover);
+  --lbee-tree-item-bg-clr-selected: var(--lbee-clr-status-info-subtle);
+  --lbee-tree-item-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-tree-line-clr: var(--lbee-brd-clr-default);
+  /* icon-size-sm, not md: the twisty is a hint about structure, not an
+     action of its own — at the larger size it outweighed the item's own
+     icon and label. The indent and guide-line maths are derived from
+     this value, so both follow. */
+  --lbee-tree-twisty-size: var(--lbee-icon-size-sm);
+
+  padding: 0;
+  list-style: none;
+  /* Scrolls rather than wrapping: a wrapped label breaks the left-edge
+     alignment that makes the hierarchy readable in the first place. */
+  overflow-x: auto;
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+/* Nested groups carry the indent. Applied to the group rather than to the
+   item so one rule handles every depth. */
+.lbee-tree [role="group"] {
+  margin: 0;
+  padding: 0;
+  padding-inline-start: var(--lbee-tree-indent);
+  list-style: none;
+}
+
+.lbee-tree [role="group"][hidden] {
+  display: none;
+}
+
+.lbee-tree__item {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-4);
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  border-radius: var(--lbee-radius-sm);
+  color: var(--lbee-tree-item-txt-clr);
+  line-height: var(--lbee-line-height-snug);
+  cursor: pointer;
+  /* Labels truncate at the container width rather than wrapping. */
+  white-space: nowrap;
+}
+
+.lbee-tree__item:hover {
+  background: var(--lbee-tree-item-bg-clr-hover);
+}
+
+/*
+ * :focus, not only :focus-visible. Focus moves programmatically between
+ * items via the arrow keys, which does not always set :focus-visible — a
+ * keyboard user navigating the tree would otherwise have no indicator at
+ * all, which is the one thing a roving-tabindex widget cannot afford.
+ */
+.lbee-tree__item:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--lbee-clr-focus-ring);
+}
+
+.lbee-tree__item[aria-selected="true"] {
+  background: var(--lbee-tree-item-bg-clr-selected);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+.lbee-tree__item[aria-disabled="true"] {
+  color: var(--lbee-txt-clr-disabled);
+  cursor: not-allowed;
+}
+
+.lbee-tree__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Twisty ------------------------------------------------------------- *
+ *
+ * Decorative and aria-hidden: aria-expanded on the item already carries
+ * the state, and a nested button would be a second tab stop inside a
+ * widget that has exactly one.
+ */
+
+.lbee-tree__twisty {
+  inline-size: var(--lbee-tree-twisty-size);
+  block-size: var(--lbee-tree-twisty-size);
+  flex: none;
+  color: var(--lbee-txt-clr-muted);
+  transition: transform var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-tree__item[aria-expanded="false"] > .lbee-tree__twisty {
+  transform: rotate(-90deg);
+}
+
+[dir="rtl"] .lbee-tree__item[aria-expanded="false"] > .lbee-tree__twisty {
+  transform: rotate(90deg);
+}
+
+/*
+ * A leaf has no twisty, so its label would sit where a branch's twisty is
+ * and the two levels would not line up. The spacer keeps every label on
+ * the same left edge without the markup carrying an empty element.
+ */
+.lbee-tree__item:not([aria-expanded])::before {
+  content: "";
+  inline-size: var(--lbee-tree-twisty-size);
+  flex: none;
+}
+
+.lbee-tree__icon {
+  inline-size: var(--lbee-icon-size-sm);
+  block-size: var(--lbee-icon-size-sm);
+  flex: none;
+  color: var(--lbee-txt-clr-muted);
+}
+
+/* Guide lines -------------------------------------------------------- */
+
+.lbee-tree--lines [role="group"] {
+  /* The line sits under the parent's twisty centre: half the twisty plus
+     the item's inline padding. */
+  border-inline-start: 1px solid var(--lbee-tree-line-clr);
+  margin-inline-start: calc(var(--lbee-space-8) + (var(--lbee-tree-twisty-size) / 2));
+  padding-inline-start: calc(var(--lbee-tree-indent) - var(--lbee-space-8) - (var(--lbee-tree-twisty-size) / 2));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-tree__twisty {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  /* The selected tint is gone; a border is what keeps selection visible
+     once backgrounds are flattened. */
+  .lbee-tree__item[aria-selected="true"] {
+    outline: 1px solid CanvasText;
+  }
+
+  .lbee-tree__item:focus {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .lbee-tree--lines [role="group"] {
+    border-inline-start-color: CanvasText;
+  }
+}

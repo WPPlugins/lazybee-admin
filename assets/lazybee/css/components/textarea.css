@@ -1,0 +1,12 @@
+/*
+ * Lazybee Design System — Textarea
+ * Specification: /specifications/v1.0/components/forms/textarea.md
+ *
+ * Extends `.lbee-input`: <textarea class="lbee-input lbee-textarea">.
+ */
+
+.lbee-textarea {
+  min-height: 5rem;
+  resize: vertical;
+  line-height: var(--lbee-line-height-normal);
+}

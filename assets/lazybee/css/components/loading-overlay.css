@@ -1,0 +1,111 @@
+/*
+ * Lazybee Design System — Loading Overlay
+ * Specification: /specifications/v1.0/components/feedback/loading-overlay.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-loading-overlay-bg-clr
+ *   --lbee-loading-overlay-txt-clr
+ *   --lbee-loading-overlay-gap
+ *   --lbee-loading-overlay-z
+ *
+ * Requires components/spinner.css.
+ *
+ * IMPORTANT: pointer-events stop the mouse, not the Tab key. Covering a
+ * region does not remove its controls from the tab order, so the
+ * application must disable them (a <fieldset disabled>, or `disabled` on
+ * each control) for as long as the overlay is up. No stylesheet can do
+ * this, and leaving it unsaid would ship a component that is safe for
+ * mouse users and broken for keyboard users.
+ */
+
+/*
+ * The overlay positions against the nearest positioned ancestor, so the
+ * region being covered has to establish one. This utility does that and
+ * nothing else — kept separate from .lbee-loading-overlay because the host
+ * is a different element (the card, the form) than the scrim.
+ */
+.lbee-loading-overlay-host {
+  position: relative;
+}
+
+.lbee-loading-overlay {
+  /*
+   * Tinted toward the surface, not toward black. clr.overlay is the
+   * Modal backdrop's dark wash, whose job is to push the page away; this
+   * scrim has to keep its region legible underneath, and it must invert
+   * with the theme — which is exactly why it is built from a token
+   * rather than a literal rgb().
+   */
+  --lbee-loading-overlay-bg-clr: color-mix(in srgb, var(--lbee-surface-bg-clr-default) 72%, transparent);
+  --lbee-loading-overlay-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-loading-overlay-gap: var(--lbee-space-12);
+  --lbee-loading-overlay-z: var(--lbee-z-overlay);
+
+  position: absolute;
+  inset: 0;
+  z-index: var(--lbee-loading-overlay-z);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lbee-loading-overlay-bg-clr);
+  /*
+   * No transition. A scrim that fades in over 180ms is see-through for
+   * 180ms, and during that window the content underneath is still
+   * clickable — the overlay would be decorative before it was functional.
+   */
+}
+
+/*
+ * [hidden] needs restating: the base rule sets `display: flex`, and a
+ * class-level display always beats the UA stylesheet's `display: none`
+ * for [hidden]. Without this the scrim would render while still being
+ * marked inactive to assistive technology.
+ */
+.lbee-loading-overlay[hidden] {
+  display: none;
+}
+
+.lbee-loading-overlay__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lbee-loading-overlay-gap);
+  /* Keeps the label off the region's edges when the host is small. */
+  padding: var(--lbee-space-16);
+  color: var(--lbee-loading-overlay-txt-clr);
+}
+
+.lbee-loading-overlay__label {
+  margin: 0;
+  font-size: var(--lbee-font-size-body-sm);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Page variant ------------------------------------------------------ */
+
+.lbee-loading-overlay--page {
+  /* More opaque than the region variant: a half-visible whole page reads
+     as a rendering fault rather than as a deliberate state. */
+  --lbee-loading-overlay-bg-clr: color-mix(in srgb, var(--lbee-surface-bg-clr-default) 88%, transparent);
+
+  position: fixed;
+  /* dvh, not vh: vh sits under a mobile browser's collapsing toolbar and
+     leaves a strip of live page at the bottom of a "covered" screen. */
+  block-size: 100dvh;
+  inline-size: 100vw;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+@media (forced-colors: active) {
+  /*
+   * color-mix resolves to a system colour that may be identical to the
+   * content behind it; a plain Canvas fill at least guarantees the scrim
+   * is opaque and the region reads as unavailable.
+   */
+  .lbee-loading-overlay {
+    background: Canvas;
+  }
+}

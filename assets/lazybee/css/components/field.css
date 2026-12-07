@@ -1,0 +1,268 @@
+/*
+ * Lazybee Design System — Field
+ * Specification: /specifications/v1.0/components/forms/field.md
+ *
+ * Wrapper that binds a label, a control, and supporting text into one
+ * accessible unit. Also provides the fieldset/legend group and the
+ * choice row used by Checkbox, Radio, and Switch.
+ */
+
+.lbee-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-8);
+}
+
+.lbee-field__label {
+  --lbee-field-label-txt-clr: var(--lbee-txt-clr-primary);
+
+  font-size: var(--lbee-font-size-label);
+  font-weight: var(--lbee-font-weight-medium);
+  color: var(--lbee-field-label-txt-clr);
+}
+
+/* The hint sits a step further from its control than the field's own
+   gap puts it. `.lbee-field` spaces label, control and hint evenly, which
+   reads as three items of one rank; the hint is not one of the three, it
+   is an annotation of the control above it, and 4px more says so without
+   a second gap value that the label would also have to opt out of.
+   Inert where a hint is inline — a choice row puts the label and the
+   hint in one line, and vertical margins do not apply to inline boxes. */
+.lbee-field__hint {
+  --lbee-field-hint-txt-clr: var(--lbee-txt-clr-muted);
+
+  margin-block-start: var(--lbee-space-4);
+  font-size: var(--lbee-font-size-caption);
+  color: var(--lbee-field-hint-txt-clr);
+}
+
+.lbee-field__error {
+  --lbee-field-error-txt-clr: var(--lbee-clr-status-danger-txt);
+
+  font-size: var(--lbee-font-size-caption);
+  color: var(--lbee-field-error-txt-clr);
+}
+
+/*
+ * Fieldset group (e.g. permission matrices, option groups).
+ *
+ * No border, in any variant.
+ *
+ * <fieldset> is how a group of checkboxes or radios gets its accessible
+ * name — the <legend> labels the group for screen readers, and there is no
+ * substitute for it. That makes the element a semantic requirement, chosen
+ * for what it announces rather than for how it looks. Drawing a box around
+ * every such group turns that requirement into visible chrome: on a
+ * settings screen where most cards are option groups, the page fills with
+ * nested rectangles that carry no information the heading above them does
+ * not already carry.
+ *
+ * The legend is a heading, so it is styled as one and left in the flow. It
+ * no longer straddles a border, which is the only reason it ever carried
+ * inline padding — that padding existed to punch a gap in a line that is
+ * now gone, and left the label optically indented against everything else
+ * in the card.
+ *
+ * Block padding stays: it is the gap between the legend and the first
+ * control, and between the group and whatever follows. Inline padding goes
+ * with the border, so the controls line up with the rest of the column.
+ */
+
+.lbee-fieldset {
+  --lbee-fieldset-brd-clr: var(--lbee-brd-clr-default);
+
+  /* Zero-width, not `border: 0`: --lbee-fieldset-brd-clr is public API and a
+     host may already be setting it. Keeping the shorthand's color slot
+     wired to the token means that override still resolves instead of
+     silently referring to nothing, and a host that genuinely needs a boxed
+     group can restore it with border-width alone. The system itself never
+     draws it. Deprecated — see field.md; it goes at the next major. */
+  border: 0 solid var(--lbee-fieldset-brd-clr);
+  padding: var(--lbee-space-8) 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.lbee-fieldset > legend {
+  padding-inline: 0;
+  font-size: var(--lbee-font-size-label);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+/* Choice row: label wrapping a Checkbox, Radio, or Switch */
+
+.lbee-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lbee-space-8);
+  /* The whole row is the pointer target, not the 16px control inside it —
+     the label is part of the <label>, so a click anywhere on it toggles.
+     At body-sm the line box alone came to 21px, three short of SC 2.5.8's
+     24, and stacked groups sit 8px apart so the criterion's spacing
+     exception does not rescue it. See accessibility/ACCESSIBILITY_STANDARD.md.
+     A floor, not a height: a two-line row with a hint grows past it. */
+  min-height: 1.5rem;
+  font-size: var(--lbee-font-size-body-sm);
+  cursor: pointer;
+}
+
+.lbee-choice > input {
+  margin-block-start: 0.05rem;
+}
+
+/*
+ * Dependent field, switched off by another control.
+ *
+ * Set by lazybeehive.dependentFields on the wrapper, not the control, so the
+ * label and description read as inactive too — patterns/settings.md
+ * requires the relationship to be visible in the interface, and dimming
+ * only the checkbox leaves the sentence explaining it at full contrast.
+ *
+ * Opacity alone is deliberately not the whole signal: the control also
+ * carries the real `disabled` attribute, so the state is conveyed to
+ * assistive technology and not just to the eye. This is the visual half.
+ */
+.lbee-field--dependent-off {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/*
+ * The same state one level up: a whole region switched off by a master.
+ *
+ * A settings master switch usually makes a *region* moot, not a single field -
+ * a card's sub-section, a matrix of choices, the block of options beneath it.
+ * Dimming only the controls in it leaves the heading and the sentence that
+ * explains them at full contrast, still claiming to matter. This carries the
+ * same visual weight as the field-level state; the real `disabled` attribute on
+ * every control inside carries the rest, so the region is not merely greyed.
+ *
+ * pointer-events stays untouched on purpose: the controls are genuinely
+ * disabled, and blocking the pointer would also block selecting the text that
+ * explains why.
+ */
+.lbee-dependent-off {
+  opacity: 0.55;
+}
+
+/*
+ * Choice group: the set of Checkbox or Radio rows that belong together.
+ *
+ * Usually a <fieldset> — the same semantic requirement described above,
+ * and the same reason the border goes. .lbee-choice-group is often used
+ * without .lbee-fieldset beside it (the group needs no heading, or the card
+ * title already is one), so it resets the element's own chrome rather than
+ * relying on the other class being present. On a <div> or an <ul> these
+ * three declarations are inert, which is what lets one class cover both.
+ */
+
+.lbee-choice-group {
+  display: flex;
+  border: 0;
+  padding: var(--lbee-space-8) 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.lbee-choice-group > legend {
+  padding-inline: 0;
+  font-size: var(--lbee-font-size-label);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+/*
+ * Nested in a fieldset, the group adds no padding of its own.
+ *
+ * Both carry `padding: var(--lbee-space-8) 0` so that either can stand
+ * alone — the group is often the <fieldset> itself, and just as often a
+ * <div> inside one. When it is the inner element the two stack, and the
+ * legend ended up 16px from its first control while every .lbee-field above
+ * it sat 8px from its own. The outer element owns the spacing.
+ */
+.lbee-fieldset > .lbee-choice-group {
+  padding-block: 0;
+}
+
+/*
+ * Orientation, stated rather than inherited.
+ *
+ * Both directions are now named. Which one a group wants is a property of
+ * the options in it, not of the page it happens to sit on: a handful of
+ * short, mutually exclusive values (sizes, alignments, an on/off pair)
+ * scan faster side by side, while options that are sentences, or that
+ * carry a hint underneath, need their own line each. Leaving that to a
+ * default meant the choice was never actually made — the group took
+ * whichever direction the stylesheet happened to prefer.
+ *
+ * --stack remains as the previous name for --vertical. It is what the
+ * system shipped with and consumers have it in their markup; the two are
+ * one rule, not a copy, so they cannot drift.
+ */
+
+.lbee-choice-group--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--lbee-space-16);
+}
+
+.lbee-choice-group--vertical,
+.lbee-choice-group--stack {
+  flex-direction: column;
+  gap: var(--lbee-space-8);
+}
+
+/*
+ * Unmodified, the group is horizontal — the direction it has always had.
+ * :not() rather than declaring it on .lbee-choice-group and overriding it,
+ * so the two modifiers do not have to outrank a base rule that already
+ * set flex-direction.
+ */
+.lbee-choice-group:not(.lbee-choice-group--horizontal):not(.lbee-choice-group--vertical):not(.lbee-choice-group--stack) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--lbee-space-16);
+}
+
+/* Card variant: the choice row becomes a bordered, fully clickable card
+   with its control at the trailing edge (content first, control last in
+   the DOM — unlike the plain row, which leads with the control). */
+
+.lbee-choice--card {
+  --lbee-choice-card-bg-clr: var(--lbee-surface-bg-clr-default);
+  /* A wash of the brand: the danger tint is the brand red of the base
+     theme; a theme with another brand colour sets its own (Hive: honey). */
+  --lbee-choice-card-bg-clr-checked: var(--lbee-choice-card-checked-fill, var(--lbee-clr-status-danger-subtle));
+
+  --lbee-choice-card-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-choice-card-brd-clr-hover: var(--lbee-brd-clr-strong);
+  --lbee-choice-card-brd-clr-checked: var(--lbee-clr-action-primary-default);
+  --lbee-choice-card-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--lbee-space-16);
+  border: 1px solid var(--lbee-choice-card-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-choice-card-bg-clr);
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    background-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-choice--card:hover {
+  border-color: var(--lbee-choice-card-brd-clr-hover);
+}
+
+.lbee-choice--card:has(:checked) {
+  border-color: var(--lbee-choice-card-brd-clr-checked);
+  background: var(--lbee-choice-card-bg-clr-checked);
+}
+
+.lbee-choice--card:has(:focus-visible) {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-choice-card-brd-clr-focus);
+}
+
+.lbee-choice--card > input {
+  margin-block-start: 0;
+}

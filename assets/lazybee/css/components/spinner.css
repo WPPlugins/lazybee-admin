@@ -1,0 +1,94 @@
+/*
+ * Lazybee Design System — Spinner
+ * Specification: /specifications/v1.0/components/feedback/spinner.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-spinner-size
+ *   --lbee-spinner-thickness
+ *   --lbee-spinner-track-clr
+ *   --lbee-spinner-indicator-clr
+ *   --lbee-spinner-duration
+ *
+ * Presentational only. The ring is aria-hidden and carries no name; the
+ * loading state belongs to the region (aria-busy) and any announcement to
+ * a sibling role="status". See the spec for why.
+ *
+ * Colour is currentColor throughout, so a spinner inside a primary Button
+ * is already the right colour with no per-context variant.
+ */
+
+.lbee-spinner {
+  --lbee-spinner-size: var(--lbee-icon-size-md);
+  /* Proportional, not fixed: a fixed 2px ring reads as a hairline at xl
+     and as a filled disc at sm. */
+  --lbee-spinner-thickness: max(2px, calc(var(--lbee-spinner-size) / 10));
+  --lbee-spinner-track-clr: color-mix(in srgb, currentColor 22%, transparent);
+  --lbee-spinner-indicator-clr: currentColor;
+  /* Deliberately not duration.standard — that token collapses to 0ms
+     under reduced motion, which would freeze the ring. */
+  --lbee-spinner-duration: 700ms;
+
+  display: inline-block;
+  inline-size: var(--lbee-spinner-size);
+  block-size: var(--lbee-spinner-size);
+  /* Never squashed by a flex parent. */
+  flex: none;
+  /* Sits on the text baseline rather than hanging below it when inline
+     beside a label. */
+  vertical-align: -0.125em;
+
+  border: var(--lbee-spinner-thickness) solid var(--lbee-spinner-track-clr);
+  /* One coloured edge is what makes the rotation legible — a fully
+     coloured ring would appear static however fast it turned. */
+  border-block-start-color: var(--lbee-spinner-indicator-clr);
+  border-radius: 50%;
+
+  /* Linear: an eased rotation appears to accelerate and decelerate, which
+     implies progress an indeterminate spinner cannot report. */
+  animation: lbee-spinner-turn var(--lbee-spinner-duration) linear infinite;
+}
+
+@keyframes lbee-spinner-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Sizes ------------------------------------------------------------- */
+
+.lbee-spinner--sm {
+  --lbee-spinner-size: var(--lbee-icon-size-sm);
+}
+
+.lbee-spinner--lg {
+  --lbee-spinner-size: var(--lbee-icon-size-lg);
+}
+
+.lbee-spinner--xl {
+  --lbee-spinner-size: var(--lbee-icon-size-xl);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /*
+   * Step, don't stop. A frozen ring is indistinguishable from a hung
+   * interface, so the indicator keeps moving — it just no longer sweeps
+   * continuously, which is the part that causes trouble. Slower, too,
+   * so the jumps are calm rather than strobing.
+   */
+  .lbee-spinner {
+    animation-duration: 2s;
+    animation-timing-function: steps(8, end);
+  }
+}
+
+@media (forced-colors: active) {
+  /*
+   * color-mix against currentColor is not meaningful once the palette is
+   * replaced; without this the track and the indicator resolve to the
+   * same system colour and the ring stops reading as a spinner.
+   */
+  .lbee-spinner {
+    border-color: CanvasText;
+    border-block-start-color: Highlight;
+  }
+}

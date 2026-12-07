@@ -1,0 +1,83 @@
+/*
+ * Lazybee Design System — Empty State
+ * Specification: /specifications/v1.0/components/data-display/empty-state.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-empty-state-icon-clr
+ *   --lbee-empty-state-icon-size
+ *   --lbee-empty-state-title-clr
+ *   --lbee-empty-state-description-clr
+ *   --lbee-empty-state-gap
+ *   --lbee-empty-state-pad
+ *
+ * For a region with no content — never for one that is loading (Skeleton
+ * or Spinner) and never for one that failed (Alert). "No results" and
+ * "Could not load results" are different sentences and only one of them
+ * is fixed by changing a filter.
+ */
+
+.lbee-empty-state {
+  --lbee-empty-state-icon-clr: var(--lbee-txt-clr-muted);
+  --lbee-empty-state-icon-size: 2.5rem;
+  --lbee-empty-state-title-clr: var(--lbee-txt-clr-primary);
+  --lbee-empty-state-description-clr: var(--lbee-txt-clr-secondary);
+  --lbee-empty-state-gap: var(--lbee-space-8);
+  --lbee-empty-state-pad: var(--lbee-space-32);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lbee-empty-state-gap);
+  padding: var(--lbee-empty-state-pad);
+  text-align: center;
+}
+
+.lbee-empty-state__icon {
+  inline-size: var(--lbee-empty-state-icon-size);
+  block-size: var(--lbee-empty-state-icon-size);
+  flex: none;
+  color: var(--lbee-empty-state-icon-clr);
+}
+
+.lbee-empty-state__title {
+  margin: 0;
+  color: var(--lbee-empty-state-title-clr);
+  font-size: var(--lbee-font-size-h5);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+  text-wrap: balance;
+}
+
+.lbee-empty-state__description {
+  margin: 0;
+  /* Capped so the sentence does not run the full width of a wide region;
+     centred text past ~50 characters per line is hard to track back. */
+  max-inline-size: 32rem;
+  color: var(--lbee-empty-state-description-clr);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--lbee-space-8);
+  margin-block-start: var(--lbee-space-4);
+}
+
+/* Compact ----------------------------------------------------------- *
+ * For a card body or a table's empty row, where the default's padding
+ * would push the surrounding layout around.
+ */
+
+.lbee-empty-state--compact {
+  --lbee-empty-state-pad: var(--lbee-space-16);
+  --lbee-empty-state-icon-size: 1.5rem;
+  --lbee-empty-state-gap: var(--lbee-space-4);
+}
+
+.lbee-empty-state--compact .lbee-empty-state__title {
+  font-size: var(--lbee-font-size-body-sm);
+  font-weight: var(--lbee-font-weight-medium);
+  color: var(--lbee-empty-state-description-clr);
+}

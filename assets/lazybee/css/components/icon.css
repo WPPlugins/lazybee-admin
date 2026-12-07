@@ -1,0 +1,28 @@
+/*
+ * Icon
+ * Specification: /specifications/v1.0/icons/icon.md
+ *
+ * Renders a single system icon. Color always inherits via currentColor;
+ * icons never define their own colors. Public custom property:
+ *   --lbee-icon-size — per-instance size override (consume a size token).
+ */
+
+.lbee-icon {
+  display: inline-block;
+  width: var(--lbee-icon-size, var(--lbee-icon-size-md));
+  height: var(--lbee-icon-size, var(--lbee-icon-size-md));
+  flex: none;
+  vertical-align: -0.1875em;
+}
+
+.lbee-icon--sm {
+  --lbee-icon-size: var(--lbee-icon-size-sm);
+}
+
+.lbee-icon--lg {
+  --lbee-icon-size: var(--lbee-icon-size-lg);
+}
+
+.lbee-icon--xl {
+  --lbee-icon-size: var(--lbee-icon-size-xl);
+}

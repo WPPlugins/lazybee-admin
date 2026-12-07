@@ -1,0 +1,115 @@
+/*
+ * Lazybee Design System — WordPress admin stylesheet entry point
+ * Specification: /specifications/v1.0/wordpress/WORDPRESS_ADAPTER.md
+ *
+ * For custom plugin pages inside wp-admin. Enqueue this single file on the
+ * plugin's own screens only, and wrap all lazybee markup in:
+ *
+ *   <div class="lbee-scope" data-lbee-mode="light" data-lbee-theme="hive"> … </div>
+ *
+ * (data-lbee-theme is optional; the old data-lbee-theme="light" still works until 2.0.)
+ *
+ * Unlike lazybee.css this entry does NOT import base.css (global resets and
+ * body styles are forbidden in wp-admin); the wordpress-adapter re-declares
+ * that layer under .lbee-scope. Only class-scoped component styles follow.
+ */
+
+@import url("../tokens/tokens.css?v=1.4.2");
+/* Bundled fonts (Geist, Geist Mono) — fetched only where a theme uses them. */
+@import url("../fonts/fonts.css?v=1.4.2");
+/* Variant layer for a later look; empty, the Lazybee look is tokens.css. */
+@import url("../tokens/themes.css?v=1.4.2");
+@import url("wordpress-adapter.css?v=1.4.2");
+@import url("roles.css?v=1.4.2");
+
+/*
+ * Component order is lazybee.css's, minus the components a wp-admin plugin
+ * screen cannot reach. Keeping the two bundles in the same order is what
+ * makes a component behave identically in both: where two stylesheets
+ * declare rules of equal specificity, the later import wins, so a
+ * different order is a different result. app-shell.css is the one
+ * deliberate omission — wp-admin owns the page shell, and the adapter
+ * supplies the layout wrapper instead (see .lbee-scope .lbee-wp-shell in
+ * wordpress-adapter.css).
+ */
+@import url("components/icon.css?v=1.4.2");
+@import url("components/button.css?v=1.4.2");
+@import url("components/button-group.css?v=1.4.2");
+@import url("components/split-button.css?v=1.4.2");
+@import url("components/link.css?v=1.4.2");
+@import url("components/badge.css?v=1.4.2");
+@import url("components/card.css?v=1.4.2");
+/* Code Block was missing from this bundle until Code Editor needed it:
+   a plugin screen documents an API or shows a config file like any
+   other page, and the .hljs-* token rules both components consume live
+   in that file. Same position in the order as lazybee.css. */
+@import url("components/code-block.css?v=1.4.2");
+@import url("components/code-editor.css?v=1.4.2");
+@import url("components/secret.css?v=1.4.2");
+@import url("components/table.css?v=1.4.2");
+/* data-grid after table: it composes on .lbee-table. */
+@import url("components/data-grid.css?v=1.4.2");
+@import url("components/comparison-table.css?v=1.4.2");
+@import url("components/tree.css?v=1.4.2");
+@import url("components/chart.css?v=1.4.2");
+/* Stat Card was missing from this bundle until a plugin's overview
+   screen needed it: a dashboard inside wp-admin is a dashboard, and the
+   one figure it leads with is exactly what this component is for. Same
+   position in the order as lazybee.css. */
+@import url("components/stat-card.css?v=1.4.2");
+@import url("components/stat-strip.css?v=1.4.2");
+@import url("components/list.css?v=1.4.2");
+@import url("components/price-box.css?v=1.4.2");
+@import url("components/avatar.css?v=1.4.2");
+@import url("components/tag.css?v=1.4.2");
+@import url("components/progress.css?v=1.4.2");
+@import url("components/progress-thresholds.css?v=1.4.2");
+@import url("components/meter.css?v=1.4.2");
+@import url("components/skeleton.css?v=1.4.2");
+@import url("components/description-list.css?v=1.4.2");
+@import url("components/color-swatch.css?v=1.4.2");
+@import url("components/empty-state.css?v=1.4.2");
+@import url("components/panel.css?v=1.4.2");
+@import url("components/timeline.css?v=1.4.2");
+@import url("components/calendar-view.css?v=1.4.2");
+@import url("components/activity-feed.css?v=1.4.2");
+@import url("components/topbar.css?v=1.4.2");
+@import url("components/sidebar.css?v=1.4.2");
+@import url("components/navigation-item.css?v=1.4.2");
+@import url("components/tabs.css?v=1.4.2");
+@import url("components/breadcrumb.css?v=1.4.2");
+@import url("components/pagination.css?v=1.4.2");
+/* dropdown-menu before context-menu: Context Menu composes on .lbee-menu and only moves it. */
+@import url("components/stepper.css?v=1.4.2");
+@import url("components/dropdown-menu.css?v=1.4.2");
+@import url("components/context-menu.css?v=1.4.2");
+@import url("components/alert.css?v=1.4.2");
+@import url("components/spinner.css?v=1.4.2");
+@import url("components/inline-message.css?v=1.4.2");
+@import url("components/loading-overlay.css?v=1.4.2");
+@import url("components/tooltip.css?v=1.4.2");
+@import url("components/popover.css?v=1.4.2");
+@import url("components/field.css?v=1.4.2");
+@import url("components/text-input.css?v=1.4.2");
+@import url("components/search.css?v=1.4.2");
+@import url("components/textarea.css?v=1.4.2");
+@import url("components/select.css?v=1.4.2");
+@import url("components/select2.css?v=1.4.2");
+@import url("components/combobox.css?v=1.4.2");
+@import url("components/date-picker.css?v=1.4.2");
+@import url("components/color-field.css?v=1.4.2");
+@import url("components/checkbox.css?v=1.4.2");
+@import url("components/radio.css?v=1.4.2");
+@import url("components/switch.css?v=1.4.2");
+@import url("components/file-upload.css?v=1.4.2");
+/* validation-summary after alert (imported above): it composes on .lbee-alert. */
+@import url("components/dropzone.css?v=1.4.2");
+@import url("components/media-field.css?v=1.4.2");
+@import url("components/repeater.css?v=1.4.2");
+@import url("components/validation-summary.css?v=1.4.2");
+@import url("components/modal.css?v=1.4.2");
+@import url("components/drawer.css?v=1.4.2");
+@import url("components/confirm-dialog.css?v=1.4.2");
+/* command-palette after modal: it composes on .lbee-modal. */
+@import url("components/command-palette.css?v=1.4.2");
+@import url("components/toast.css?v=1.4.2");

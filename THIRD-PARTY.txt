@@ -1,0 +1,39 @@
+Lazybee Admin - third-party components
+=======================================
+
+Lazybee Admin is licensed under the GNU General Public License, version 2 or
+(at your option) any later version. See LICENSE.txt.
+
+It bundles the following components. Each is compatible with the GPL; where a
+component ships its own licence file, that file is included next to it.
+
+Design System
+  assets/lazybee/ (CSS, JavaScript, design tokens, PHP icon helper)
+  Copyright Sascha Obermueller. Distributed with this plugin under the GNU General
+  Public License, version 2 or later.
+
+Heroicons
+  assets/lazybee/icons/libraries/heroicons/
+  Copyright (c) Tailwind Labs, Inc. MIT License.
+  assets/lazybee/icons/libraries/heroicons/LICENSE
+
+SimpleBar
+  assets/lazybee/js/vendor/simplebar/ (minified build)
+  Copyright (c) Jonathan Nicol. MIT License.
+  assets/lazybee/js/vendor/simplebar/LICENSE
+  Source: https://github.com/Grsmto/simplebar
+
+Hanken Grotesk (typeface)
+  assets/lazybee/fonts/hanken-grotesk-*.woff2
+  SIL Open Font License 1.1.
+  assets/lazybee/fonts/LICENSE-HankenGrotesk.txt
+
+Geist Mono (typeface)
+  assets/lazybee/fonts/GeistMono-Variable.woff2
+  SIL Open Font License 1.1.
+  assets/lazybee/fonts/LICENSE-Geist.txt
+
+Composer autoloader
+  vendor/autoload.php, vendor/composer/
+  Copyright (c) Nils Adermann, Jordi Boggiano. MIT License.
+  vendor/composer/LICENSE

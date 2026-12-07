@@ -1,0 +1,109 @@
+/*
+ * Lazybee Design System — Confirm Dialog
+ * Specification: /specifications/v1.0/components/feedback/confirm-dialog.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-confirm-dialog-icon-clr
+ *   --lbee-confirm-dialog-icon-size
+ *
+ * A Confirm Dialog IS a Modal with a fixed shape. The root carries both
+ * .lbee-modal and .lbee-confirm-dialog, so the <dialog> basis, ::backdrop,
+ * focus containment and lazybee.modal's transition come from
+ * components/modal.css unchanged. This file supplies only the prescribed
+ * content structure — because the value of a confirm dialog is
+ * consistency, and a shape anyone can rearrange is not consistent.
+ *
+ * Requires components/modal.css to be imported first.
+ */
+
+.lbee-confirm-dialog {
+  --lbee-confirm-dialog-icon-clr: var(--lbee-txt-clr-secondary);
+  --lbee-confirm-dialog-icon-size: var(--lbee-icon-size-xl);
+
+  /*
+   * Ink — the inverted panel of Modal --ink (whose role remaps in
+   * modal.css include this component): dark on a light page, light on a
+   * dark one. It holds one sentence and two buttons, exactly the case the
+   * ink surface is for, and it stands in front of the page more plainly
+   * than glass did. Opaque, so contrast never depends on what is behind.
+   */
+  --lbee-modal-bg-clr: var(--lbee-inverse-bg-clr);
+  --lbee-modal-brd-clr: var(--lbee-inverse-brd-clr);
+  --lbee-modal-surface-backdrop: none;
+  /* Pinned: a confirm dialog needing more width is asking more than one
+     question. Modal's own `100% - space.32` still caps it on narrow
+     screens, so the backdrop margin survives. */
+  --lbee-modal-max-w: 24rem;
+
+  /* This component owns its padding rather than using Modal's
+     header/body/footer slots — there is no header and no footer bar, so
+     the slot padding would leave the icon and actions unaligned. */
+  padding: var(--lbee-modal-pad-inline);
+  text-align: center;
+  align-items: center;
+  gap: var(--lbee-space-12);
+}
+
+.lbee-confirm-dialog__icon {
+  inline-size: var(--lbee-confirm-dialog-icon-size);
+  block-size: var(--lbee-confirm-dialog-icon-size);
+  flex: none;
+  color: var(--lbee-confirm-dialog-icon-clr);
+}
+
+.lbee-confirm-dialog__title {
+  margin: 0;
+  font-size: var(--lbee-font-size-h5);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+  color: var(--lbee-txt-clr-primary);
+  text-wrap: balance;
+}
+
+.lbee-confirm-dialog__message {
+  margin: 0;
+  font-size: var(--lbee-font-size-body-sm);
+  color: var(--lbee-txt-clr-secondary);
+}
+
+.lbee-confirm-dialog__actions {
+  display: flex;
+  /* Wraps to a column at very narrow widths. Cancel stays first in the
+     DOM either way, so reading order, tab order and visual order never
+     diverge. */
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--lbee-space-8);
+  inline-size: 100%;
+  margin-block-start: var(--lbee-space-4);
+}
+
+.lbee-confirm-dialog__actions > .lbee-button {
+  /* Equal weight: neither answer is visually pre-selected. The variant
+     on the confirm button is what distinguishes them. */
+  flex: 1 1 8rem;
+}
+
+/* The strong step: the -txt step is tuned for the page, and on the
+   inverted panel the light-mode one is dark red on near-black. */
+.lbee-confirm-dialog--danger {
+  --lbee-confirm-dialog-icon-clr: var(--lbee-clr-status-danger-strong);
+}
+
+
+@media (forced-colors: active) {
+  /*
+   * The danger variant is a colour difference, which forced-colors
+   * removes. The title and button text carry the meaning on their own —
+   * see the spec's Accessibility section — so nothing is restored here
+   * beyond keeping the icon visible.
+   */
+  .lbee-confirm-dialog__icon {
+    color: CanvasText;
+  }
+
+  /* Restated after modal.css, which this file follows. */
+  .lbee-confirm-dialog {
+    --lbee-modal-surface-backdrop: none;
+  }
+}

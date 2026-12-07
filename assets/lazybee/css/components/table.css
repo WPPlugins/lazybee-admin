@@ -1,0 +1,261 @@
+/*
+ * Lazybee Design System — Table
+ * Specification: /specifications/v1.0/components/data-display/table.md
+ *
+ * Semantic <table> styling. Wrap in .lbee-table-wrapper to allow
+ * horizontal scrolling without breaking page reflow.
+ */
+
+.lbee-table-wrapper {
+  /* A theme may frame a table on the page in a tone of its own (Hive
+     dark: a dark edge, so a hovered row still parts from the page). */
+  --lbee-table-brd-clr: var(--lbee-table-frame, var(--lbee-brd-clr-default));
+  /* A theme may give a table on the page the tone of a card (Hive dark),
+     opaque so a sticky head still has something solid to sit on. */
+  --lbee-table-bg-clr: var(--lbee-table-surface, var(--lbee-surface-bg-clr-default));
+
+  overflow-x: auto;
+  border: 1px solid var(--lbee-table-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-table-bg-clr);
+}
+
+.lbee-table {
+  --lbee-table-txt-clr: var(--lbee-txt-clr-primary);
+  /* A theme may draw the row lines in a tone of their own (Hive dark:
+     black) without touching every other border. */
+  --lbee-table-row-brd-clr: var(--lbee-table-row-line, var(--lbee-brd-clr-default));
+  /* A theme may set the head as a bar of its own (Hive: a grey band in
+     the tabs' hover tone) through the two roles; without them it is the sunken band. */
+  --lbee-table-head-bg-clr: var(--lbee-table-head-fill, var(--lbee-surface-bg-clr-sunken));
+  --lbee-table-head-txt-clr: var(--lbee-table-head-ink, var(--lbee-txt-clr-secondary));
+  /* A trace of ink over the row, not a surface step: the page colour
+     (the old value) matched the head band in light, and every other row
+     read as a second head. */
+  --lbee-table-row-bg-clr-striped: color-mix(in srgb, var(--lbee-txt-clr-primary) 2.5%, transparent);
+  --lbee-table-row-bg-clr-hover: var(--lbee-bg-clr-subtle);
+
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-table caption {
+  padding: var(--lbee-space-12) var(--lbee-space-16);
+  text-align: start;
+  font-weight: var(--lbee-font-weight-semibold);
+  color: var(--lbee-table-txt-clr);
+}
+
+/*
+ * Cell padding, declared as custom properties on the cells themselves.
+ *
+ * A context that changes a column's inline padding - a table in a card
+ * lines its first and last column up with the card's own padding - sets
+ * these instead of `padding-inline-start`/`-end`, because the sortable
+ * header below hands the cell's padding to its button and has to be able
+ * to restate the same value. Custom properties inherit, so the button
+ * reads whatever its own cell ended up with; a longhand `padding-inline-*`
+ * would instead outweigh that rule's `padding: 0` and the two paddings
+ * would stack, indenting the header label past the column beneath it.
+ */
+
+.lbee-table th,
+.lbee-table td {
+  --lbee-table-cell-pad-block: var(--lbee-space-12);
+  --lbee-table-cell-pad-inline-start: var(--lbee-space-16);
+  --lbee-table-cell-pad-inline-end: var(--lbee-space-16);
+
+  padding-block: var(--lbee-table-cell-pad-block);
+  padding-inline: var(--lbee-table-cell-pad-inline-start)
+                  var(--lbee-table-cell-pad-inline-end);
+  text-align: start;
+  vertical-align: top;
+  border-block-start: 1px solid var(--lbee-table-row-brd-clr);
+}
+
+/*
+ * No closing line under the last row.
+ *
+ * The table never draws its own bottom edge, because something else always
+ * already does: standalone, .lbee-table-wrapper's own border sits directly
+ * beneath the last cell, and the two 1px lines stack into one 2px rule. In
+ * a card the wrapper drops that border, but the card's own border closes
+ * the table instead - and with the wrapper's bottom padding in between, the
+ * closing line read as a second border floating a few pixels above the real
+ * one. Both were the same mistake: the container closes the table, so the
+ * table must not close itself.
+ *
+ * The one case that genuinely has nothing beneath it - a table stacked
+ * above further content inside one card - gets the line back in card.css
+ * ("Table in a card"), where that context is already described.
+ */
+
+/*
+ * No opening line above the first row either.
+ *
+ * The same rule at the top edge. A head cell drops its line below; a table
+ * with no <thead> has no such cell, so its first body row's top border sat
+ * directly under .lbee-table-wrapper's border and stacked into 2px - and in a
+ * card, where the wrapper has no border, it floated below the header as a
+ * rule separating nothing.
+ *
+ * `:not(thead ~ tbody)` rather than `tbody:first-child`: a table is required
+ * to carry a <caption>, and the caption comes first, so :first-child would
+ * miss every table written correctly.
+ */
+
+.lbee-table > tbody:first-of-type:not(thead ~ tbody) > tr:first-child > :is(th, td) {
+  border-block-start: 0;
+}
+
+.lbee-table thead th {
+  border-block-start: 0;
+  background: var(--lbee-table-head-bg-clr);
+  color: var(--lbee-table-head-txt-clr);
+  font-family: var(--lbee-font-family-meta);
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-semibold);
+  letter-spacing: var(--lbee-letter-spacing-wide);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lbee-table--striped tbody tr:nth-child(even) {
+  background: var(--lbee-table-row-bg-clr-striped);
+}
+
+.lbee-table tbody tr:hover {
+  background: var(--lbee-table-row-bg-clr-hover);
+}
+
+/*
+ * Actions cell: row-level action buttons (usually a lone <form> per
+ * button, since each is its own POST) are block-level by default and
+ * ignore text-align. Making them inline-flex lets the cell's
+ * text-align do the alignment work without touching table layout.
+ */
+
+.lbee-table th.lbee-table__cell--actions,
+.lbee-table td.lbee-table__cell--actions {
+  text-align: end;
+}
+
+.lbee-table__cell--actions > form,
+.lbee-table__cell--actions > .lbee-cluster {
+  display: inline-flex;
+}
+
+/*
+ * Switch cell: the leading on/off column in an options matrix (a bare
+ * switch, no text). `width: 1%` + `white-space: nowrap` is the standard
+ * "shrink this column to its content, let the others share the rest" trick
+ * without switching the whole table to table-layout: fixed - keeps the
+ * column the same compact width across every matrix regardless of how wide
+ * the neighboring Option/Description columns are.
+ */
+
+.lbee-table th.lbee-table__cell--switch,
+.lbee-table td.lbee-table__cell--switch {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/*
+ * Sortable column header.
+ *
+ * The button is the whole header cell rather than a control sitting next to
+ * the label: the label is what a user aims at, and a separate affordance
+ * beside it would be a second target to hit. The cell hands its padding over
+ * to the button rather than nesting one inside the other, so the hit area
+ * covers the whole header while the label stays optically aligned with the
+ * body cells below it.
+ *
+ * Presentation is markup-driven, not JS-driven: aria-sort on the <th> is the
+ * single source of truth for the state, so a page that sorts on the server
+ * gets the same appearance by rendering the attribute, with no script at all.
+ * lazybee.tableSort only writes the same attribute.
+ */
+
+.lbee-table thead th:has(> .lbee-table__sort) {
+  padding: 0;
+}
+
+.lbee-table__sort {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  width: 100%;
+  padding-block: var(--lbee-table-cell-pad-block);
+  padding-inline: var(--lbee-table-cell-pad-inline-start)
+                  var(--lbee-table-cell-pad-inline-end);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.lbee-table__sort:hover {
+  color: var(--lbee-table-head-ink, var(--lbee-txt-clr-primary));
+}
+
+.lbee-table__sort:focus-visible {
+  outline: none;
+  /* Drawn inside the cell: the standard outset ring is clipped by the
+     wrapper's overflow on the first and last column, and by the card's
+     `overflow: clip` when the table sits in one. */
+  box-shadow: inset 0 0 0 2px var(--lbee-clr-focus-ring);
+}
+
+.lbee-table__sort-icon {
+  flex: none;
+  width: var(--lbee-icon-size-sm);
+  height: var(--lbee-icon-size-sm);
+  /* Unsorted is an offer, not a state: the chevron-up-down stays quiet until
+     the column actually carries the sort, so a table with six sortable
+     columns doesn't read as six active ones. */
+  opacity: 0.5;
+}
+
+.lbee-table thead th[aria-sort="ascending"] .lbee-table__sort-icon,
+.lbee-table thead th[aria-sort="descending"] .lbee-table__sort-icon {
+  opacity: 1;
+}
+
+.lbee-table thead th[aria-sort="ascending"] .lbee-table__sort,
+.lbee-table thead th[aria-sort="descending"] .lbee-table__sort {
+  color: var(--lbee-table-head-ink, var(--lbee-txt-clr-primary));
+}
+
+/*
+ * A notice sharing a cell with the row's own prose.
+ *
+ * An options matrix puts a setting's description in a cell, and a setting
+ * that costs something puts an Alert under it (see lazybee_switch_matrix in
+ * the WordPress adapter's consumers, and forms/switch.md on expert
+ * settings). Flush against the sentence above it, the Alert read as part of
+ * the same paragraph rather than as the interruption it is.
+ *
+ * Scoped to cells rather than declared on .lbee-alert itself, and that is the
+ * whole point: every gap-based container in the system - .lbee-stack above
+ * all - already spaces an Alert from its siblings, so a margin on the
+ * component would add to that gap wherever it is used properly. Normal flow
+ * inside a table cell is the case with nothing providing the space.
+ *
+ * Unconditional, with no attempt to detect "is there something above me".
+ * The prose an Alert follows in a cell is usually a bare text node, and
+ * neither `* + .lbee-alert` nor :first-child/:only-child can see one - text
+ * nodes are not children to those selectors, so an Alert preceded by a
+ * sentence still counts as the cell's first and only element child. Every
+ * conditional form of this rule therefore silently does nothing in exactly
+ * the case it was written for. An Alert alone in a cell gains 8px it does
+ * not need, which is the whole cost.
+ */
+
+.lbee-table :is(td, th) > .lbee-alert {
+  margin-block-start: var(--lbee-space-8);
+}

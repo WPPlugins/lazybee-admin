@@ -1,0 +1,34 @@
+/*
+ * Lazybee Design System — File Upload
+ * Specification: /specifications/v1.0/components/forms/file-upload.md
+ *
+ * Extends `.lbee-input`: <input type="file" class="lbee-input lbee-file-input">.
+ * The selector button follows the secondary Button variant.
+ */
+
+.lbee-file-input {
+  padding: var(--lbee-space-4) var(--lbee-space-12);
+  cursor: pointer;
+}
+
+.lbee-file-input::file-selector-button {
+  --lbee-file-upload-btn-bg-clr: var(--lbee-clr-action-secondary-default);
+  --lbee-file-upload-btn-bg-clr-hover: var(--lbee-clr-action-secondary-hover);
+  --lbee-file-upload-btn-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-file-upload-btn-brd-clr: var(--lbee-brd-clr-default);
+
+  border: 1px solid var(--lbee-file-upload-btn-brd-clr);
+  border-radius: var(--lbee-radius-sm);
+  background: var(--lbee-file-upload-btn-bg-clr);
+  color: var(--lbee-file-upload-btn-txt-clr);
+  font: inherit;
+  font-weight: var(--lbee-font-weight-medium);
+  padding: var(--lbee-space-4) var(--lbee-space-12);
+  margin-inline-end: var(--lbee-space-12);
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-file-input::file-selector-button:hover {
+  background: var(--lbee-file-upload-btn-bg-clr-hover);
+}

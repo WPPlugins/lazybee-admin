@@ -1,0 +1,127 @@
+/*
+ * Lazybee Design System — Button Group
+ * Specification: /specifications/v1.0/components/actions/button-group.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-button-group-raise
+ *
+ * Joins .lbee-button children into one segmented control. The group owns
+ * border-radius, margin and stacking only — never colour. Each segment
+ * keeps its own Button variant, size and states, so this file stays
+ * correct when Button's palette changes.
+ *
+ * Also the shared base for Split Button, which is a two-segment group
+ * with a menu attached (see components/split-button.css).
+ */
+
+.lbee-button-group {
+  --lbee-button-group-raise: 1;
+
+  display: inline-flex;
+  align-items: center;
+  /* No flex-wrap: a segmented control that wraps reads as two broken
+     controls. It overflows its container instead — see the spec's
+     "Responsive behavior" for what to do when it might not fit. */
+}
+
+/*
+ * Segments overlap by 1px so two adjacent 1px borders collapse into one
+ * rule instead of stacking into a 2px seam. A negative margin rather
+ * than `border-inline-start: 0` on purpose: removing the border would
+ * leave a gap in the group's outer edge the moment a segment is hovered
+ * or focused and lifts above its neighbour.
+ */
+.lbee-button-group > .lbee-button + .lbee-button {
+  margin-inline-start: -1px;
+}
+
+/*
+ * Square off every inner corner, then restore the radius on the two
+ * outer ends. :first-child/:last-child rather than :only-child guards —
+ * a one-segment group is a plain Button and keeps all four corners.
+ */
+.lbee-button-group > .lbee-button:not(:first-child):not(:last-child) {
+  border-radius: 0;
+}
+
+.lbee-button-group > .lbee-button:first-child:not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.lbee-button-group > .lbee-button:last-child:not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+/*
+ * Raise the active segment so its border — and more importantly its
+ * focus ring, which is drawn as a box-shadow outside the border box —
+ * is painted whole instead of being overlapped by the next segment.
+ * position: relative is what makes z-index apply at all.
+ */
+.lbee-button-group > .lbee-button:hover,
+.lbee-button-group > .lbee-button:focus-visible,
+.lbee-button-group > .lbee-button:active {
+  position: relative;
+  z-index: var(--lbee-button-group-raise);
+}
+
+/* Vertical ---------------------------------------------------------- */
+
+.lbee-button-group--vertical {
+  flex-direction: column;
+  /* Segments would otherwise be as wide as their own label; stretching
+     makes the group one column with a straight outer edge. */
+  align-items: stretch;
+}
+
+.lbee-button-group--vertical > .lbee-button + .lbee-button {
+  margin-inline-start: 0;
+  margin-block-start: -1px;
+}
+
+/* Both outer corners of each end get the same --lbee-radius-md: the button's
+   own radius may be a pill (Hive), and a pill's half-height radius on
+   one corner of a stacked column bends it into a leaf. */
+.lbee-button-group--vertical > .lbee-button:first-child:not(:last-child) {
+  border-start-start-radius: var(--lbee-radius-md);
+  border-start-end-radius: var(--lbee-radius-md);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.lbee-button-group--vertical > .lbee-button:last-child:not(:first-child) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--lbee-radius-md);
+  border-end-end-radius: var(--lbee-radius-md);
+}
+
+/* The pressed segment wears the current-item colour of Tabs and
+   Navigation Item — black on a light page in Hive, light on a dark one —
+   whatever variant the application gave it, so a segmented control and a
+   tab bar mark "this one" the same way. */
+.lbee-button-group > .lbee-button[aria-pressed="true"] {
+  --lbee-button-bg-clr: var(--lbee-nav-item-bg-clr-active, var(--lbee-clr-action-primary-default));
+  --lbee-button-bg-clr-hover: var(--lbee-button-bg-clr);
+  --lbee-button-bg-clr-active: var(--lbee-button-bg-clr);
+  --lbee-button-txt-clr: var(--lbee-nav-item-txt-clr-active, var(--lbee-txt-clr-on-primary));
+  --lbee-button-brd-clr: transparent;
+}
+
+@media (forced-colors: active) {
+  /*
+   * The 1px overlap collapses two borders into one only because they are
+   * the same colour. In forced-colors the border is ButtonText and the
+   * seam can read as doubled; dropping the overlap keeps each segment's
+   * box intact, which matters more here than the seam being hairline.
+   */
+  .lbee-button-group > .lbee-button + .lbee-button {
+    margin-inline-start: 0;
+  }
+
+  .lbee-button-group--vertical > .lbee-button + .lbee-button {
+    margin-block-start: 0;
+  }
+}

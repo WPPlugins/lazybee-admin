@@ -1,0 +1,77 @@
+/**
+ * Styles of the plugin's settings page.
+ *
+ * The page chrome and the sidebar layout come from the shared library. The
+ * rules here are scoped to classes this plugin owns and use the Design
+ * System's --rl-* tokens for every colour and font value.
+ *
+ * @package Lazybee\Admin
+ * @since   0.5.0
+ */
+
+/* Compatibility notices above a section's controls. Only the spacing is set here. */
+.lazybee-admin-compat {
+	display: flex;
+	flex-direction: column;
+	gap: var(--lbee-space-8);
+	margin-block-end: var(--lbee-space-16);
+}
+
+/*
+ * Maintenance: the logo preview shows the whole logo. The Media Field
+ * component crops its preview, which would cut off a wide wordmark that the
+ * maintenance page shows in full.
+ */
+.lazybee-logo-field .lbee-media-field__preview {
+	object-fit: contain;
+}
+
+/* Maintenance: the line in the card footer that says what the preview shows. */
+.lazybee-look-status {
+	font-size: var(--lbee-font-size-caption);
+	color: var(--lbee-txt-clr-muted);
+}
+
+/* Maintenance: two number fields side by side in one table row. */
+.lazybee-look-number {
+	inline-size: 7rem;
+	max-inline-size: 7rem;
+}
+
+/* Maintenance: the table of colour and typography values. */
+.lazybee-look-table td .lbee-field {
+	margin: 0;
+}
+
+/*
+ * Rows without a colour swatch are indented by the width of a swatch plus its
+ * gap, so that every value field starts on the same edge. The 2.5rem equal
+ * the swatch size of the Color Field component, whose size token is declared
+ * on the component itself and cannot be read from a neighbouring cell.
+ */
+.lazybee-look-table td.lazybee-look-value--plain .lbee-field {
+	margin-inline-start: calc(2.5rem + var(--lbee-space-8));
+}
+
+.lazybee-look-table .lbee-input {
+	max-inline-size: 22rem;
+}
+
+/* The card footer holds a status line on the left and the preview button on the right. */
+.lazybee-admin-card .lbee-card__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--lbee-space-12);
+	flex-wrap: wrap;
+}
+
+/*
+ * A caption under a row header. It sits inside the header cell, so the bold
+ * weight is reset and a gap to the label is added.
+ */
+.lazybee-admin-form .lbee-table th[scope="row"] .lbee-caption {
+	margin-block-start: var(--lbee-space-4);
+	font-weight: normal;
+}
+

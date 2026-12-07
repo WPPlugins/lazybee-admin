@@ -1,0 +1,276 @@
+/*
+ * Lazybee Design System — Stepper
+ * Specification: /specifications/v1.0/components/navigation/stepper.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-stepper-marker-size
+ *   --lbee-stepper-marker-bg-clr(-complete|-current|-error)
+ *   --lbee-stepper-marker-brd-clr(-complete|-current|-error)
+ *   --lbee-stepper-marker-txt-clr(-complete|-current|-error)
+ *   --lbee-stepper-line-clr(-complete)
+ *   --lbee-stepper-label-txt-clr(-current|-upcoming)
+ *
+ * Where the user is in a sequence of steps. Static, server-rendered:
+ * an <ol> whose current item carries aria-current="step", the ones
+ * before it .lbee-stepper__item--complete. There is no JavaScript — the
+ * wizard that owns the steps knows which one it is on, and says so in
+ * the markup it renders.
+ *
+ * The line between markers is a pseudo-element, so there is no extra
+ * node for a screen reader to meet. Colour reinforces the state; the
+ * marker's text (a number, a check) and the item's own words carry it.
+ */
+
+/* No root `margin: 0` — see description-list.css: it beat the prose rhythm. */
+.lbee-stepper {
+  --lbee-stepper-marker-size: 2rem;
+
+  /* A theme may leave an upcoming marker see-through (Hive), so it
+     takes the colour of whatever it sits on. */
+  --lbee-stepper-marker-bg-clr: var(--lbee-step-upcoming-fill, var(--lbee-surface-bg-clr-default));
+  --lbee-stepper-marker-brd-clr: var(--lbee-brd-clr-strong);
+  --lbee-stepper-marker-txt-clr: var(--lbee-txt-clr-muted);
+  --lbee-stepper-marker-bg-clr-complete: var(--lbee-step-done-fill);
+  --lbee-stepper-marker-brd-clr-complete: var(--lbee-step-done-brd);
+  --lbee-stepper-marker-txt-clr-complete: var(--lbee-step-done-txt, var(--lbee-txt-clr-on-primary));
+  /*
+   * Info blue for the current step, not the brand colour — Timeline's
+   * judgement, for Timeline's reason: the brand is red, which is also
+   * danger, and a wizard's current step drawn in it sits next to a
+   * failed step looking identical.
+   */
+  --lbee-stepper-marker-bg-clr-current: var(--lbee-step-current-fill);
+  --lbee-stepper-marker-brd-clr-current: var(--lbee-step-current-brd);
+  --lbee-stepper-marker-txt-clr-current: var(--lbee-step-current-txt);
+  /* A theme may draw failed without red (Hive: hatched, ink cross) —
+     the cross and the label say it either way. */
+  --lbee-stepper-marker-bg-clr-error: var(--lbee-step-error-fill, var(--lbee-clr-status-danger-strong));
+  --lbee-stepper-marker-brd-clr-error: var(--lbee-step-error-brd, var(--lbee-clr-status-danger-strong));
+  --lbee-stepper-marker-txt-clr-error: var(--lbee-step-error-txt, var(--lbee-txt-clr-on-primary));
+
+  --lbee-stepper-line-clr: var(--lbee-brd-clr-default);
+  --lbee-stepper-line-clr-complete: var(--lbee-step-done-line);
+
+  --lbee-stepper-label-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-stepper-label-txt-clr-current: var(--lbee-txt-clr-primary);
+  --lbee-stepper-label-txt-clr-upcoming: var(--lbee-txt-clr-muted);
+
+  display: flex;
+  padding: 0;
+  list-style: none;
+  counter-reset: lbee-step;
+}
+
+.lbee-stepper__item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-start;
+  gap: var(--lbee-space-12);
+  min-inline-size: 0;
+  counter-increment: lbee-step;
+}
+
+/*
+ * The connector runs from this step's words to the next step's marker.
+ * Horizontal, it is the item's last flex child: it takes whatever width
+ * the marker and the body leave, so it never runs under a label however
+ * long the label is, and sits at the marker's vertical centre.
+ */
+.lbee-stepper__item:not(:last-child)::after {
+  content: "";
+  flex: 1 1 auto;
+  min-inline-size: var(--lbee-space-16);
+  block-size: 2px;
+  margin-block-start: calc(var(--lbee-stepper-marker-size) / 2 - 1px);
+  margin-inline-end: var(--lbee-space-4);
+  background: var(--lbee-stepper-line-clr);
+}
+
+.lbee-stepper__item--complete:not(:last-child)::after {
+  background: var(--lbee-stepper-line-clr-complete);
+}
+
+.lbee-stepper__marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--lbee-stepper-marker-size);
+  block-size: var(--lbee-stepper-marker-size);
+  border: 2px solid var(--lbee-stepper-marker-brd-clr);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-stepper-marker-bg-clr);
+  /* A fill may be a gradient (--lbee-step-done-fill); from the outer edge,
+     so a transparent border shows the fill and not its far end. */
+  background-origin: border-box;
+  color: var(--lbee-stepper-marker-txt-clr);
+  font-size: var(--lbee-font-size-label);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The number comes from the list itself; a marker with content of its
+   own (a check icon) shows that instead. */
+.lbee-stepper__marker:empty::before {
+  content: counter(lbee-step);
+}
+
+.lbee-stepper__marker .lbee-icon {
+  inline-size: var(--lbee-icon-size-sm);
+  block-size: var(--lbee-icon-size-sm);
+}
+
+.lbee-stepper__body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: var(--lbee-space-4);
+  min-inline-size: 0;
+  /* Centre the first line on the marker. */
+  padding-block-start: calc((var(--lbee-stepper-marker-size) - 1.25rem) / 2);
+}
+
+.lbee-stepper__label {
+  margin: 0;
+  color: var(--lbee-stepper-label-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  font-weight: var(--lbee-font-weight-medium);
+  line-height: 1.25rem;
+}
+
+.lbee-stepper__description {
+  margin: 0;
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+  line-height: var(--lbee-line-height-snug);
+}
+
+/* A completed step the user may go back to. */
+.lbee-stepper__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lbee-stepper__link:hover {
+  text-decoration: underline;
+}
+
+.lbee-stepper__link:focus-visible {
+  border-radius: var(--lbee-radius-xs);
+  box-shadow: var(--lbee-focus-ring);
+}
+
+/* States ----------------------------------------------------------------- */
+
+.lbee-stepper__item--complete > .lbee-stepper__marker {
+  border-color: var(--lbee-stepper-marker-brd-clr-complete);
+  background: var(--lbee-stepper-marker-bg-clr-complete);
+  /* The shorthand resets the origin; restate it, or a gradient fill
+     repeats its far end under the transparent border as a ring. */
+  background-origin: border-box;
+  color: var(--lbee-stepper-marker-txt-clr-complete);
+}
+
+.lbee-stepper__item[aria-current="step"] > .lbee-stepper__marker {
+  border-color: var(--lbee-stepper-marker-brd-clr-current);
+  background: var(--lbee-stepper-marker-bg-clr-current);
+  background-origin: border-box;
+  color: var(--lbee-stepper-marker-txt-clr-current);
+  /* A ring rather than a larger circle, so the marker stays on the line. */
+  box-shadow: 0 0 0 3px var(--lbee-step-current-halo);
+}
+
+.lbee-stepper__item[aria-current="step"] .lbee-stepper__label {
+  color: var(--lbee-stepper-label-txt-clr-current);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+.lbee-stepper__item--error > .lbee-stepper__marker {
+  border-color: var(--lbee-stepper-marker-brd-clr-error);
+  background: var(--lbee-stepper-marker-bg-clr-error);
+  background-origin: border-box;
+  color: var(--lbee-stepper-marker-txt-clr-error);
+}
+
+/* Upcoming: neither complete, current nor failed. */
+.lbee-stepper__item:not(.lbee-stepper__item--complete):not(.lbee-stepper__item--error):not([aria-current="step"]) .lbee-stepper__label {
+  color: var(--lbee-stepper-label-txt-clr-upcoming);
+}
+
+/* Vertical ---------------------------------------------------------------- *
+ *
+ * The same list stacked. The connector runs down the marker column, from
+ * this marker to the next, past the item's own box by the gap so the
+ * segments join.
+ */
+
+.lbee-stepper--vertical {
+  flex-direction: column;
+  gap: var(--lbee-space-16);
+}
+
+.lbee-stepper--vertical .lbee-stepper__item {
+  flex: none;
+}
+
+/* Stacked, the connector leaves the row and runs down the marker column,
+   from this marker to the next, past the item's own box by the gap so
+   the segments join. */
+.lbee-stepper--vertical .lbee-stepper__item:not(:last-child)::after {
+  position: absolute;
+  inset-block-start: calc(var(--lbee-stepper-marker-size) + var(--lbee-space-4));
+  inset-inline-start: calc(var(--lbee-stepper-marker-size) / 2 - 1px);
+  flex: none;
+  min-inline-size: 0;
+  inline-size: 2px;
+  block-size: calc(100% - var(--lbee-stepper-marker-size) + var(--lbee-space-16) - var(--lbee-space-8));
+  margin: 0;
+}
+
+/*
+ * A horizontal stepper narrower than its steps can carry becomes the
+ * vertical one — the labels are the point, and a row of markers with
+ * the words squeezed out of it is a progress bar wearing the wrong name.
+ */
+@media (max-width: 40rem) {
+  .lbee-stepper:not(.lbee-stepper--vertical) {
+    flex-direction: column;
+    gap: var(--lbee-space-16);
+  }
+
+  .lbee-stepper:not(.lbee-stepper--vertical) .lbee-stepper__item {
+    flex: none;
+  }
+
+  .lbee-stepper:not(.lbee-stepper--vertical) .lbee-stepper__item:not(:last-child)::after {
+    position: absolute;
+    inset-block-start: calc(var(--lbee-stepper-marker-size) + var(--lbee-space-4));
+    inset-inline-start: calc(var(--lbee-stepper-marker-size) / 2 - 1px);
+    flex: none;
+    min-inline-size: 0;
+    inline-size: 2px;
+    block-size: calc(100% - var(--lbee-stepper-marker-size) + var(--lbee-space-16) - var(--lbee-space-8));
+    margin: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .lbee-stepper__item::after {
+    background: CanvasText;
+  }
+
+  .lbee-stepper__marker {
+    border-color: CanvasText;
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .lbee-stepper__item[aria-current="step"] > .lbee-stepper__marker {
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+  }
+}

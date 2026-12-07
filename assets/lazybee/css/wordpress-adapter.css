@@ -1,0 +1,810 @@
+/*
+ * Lazybee Design System — WordPress adapter
+ * Specification: /specifications/v1.0/wordpress/WORDPRESS_ADAPTER.md
+ *
+ * Scope root for lazybee UI inside wp-admin. Two jobs:
+ *
+ * 1. Re-declare the base layer (which lazybee.css applies globally via
+ *    base.css) under `.lbee-scope` only, so nothing outside a plugin's own
+ *    markup is restyled.
+ * 2. Neutralize wp-admin's form-control styling for lazybee controls:
+ *    wp-admin forms.css targets bare attribute selectors like
+ *    input[type="checkbox"] and input[type="text"]:focus, whose specificity
+ *    (0,1,1+) beats the single-class component selectors (0,1,0). The
+ *    `.lbee-scope .lb-*` rules below (0,2,0+) re-assert the component look
+ *    deterministically, independent of stylesheet load order.
+ *
+ * Usage: <div class="lbee-scope" data-lbee-mode="light"> … </div>
+ * The data attribute pins light mode; wp-admin is a light shell and the
+ * token architecture applies light values to [data-lbee-mode="light"] on
+ * any element.
+ */
+
+.lbee-scope {
+  /*
+   * Opt out of the type scale's step-up at 1024px. The system's own pages
+   * carry 18px body text from the Large breakpoint on; a plugin screen
+   * cannot, because it sits inside wp-admin's own 13px chrome and would
+   * tower over the menu, the notices and the screen options next to it.
+   *
+   * This line alone does not do it, and for a while it silently did nothing:
+   * tokens.css also has to derive the size tokens here, because var() in a
+   * custom property is substituted where the property is declared. It lists
+   * `.lbee-scope` alongside `:root` for exactly that - see the "Type scale
+   * derivation" block there before changing either.
+   */
+  --lbee-font-scale: 1;
+
+  font-family: var(--lbee-font-family-sans);
+  font-size: var(--lbee-font-size-body);
+  line-height: var(--lbee-line-height-normal);
+  color: var(--lbee-txt-clr-primary);
+  -webkit-font-smoothing: antialiased;
+  /* page-level background (distinct from --lbee-surface-bg-clr-* used by
+     cards/inputs) - wp-admin's own #f0f0f1 is close enough to the light
+     token that this was easy to miss, but dark mode has no equivalent
+     fallback: without this, toggling data-lbee-mode="dark" on this element
+     only re-themes the cards, leaving wp-admin's light page chrome behind
+     them. A theme's page gradient (--lbee-page-bg) is fixed to the
+     viewport here as on <body>, so the two line up seamlessly. */
+  background: var(--lbee-page-bg, var(--lbee-bg-clr-default));
+  background-attachment: fixed;
+}
+
+/* ------------------------------------------------------------------ *
+ * Full-screen plugin pages: stopping wp-admin's wrappers from painting
+ *
+ * Opt-in via `.lbee-screen` on <body>. A plugin page that fills the canvas
+ * wants its background to reach the whole canvas, and `.lbee-scope` only
+ * paints as far as its own box — everything below the content keeps
+ * wp-admin's grey. Putting the color on <body> fixes that, but #wpwrap
+ * sits between <body> and the plugin's markup, and a theme or plugin
+ * that gives that wrapper a background of its own covers ours for the
+ * wrapper's full height. The screen then shows the right color only
+ * behind the content and a foreign one everywhere else.
+ *
+ * That is not hypothetical: it was found on a live site whose theme sets
+ * `body.wp-admin #wpwrap` from a custom property, and it never appeared
+ * in development, because on a stock installation the wrapper is
+ * transparent. Every consumer that hit it had to solve it locally.
+ *
+ * `transparent` rather than repeating the color: one source of truth,
+ * and the dark rule below keeps working without a second declaration.
+ *
+ * The leading `html` is not decoration. A foreign `body.wp-admin #wpwrap`
+ * rule already carries (0,1,2), and at equal specificity the winner is
+ * whichever stylesheet loads last — not something this file can know.
+ * (0,1,3) settles it, and `!important` on top, because the whole point of
+ * these four selectors is to be immune to a declaration we cannot see.
+ * Deliberately gated on `.lbee-screen`: this is not a global override of
+ * wp-admin styling, which WORDPRESS_ADAPTER.md forbids — it applies only
+ * to a page the plugin owns outright.
+ */
+
+body.lbee-screen {
+  --lbee-screen-bg-clr: var(--lbee-bg-clr-default);
+
+  background: var(--lbee-screen-bg-clr);
+  background-attachment: fixed;
+}
+
+/* The mode toggle writes data-lbee-mode on .lbee-scope, but the page
+   background lives on <body>, outside it. :has() lets the body follow the
+   scope's choice without the adapter writing to the DOM above its own
+   root. --lbee-bg-clr-default is resolved on .lbee-scope, not here, so these
+   write out Lazybee's value per mode (tokens.css; keep in sync).
+
+   Both directions are needed, and light is not the redundant one. The
+   declaration above resolves --lbee-bg-clr-default at <body> level, which
+   is outside every scope and therefore inherits :root — and :root, when
+   nothing is stamped on it, follows the OS through the media query in
+   tokens.css. So a scope pinned to light on a machine set to dark (which
+   is every wp-admin screen the adapter is built for, since wp-admin's own
+   chrome stays light) would otherwise leave the page background dark
+   behind light content. */
+body.lbee-screen:has(.lbee-scope[data-lbee-mode="dark"]),
+body.lbee-screen:has(.lbee-scope[data-lbee-theme="dark"]) {
+  --lbee-screen-bg-clr: #33312e;
+}
+
+body.lbee-screen:has(.lbee-scope[data-lbee-mode="light"]),
+body.lbee-screen:has(.lbee-scope[data-lbee-theme="light"]) {
+  --lbee-screen-bg-clr: #f5f3f0;
+}
+
+html body.lbee-screen #wpwrap,
+html body.lbee-screen #wpcontent,
+html body.lbee-screen #wpbody,
+html body.lbee-screen #wpbody-content {
+  background: transparent !important;
+}
+
+.lbee-scope *,
+.lbee-scope *::before,
+.lbee-scope *::after {
+  box-sizing: border-box;
+}
+
+.lbee-scope * {
+  margin: 0;
+}
+
+/* :where() keeps these at the same specificity as base.css uses globally,
+   so component classes (e.g. .lbee-input's font-size) still win by order. */
+.lbee-scope :where(img, svg, video) {
+  display: block;
+  max-width: 100%;
+}
+
+.lbee-scope :where(input, button, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+
+/* wp-admin core styles bare links; inside the scope, unclassed links follow
+   the system's link tokens instead. */
+.lbee-scope a:not([class]) {
+  color: var(--lbee-txt-clr-link);
+  text-decoration-color: var(--lbee-link-decoration-clr);
+}
+
+.lbee-scope a:not([class]):hover {
+  color: var(--lbee-txt-clr-link-hover);
+  text-decoration-color: var(--lbee-link-decoration-clr-hover);
+}
+
+/* wp-admin's `a:hover, a:active { color }` (0,1,1) outranks `.lbee-button`
+   (0,1,0), so a link dressed as a button turned link-blue on hover — the
+   ghost "Download as CSV" and "Back" links on the Lazybee Tools list screen
+   were the visible case. The button's own text colour wins again here;
+   `.lbee-link` is unaffected because its hover rule ties and loads later. */
+.lbee-scope a.lbee-button:hover,
+.lbee-scope a.lbee-button:active,
+.lbee-scope a.lbee-button:focus {
+  color: var(--lbee-button-txt-clr);
+}
+
+/* The same rule family rounds every focused link to 2px (`a:focus {
+   border-radius: 2px }`, 0,1,1), so a clicked link-button lost its pill.
+   Its own corner, per size. */
+.lbee-scope a.lbee-button:focus {
+  border-radius: var(--lbee-radius-button);
+}
+
+.lbee-scope a.lbee-button--sm:focus {
+  border-radius: var(--lbee-radius-button-sm);
+}
+
+/* The same outranking turned a card's title link blue on hover — the
+   Lazybee Overview's plugin cards. The title keeps the card's text colour,
+   white on a colour card included. */
+.lbee-scope a.lbee-card__link:hover,
+.lbee-scope a.lbee-card__link:active,
+.lbee-scope a.lbee-card__link:focus {
+  color: inherit;
+}
+
+/* wp-admin colors headings (#1d2327) and sizes them in em; headings inside
+   the scope inherit the token text color, and the typography role classes
+   from roles.css own size and weight. */
+.lbee-scope :where(h1, h2, h3, h4, h5, h6) {
+  color: inherit;
+  font-size: inherit;
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+/* wp-admin sets p to 13px; inside the scope, text sizes come from the
+   inherited token context and the role/component classes. */
+.lbee-scope :where(p) {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* mirrors base.css: inline code on system tokens instead of wp-admin's
+   code styling */
+.lbee-scope :where(code, kbd, samp) {
+  font-family: var(--lbee-font-family-mono);
+  font-size: var(--lbee-font-size-code);
+}
+
+.lbee-scope :where(:not(pre) > code) {
+  background: var(--lbee-surface-bg-clr-sunken);
+  border: 1px solid var(--lbee-brd-clr-subtle);
+  border-radius: var(--lbee-radius-sm);
+  padding: 0.1em 0.35em;
+}
+
+/* wp-admin rings every focused link (`a:focus { box-shadow: 0 0 0 2px
+   #2271b1 }`, 0,1,1), a mouse click included — a clicked sidebar item kept
+   a blue frame. Inside the scope a link shows a ring on keyboard focus
+   only, the token one below. Links only: that is all wp-admin's rule
+   targets, and a component's own box-shadow on a button stays untouched. */
+.lbee-scope a:focus:not(:focus-visible) {
+  box-shadow: none;
+  outline: none;
+}
+
+/* mirrors base.css: token focus ring as the scope-wide default */
+.lbee-scope :focus-visible {
+  outline: none;
+  box-shadow: var(--lbee-focus-ring);
+  border-radius: var(--lbee-radius-sm);
+}
+
+/* The rule above is (0,2,0) and would square a pill-shaped control the
+   moment it takes focus. Controls keep their own corner. */
+.lbee-scope .lbee-button:focus-visible { border-radius: var(--lbee-radius-button); }
+.lbee-scope .lbee-button--sm:focus-visible { border-radius: var(--lbee-radius-button-sm); }
+
+@media (forced-colors: active) {
+  .lbee-scope :focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+/* The native hidden attribute must always win, including over component
+   display values (e.g. .lbee-field is display: flex). */
+.lbee-scope [hidden] {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------ *
+ * wp-admin form-control neutralization
+ *
+ * Values mirror the component stylesheets — keep in sync with
+ * components/switch.css, checkbox.css, radio.css, text-input.css,
+ * textarea.css, select.css and the choice row in field.css.
+ * ------------------------------------------------------------------ */
+
+.lbee-scope .lbee-switch,
+.lbee-scope .lbee-checkbox,
+.lbee-scope .lbee-radio {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  line-height: normal;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* mirrors field.css: aligns the control with the first label line. Tuned to
+   the control's own height, so it moved when Checkbox and Radio went from
+   1rem to 1.25rem (1.13.0) - keep it equal to field.css's value. */
+.lbee-scope .lbee-choice > input {
+  margin-block-start: 0.05rem;
+}
+
+.lbee-scope .lbee-switch {
+  width: 2.25rem;
+  height: 1.25rem;
+  border: 0;
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-switch-bg-clr);
+}
+
+/* mirrors checkbox.css / radio.css: 1.25rem since 1.13.0, not 1rem. */
+.lbee-scope .lbee-checkbox,
+.lbee-scope .lbee-radio {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--lbee-brd-clr-strong);
+  background: var(--lbee-surface-bg-clr-default);
+}
+
+/* radius-xs, not radius-sm: at the larger box radius.sm reads as a rounded
+   square and blurs the checkbox against the radio's circle (checkbox.md). */
+.lbee-scope .lbee-checkbox {
+  border-radius: var(--lbee-radius-check);
+}
+
+.lbee-scope .lbee-radio {
+  border-radius: var(--lbee-radius-full);
+}
+
+/* wp-admin's :focus ring (blue, applies on click too) is replaced by the
+   token focus ring on :focus-visible, matching the components. */
+.lbee-scope .lbee-switch:focus,
+.lbee-scope .lbee-checkbox:focus,
+.lbee-scope .lbee-radio:focus {
+  box-shadow: none;
+  outline: 2px solid transparent; /* Only visible in Windows High Contrast mode */
+}
+
+.lbee-scope .lbee-checkbox:focus,
+.lbee-scope .lbee-radio:focus {
+  border-color: var(--lbee-brd-clr-strong);
+}
+
+/* checked states: wp-admin sets background/border to the admin theme color
+   and injects a ::before glyph; re-assert the component rendering. */
+.lbee-scope .lbee-switch:checked::before,
+.lbee-scope .lbee-checkbox:checked::before,
+.lbee-scope .lbee-radio:checked::before {
+  content: none;
+}
+
+.lbee-scope .lbee-switch:checked {
+  background: var(--lbee-switch-bg-clr-checked);
+  box-shadow: inset 0 0 0 1px var(--lbee-switch-brd-clr-checked);
+}
+
+/* Mirrors of checkbox.css's checked and indeterminate states.
+ *
+ * Both read the component's own tokens rather than the raw
+ * `clr.action.primary.default` they happen to resolve to. The two are
+ * identical today, but only the component tokens follow Checkbox if its
+ * palette is ever retuned - and a mirror that silently stops matching is
+ * the exact liability this file already paid for twice.
+ *
+ * wp-admin's own `:indeterminate::before` dash is scoped to
+ * `ul.cat-checklist input[name="post_category[]"]`, so unlike `:checked`
+ * there is no foreign glyph to switch off here. */
+.lbee-scope .lbee-checkbox:checked {
+  border-color: var(--lbee-checkbox-brd-clr-checked);
+  background-color: var(--lbee-checkbox-bg-clr-checked);
+  /* Geometry: heroicons:outline:check. */
+  background-image: var(--lbee-control-on-mark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.75 6 6 9-13.5'/%3E%3C/svg%3E")), var(--lbee-checkbox-img-checked);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 0.875rem, 100% 100%;
+  background-origin: border-box;
+}
+
+/* Without this the base `.lbee-scope .lbee-checkbox` rule above wins on
+ * specificity (0,2,1 against the component's 0,2,0), and an indeterminate
+ * checkbox keeps the unchecked box - white dash on white, invisible. */
+.lbee-scope .lbee-checkbox:indeterminate {
+  border-color: var(--lbee-checkbox-brd-clr-checked);
+  background-color: var(--lbee-checkbox-bg-clr-checked);
+  /* A dash, not a half-size check - see checkbox.css for why. */
+  background-image: var(--lbee-control-on-dash, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E")), var(--lbee-checkbox-img-checked);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 0.875rem, 100% 100%;
+  background-origin: border-box;
+}
+
+/* Mirrors radio.css's checked state: a thick brand ring around the
+   surface showing through, not a brand fill with a ring punched out of
+   it. Keep the 5px in sync with radio.css. */
+.lbee-scope .lbee-radio:checked {
+  border-color: var(--lbee-radio-brd-clr-checked);
+  /* A theme with a light "on" colour puts an ink dot in the centre (Hive);
+     without --lbee-control-on-ink the dot layer is transparent. */
+  background: radial-gradient(circle closest-side, var(--lbee-control-on-ink, transparent) 38%, transparent calc(38% + 0.5px)),
+    radial-gradient(circle closest-side, var(--lbee-control-on-center, var(--lbee-surface-bg-clr-default)) calc(100% - 5px), transparent calc(100% - 4.5px)),
+    var(--lbee-control-on-image) var(--lbee-surface-bg-clr-default);
+  background-origin: border-box;
+  box-shadow: inset 0 0 0 5px var(--lbee-radio-bg-clr-checked);
+}
+
+.lbee-scope .lbee-switch:focus-visible,
+.lbee-scope .lbee-checkbox:focus-visible,
+.lbee-scope .lbee-radio:focus-visible {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-scope .lbee-switch:checked:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--lbee-switch-brd-clr-checked),
+    var(--lbee-focus-ring);
+}
+
+.lbee-scope .lbee-radio:checked:focus-visible {
+  box-shadow: var(--lbee-focus-ring),
+    inset 0 0 0 5px var(--lbee-clr-action-primary-default);
+}
+
+/* text-like controls (.lbee-input is also the base of Textarea and Select) */
+.lbee-scope .lbee-input {
+  margin: 0;
+  min-height: 2.5rem;
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border: var(--lbee-control-brd-w, 1px) solid var(--lbee-input-brd-clr);
+  border-radius: var(--lbee-radius-field);
+  background: var(--lbee-input-bg-clr);
+  color: var(--lbee-input-txt-clr);
+  box-shadow: none;
+}
+
+/* re-assert the size/extension variants this rule would otherwise beat */
+.lbee-scope .lbee-input--sm {
+  min-height: 2rem;
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  /* The border-radius above is (0,2,0) and .lbee-input--sm's own is
+     (0,1,0), so without this line a small field inside wp-admin keeps
+     the default corner while every other host rounds it less. Exactly
+     the mirror failure this file's header describes. */
+  border-radius: var(--lbee-radius-field-sm);
+}
+
+.lbee-scope .lbee-textarea {
+  min-height: 5rem;
+}
+
+.lbee-scope .lbee-select {
+  padding-inline-end: var(--lbee-space-40);
+  /* wp-admin's `.wp-core-ui select { line-height: 2.71428571 }` (forms.css,
+     "38px for 40px min-height") is written for a select with no padding of
+     its own. Ours has 8px top and bottom from .lbee-input, so the same line
+     box makes a 56px control standing next to a 40px text input - measured
+     on a settings screen before this rule existed.
+
+     The intent was already there: `.lbee-scope :where(input, button, textarea,
+     select) { font: inherit }` above resets line-height through the `font`
+     shorthand. But :where() keeps that selector at (0,1,0) and wp-admin's is
+     (0,1,1), so it wins for select and only for select - which is why input
+     and textarea were never affected. Restating it here at (0,2,0) lets the
+     inherited value through, which is what the component does outside
+     wp-admin. */
+  line-height: inherit;
+  /* .lbee-scope .lbee-input's own `background` shorthand (above) wins over
+     .lbee-select's chevron background-image at equal specificity order -
+     re-assert the chevron here too, identical to components/select.css. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19.5 8.25-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--lbee-space-12) center;
+}
+
+.lbee-scope .lbee-input:hover {
+  border-color: var(--lbee-brd-clr-strong);
+}
+
+.lbee-scope .lbee-input:focus {
+  border-color: var(--lbee-input-brd-clr);
+  box-shadow: none;
+  outline: 2px solid transparent; /* Only visible in Windows High Contrast mode */
+}
+
+.lbee-scope .lbee-input:focus-visible {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-scope .lbee-input[aria-invalid="true"] {
+  border-color: var(--lbee-clr-status-danger-strong);
+}
+
+/* ------------------------------------------------------------------ *
+ * Select2 — the vendor's inline search <input>
+ * Specification: /specifications/v1.0/components/forms/select2.md
+ *
+ * Select2 renders its multi-select search field as a bare
+ * `<input type="search" class="select2-search__field">` inside the
+ * selection box, and wp-admin's forms.css gives every text-like input
+ * `min-height: 40px`. The vendor's own (0,2,0) rules already beat
+ * wp-admin's (0,1,1) border/background/padding declarations, so that
+ * min-height is the single leftover — but it is enough: as a flex item
+ * of `.select2-selection__rendered` it forces the whole flex line to
+ * 40px, and the box then renders ~58px tall (40 + padding + border)
+ * next to 24px choice pills. Outside wp-admin the field has no
+ * min-height at all, which is why this is neutralized here and not in
+ * components/select2.css.
+ *
+ * The selector is deliberately one class longer (0,5,0) than the
+ * component's own (0,4,0) rule for the same element: select2.css is
+ * imported after this file in lazybee-wp-admin.css, so equal specificity
+ * would hand the win to whichever file loads last.
+ * ------------------------------------------------------------------ */
+
+.lbee-scope .lbee-select2.select2-selection .select2-search--inline .select2-search__field {
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * Plugin settings page header (Topbar reused inside wp-admin)
+ * Specification: /specifications/v1.0/wordpress/PLUGIN_SETTINGS_PAGE.md
+ *
+ * .lbee-topbar is placed as a direct child of #wpbody-content, outside any
+ * .wrap, so it is already flush left (against #wpcontent's own
+ * menu-clearing margin) and flush right (the content area's true edge) —
+ * no breakout margins needed. The only override required is undoing
+ * Topbar's `position: sticky`: wp-admin already owns a sticky bar
+ * (#wpadminbar) at the true viewport top, and stacking a second sticky
+ * element without coordinating its `top` offset against the admin bar's
+ * own (responsive: 32px / 46px) height is a common source of overlap
+ * bugs, so this context opts out by default. See the spec for the
+ * optional sticky variant and its required top offset.
+ * ------------------------------------------------------------------ */
+
+.lbee-topbar--wp {
+  position: static;
+}
+
+/* ------------------------------------------------------------------ *
+ * Plugin settings page content wrap (.lbee-plugin-page)
+ * Specification: /specifications/v1.0/wordpress/PLUGIN_SETTINGS_PAGE.md
+ *
+ * One shared class for every Lazybee plugin's own `.wrap`, so a
+ * future layout change here rolls out to every plugin's vendored copy at
+ * once instead of being reinvented per plugin (`.lazybee-gf-page`,
+ * `.lazybee-acf-page`, … previously each had their own near-identical
+ * rule). `.lbee-plugin-page--{slug}` is for genuine plugin-specific
+ * exceptions only (e.g. a page-specific vendor-widget width fix) - the
+ * shared rule below is never plugin-specific.
+ *
+ * Anatomy inside `.wrap.lbee-plugin-page`:
+ *   <nav class="lbee-tabs lbee-plugin-page__tabs" data-lbee-simplebar>…</nav>
+ *   <div class="lbee-plugin-page__content">…form/cards…</div>
+ *
+ * Tabs deliberately sit OUTSIDE `.lbee-plugin-page__content`: with several
+ * feature-group tabs (e.g. Lazybee Admin) the tab row can genuinely
+ * outgrow a readable content column on narrower viewports - it should
+ * use the page's full width rather than being capped to the same
+ * max-width as the cards/form below it. `.lbee-plugin-page__content` is
+ * where a plugin's own page CSS sets its readable max-width (varies per
+ * plugin's actual content; not hardcoded here).
+ *
+ * `.lbee-plugin-page__tabs` carries no rules of its own: `.lbee-tabs` itself is
+ * already `width: 100%` (components/tabs.css) - full-bleed is the
+ * component's own default now, not an override layered on top. The
+ * class is kept as a stable, documented hook for a plugin-settings-page-
+ * specific tab tweak, should one ever be needed.
+ */
+
+.lbee-plugin-page {
+  padding-inline-end: var(--lbee-space-40);
+  padding-inline-start: var(--lbee-space-20);
+}
+
+/* ------------------------------------------------------------------ *
+ * Simplebar (vendored, src/js/vendor/simplebar/) - reskins the default
+ * OS scrollbar for the tabs row's horizontal overflow (`.lbee-tabs` itself
+ * already sets `overflow-x: auto`; Simplebar replaces the native
+ * scrollbar with a thin, always-consistent-across-browsers one, only
+ * shown while actually needed). Token-based reskin over the vendor's own
+ * unstyled default, same layering convention as select2.css over
+ * select2.min.css.
+ * ------------------------------------------------------------------ */
+
+.lbee-scope .simplebar-track {
+  background: transparent;
+}
+
+.lbee-scope .simplebar-scrollbar::before {
+  background: var(--lbee-brd-clr-strong);
+  border-radius: var(--lbee-radius-full);
+  opacity: 0.6;
+}
+
+.lbee-scope .simplebar-scrollbar.simplebar-visible::before {
+  opacity: 0.8;
+}
+
+/* ------------------------------------------------------------------ *
+ * Sidebar navigation on plugin settings screens
+ *
+ * app-shell.css is not loaded in wp-admin — WordPress owns the page
+ * shell — so the sidebar+main row gets its layout wrapper here instead.
+ * Sidebar and Navigation Item themselves are the unmodified components;
+ * only what wp-admin makes different lives below.
+ *
+ * Breakpoints are WordPress', not the system's: inside wp-admin the
+ * usable width is the viewport minus wp-admin's own menu, and WordPress
+ * folds that menu to icons at 960px and moves it off-canvas at 782px. A
+ * second sidebar switching at 1024px would change the page's shape at a
+ * width WordPress itself does not react to.
+ *
+ * Those two numbers do NOT appear in this file. They are emitted once by
+ * lazybee_sidebar_head_script() (src/php/lazybee-sidebar.php), which is what
+ * a plugin calls; lazybee.navTree resolves the mode from them and reflects
+ * it as data-lbee-sidebar-mode / -rail-forced, and every rule below keys on
+ * those attributes. A media query here would be a second copy of a
+ * threshold this file cannot see — it would silently disagree the moment a
+ * plugin passed different queries. The only media query in this section is
+ * for wp-admin's own admin bar, which is WordPress' fact, not the
+ * Sidebar's. See sidebar.md, "Responsive behavior".
+ * ------------------------------------------------------------------ */
+
+/*
+ * Flush-left inside the content wrap. Sidebar.css's own rule is that the
+ * sidebar sits at the start edge and that switching modes may only ever
+ * change width. Inside wp-admin that edge is wp-admin's menu, and
+ * .lbee-plugin-page holds the content var(--lbee-space-20) — 20px — away from it
+ * (see the content-wrap section above). The row pulls back over exactly
+ * that padding, which is why it has to be a direct child of .lbee-plugin-page.
+ */
+.lbee-scope .lbee-wp-shell {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  margin-inline-start: -20px;
+  width: calc(100% + 20px);
+}
+
+.lbee-scope .lbee-wp-shell__main {
+  flex: 1;
+  min-width: 0;
+}
+
+/*
+ * No-JavaScript fallback. Without a mode attribute the sidebar is neither
+ * static nor a drawer, so the row stacks and it renders full-width above
+ * the content — the same fallback the App Shell has, and the reason the
+ * settings screen stays navigable with JavaScript off. How the sidebar
+ * itself looks when stacked is sidebar.css's; only the row is decided here.
+ */
+:root:not([data-lbee-sidebar-mode]) .lbee-scope .lbee-wp-shell {
+  flex-direction: column;
+}
+
+/*
+ * Two offsets, both composed from wp-admin's own chrome:
+ *
+ * --lbee-sidebar-offset  — where the *static* sidebar pins. Under
+ *   #wpadminbar always, plus the plugin's own Topbar when that opted into
+ *   the sticky variant (PLUGIN_SETTINGS_PAGE.md). The Topbar's height is
+ *   the plugin's to declare — it depends on that page's brand row — so it
+ *   comes in as a variable defaulting to zero.
+ *
+ * --lbee-sidebar-drawer-offset — where the *fixed* drawer and its scrim
+ *   start. Only the admin bar: a static Topbar scrolls away with the page,
+ *   so covering it is correct, while the admin bar must stay reachable.
+ *   Declared on .lbee-scope rather than on the sidebar so it inherits to the
+ *   scrim as well (sidebar.css reads it with a 0 fallback on both).
+ *
+ * The drawer, the scrim and the forced-rail rule themselves are NOT here:
+ * they are the Sidebar's own, in sidebar.css, which this bundle imports.
+ * These two variables are the whole of what wp-admin makes different.
+ */
+.lbee-scope {
+  --lbee-wp-adminbar-height: 32px;
+  --lbee-sidebar-drawer-offset: var(--lbee-wp-adminbar-height);
+}
+
+.lbee-scope .lbee-sidebar {
+  --lbee-sidebar-offset: calc(
+    var(--lbee-wp-adminbar-height) + var(--lbee-wp-topbar-height, 0px)
+  );
+}
+
+/*
+ * wp-admin's own admin bar grows to 46px at its 782px breakpoint. This is
+ * the one genuine media query in this section: it tracks WordPress' CSS,
+ * not the Sidebar's mode, and stays correct whatever thresholds a plugin
+ * gives lazybee.navTree.
+ *
+ * (WordPress stops *fixing* the bar further down, at 600px, where it
+ * scrolls away with the page. The drawer keeps its 46px offset there and
+ * so leaves a gap once scrolled — see PLUGIN_SETTINGS_PAGE.md.)
+ */
+@media screen and (max-width: 782px) {
+  .lbee-scope {
+    --lbee-wp-adminbar-height: 46px;
+  }
+}
+
+/*
+ * The drawer's open state and the nav toggle are lazybee.appShell's,
+ * reused verbatim — writing a second drawer handler for wp-admin would
+ * have meant maintaining the same focus-move/Escape/restore behavior
+ * twice. That is why the rules above key on .lbee-app-shell--nav-open on a
+ * wrapper that is not an .lbee-app-shell.
+ *
+ * The hooks the module needs on that wrapper are specified once, in
+ * PLUGIN_SETTINGS_PAGE.md, "Sidebar in wp-admin → Markup" — not repeated
+ * here, so there is one place to change them.
+ *
+ * In wp-admin the toggle sits in the Topbar, which is a sibling of the
+ * shell rather than a descendant — lazybee.appShell resolves that case via
+ * the toggle's aria-controls.
+ *
+ * Nothing about the toggle's visibility is restated here: topbar.css owns
+ * the button and decides it from the mode, and topbar.css is part of this
+ * bundle.
+ */
+
+.lbee-scope .lbee-wp-shell__main {
+  padding-inline-start: var(--lbee-space-24);
+}
+
+/*
+ * Drawer mode: the sidebar is out of flow, so main takes the full row.
+ *
+ * Keyed on the mode, not on a width. This rule and the sidebar's own
+ * position:fixed have to switch at exactly the same moment; a media query
+ * here would only agree with lazybee.navTree as long as a plugin passed the
+ * expected thresholds, and would leave a 24px gutter beside a drawer as
+ * soon as one did not.
+ */
+:root[data-lbee-sidebar-mode="drawer"] .lbee-scope .lbee-wp-shell__main {
+  padding-inline-start: 0;
+}
+
+/*
+ * wp-admin narrows its own content gutter on small screens, so the row has
+ * less to pull back over. A media query and not the mode: this tracks
+ * WordPress' layout, like the admin-bar height above, and is right even if
+ * a plugin configures thresholds that put the sidebar in another mode
+ * here. It shares WordPress' 782px because WordPress does, not because the
+ * drawer does.
+ */
+@media screen and (max-width: 782px) {
+  .lbee-scope .lbee-wp-shell {
+    margin-inline-start: -10px;
+    width: calc(100% + 10px);
+  }
+}
+
+/*
+ * Topbar above the static Sidebar — nothing to do here any more.
+ *
+ * This used to need an override. The static sidebar carried --lbee-z-drawer
+ * (200) against the Topbar's --lbee-z-sticky (100), which never showed in the
+ * App Shell (the sidebar pins exactly at the topbar's height, so the boxes
+ * never meet) but inverted the order here, where the offset is composed from
+ * values the host supplies: a Topbar taller than declared, or a plugin that
+ * forgets to declare one, put the sidebar over the topbar. The fix was a
+ * calc(var(--lbee-z-drawer) + 1) on .lbee-topbar--wp, which left the same two
+ * components stacking in opposite orders depending on the host.
+ *
+ * The static sidebar now carries --lbee-z-sidebar (50, below sticky) instead,
+ * so the Topbar wins everywhere by the token scale alone and a wrong offset
+ * costs a few pixels of sidebar padding behind the topbar rather than a
+ * sidebar painted across it. See sidebar.css's header and tokens.css.
+ */
+
+/*
+ * File Upload
+ *
+ * wp-admin's own rule is `.wp-admin input[type="file"] { padding: 3px 0 }`
+ * (forms.css) — specificity (0,2,1), one notch above the (0,2,0) the
+ * `.lbee-scope .lbee-input` re-assertion above reaches. It therefore wins, the
+ * inline padding collapses to zero, and the selector button ends up flush
+ * against the field's border with the rounded corner cutting into it.
+ *
+ * (0,3,0) settles it. Values mirror components/file-upload.css — keep in
+ * sync with it, same rule as the rest of this neutralization block.
+ */
+.lbee-scope .lbee-input.lbee-file-input {
+  padding: var(--lbee-space-4) var(--lbee-space-12);
+  cursor: pointer;
+}
+
+/*
+ * Code Editor
+ * Specification: /specifications/v1.0/components/forms/code-editor.md
+ *
+ * The control is a <textarea>, so wp-admin's forms.css reaches it the
+ * same way it reaches every other one — and the rule that matters is
+ * `input:focus, textarea:focus { border-color: #3582c4; box-shadow: 0 0 0
+ * 1px #3582c4 }` at (0,1,1). The component draws the ring on its frame
+ * and explicitly clears it on the control; that clearing is (0,1,0), so
+ * without this block a focused editor inside wp-admin gets both — a blue
+ * WordPress hairline around the inner box AND the token ring around the
+ * frame, one inside the other.
+ *
+ * Values mirror components/code-editor.css — the standing liability
+ * described in WORDPRESS_ADAPTER.md. Read the component's own tokens
+ * rather than what they currently resolve to, so a retune follows.
+ */
+.lbee-scope .lbee-code-editor__input {
+  margin: 0;
+  min-height: 6rem;
+  padding: var(--lbee-code-editor-pad);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Deliberately no `color` here. wp-admin's own is (0,0,1) and loses to
+   the component already, and a mirror of it would sit at (0,2,0) — above
+   the (0,2,0) rule that makes the control transparent where the
+   highlight layer draws instead, but below nothing that could put it
+   back. The rule of this file: mirror what actually loses, nothing
+   more. */
+
+.lbee-scope .lbee-code-editor__input:focus {
+  border: 0;
+  box-shadow: none;
+  outline: 2px solid transparent; /* Only visible in Windows High Contrast mode */
+}
+
+@supports selector(:has(*)) {
+  .lbee-scope .lbee-code-editor__input:focus-visible {
+    box-shadow: none;
+  }
+}

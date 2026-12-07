@@ -1,0 +1,108 @@
+/*
+ * Lazybee Design System — App Shell
+ * Specification: /specifications/v1.0/components/navigation/app-shell.md
+ *
+ * Layout: sticky topbar, sidebar + main content below, footer.
+ * In drawer mode the sidebar becomes off-canvas, controlled by
+ * lazybee.appShell (hooks: data-lbee-app-shell, data-lbee-nav-toggle,
+ * data-lbee-scrim). Which viewport widths that mode covers is no longer
+ * decided here — lazybee.navTree sets
+ * :root[data-lbee-sidebar-mode="expanded|rail|drawer"] from thresholds the
+ * host configures. See sidebar.css's header for the reasoning.
+ *
+ * Progressive enhancement: without JavaScript no mode attribute is set,
+ * so the sidebar renders in normal flow and every page remains fully
+ * navigable.
+ *
+ * Full-bleed body: unlike .lbee-topbar__inner or .lbee-container,
+ * .lbee-app-shell__body carries no max-width/margin-inline:auto of its
+ * own — it must never re-center the sidebar+main row as a block, or the
+ * sidebar would float away from the window's true start edge on screens
+ * wider than --lbee-container-max. The row itself always spans the full
+ * viewport; width-capping happens per grid item (see below).
+ *
+ * .lbee-app-shell__main is a plain vertical stack — a page's direct
+ * content blocks (a header, a heading, a row of cards, a table, a
+ * prose section) simply flow top to bottom. Reach for a grid only
+ * where a block actually needs internal columns: .lbee-card-group for a
+ * row of cards (.lbee-col-3/4/6/8/9 inside it), or the standalone
+ * .lbee-grid-12 utility for any other local/nested grid (see
+ * /specifications/v1.0/components/layout/grid.md). Readable text
+ * (headings, paragraphs, lists) is never sized this way at all — see
+ * .lbee-prose (/specifications/v1.0/components/layout/prose.md), which
+ * caps width and handles its own vertical rhythm per element pair.
+ *
+ * The base `gap` below is a floor, not the whole story: the same
+ * --lbee-flow-space rules .lbee-prose uses (roles.css) add margin-top on
+ * top of it, so a heading still gets a clean break *before* it and a
+ * close relationship *after* it, instead of the gap alone giving every
+ * pair the same space on both sides.
+ */
+
+.lbee-app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lbee-app-shell__body {
+  flex: 1;
+  display: flex;
+  width: 100%;
+}
+
+.lbee-app-shell__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--lbee-space-32) var(--lbee-space-16) var(--lbee-space-96);
+}
+
+@media (min-width: 640px) {
+  .lbee-app-shell__main {
+    padding-inline: var(--lbee-space-32);
+  }
+}
+
+.lbee-app-shell__footer {
+  --lbee-app-shell-footer-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-app-shell-footer-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-app-shell-footer-txt-clr: var(--lbee-txt-clr-muted);
+
+  border-block-start: 1px solid var(--lbee-app-shell-footer-brd-clr);
+  background: var(--lbee-app-shell-footer-bg-clr);
+  padding: var(--lbee-space-24) 0;
+  color: var(--lbee-app-shell-footer-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+/* Drawer mode -------------------------------------------------------- *
+ *
+ * Not implemented here. The off-canvas sidebar and its scrim are the
+ * Sidebar's own third mode and live in sidebar.css — a host without the
+ * App Shell needs them too (wp-admin loads sidebar.css but not this file,
+ * because WordPress owns the page shell there), and one implementation
+ * cannot drift from itself.
+ *
+ * This file only supplies the App Shell's value for the one thing the two
+ * hosts differ in — nothing, as it happens: the drawer covers the topbar
+ * here, so --lbee-sidebar-drawer-offset keeps its 0 fallback.
+ *
+ * The nav toggle's visibility belongs to topbar.css, which owns the
+ * button. Both are mode-driven; see sidebar.css's header for why the
+ * breakpoint had to become configurable rather than hard-wired at 1024px.
+ */
+
+/* No-JavaScript fallback: sidebar in normal flow above the content.
+   Without JavaScript no mode attribute is ever set, so neither the drawer
+   rules in sidebar.css nor the static ones match, and this applies at
+   every width — every page stays fully navigable.
+
+   Only the row's direction is decided here; how the sidebar itself looks
+   when stacked is the Sidebar's own and lives in sidebar.css, so a host
+   with a different row (wp-admin's .lbee-wp-shell) gets it too. */
+
+:root:not([data-lbee-sidebar-mode]) .lbee-app-shell__body {
+  flex-direction: column;
+}

@@ -1,0 +1,21 @@
+{
+  "id": "placeholder",
+  "name": "Placeholder",
+  "version": "internal",
+  "source": "first-party",
+  "website": "",
+  "license": {
+    "type": "redlab first-party",
+    "file": ""
+  },
+  "internal": true,
+  "description": "First-party geometric test icons used to develop and verify the icon infrastructure before real libraries are imported. Not for product use.",
+  "variants": {
+    "outline": {
+      "grid": 24,
+      "style": "stroke",
+      "strokeWidth": 1.5,
+      "dir": "outline"
+    }
+  }
+}

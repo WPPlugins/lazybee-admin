@@ -1,0 +1,112 @@
+/*
+ * Lazybee Design System — Activity Feed
+ * Specification: /specifications/v1.0/components/data-display/activity-feed.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-activity-feed-brd-clr
+ *   --lbee-activity-feed-icon-clr
+ *   --lbee-activity-feed-time-clr
+ *   --lbee-activity-feed-gap
+ *   --lbee-activity-feed-row-pad
+ *
+ * Recent events across MANY objects, ordered only by recency. The history
+ * of one object, where the order is the information, is Timeline — and
+ * that is why this is a <ul> while Timeline is an <ol>.
+ */
+
+/*
+ * No `margin: 0` on the root, deliberately. base.css zeroes every margin
+ * globally, and the adapter's `.lbee-scope *` does the same inside wp-admin,
+ * so restating it here would change nothing on its own — but at one class
+ * it ties with `.lbee-prose > * + *` and wins on source order, and the
+ * component then sits flush against the heading above it.
+ * description-list.css records the general rule.
+ */
+
+.lbee-activity-feed {
+  /* brd-clr.default, not .subtle. This is a structural line — it is the
+     only thing separating one event from the next — and `subtle` drew it at
+     1.05:1 against the page and 1.10:1 on a card in the light theme, which
+     is not a faint line but no line at all. Table's row rule and Timeline's
+     connector both take `default`; a feed's separator is the same kind of
+     line and now reads like one (1.41:1 and 1.47:1 light, 1.80:1 and
+     1.70:1 dark). `subtle` stays what it is for: a hairline that borders a
+     surface, not one that carries structure. */
+  --lbee-activity-feed-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-activity-feed-icon-clr: var(--lbee-txt-clr-muted);
+  --lbee-activity-feed-time-clr: var(--lbee-txt-clr-muted);
+  --lbee-activity-feed-gap: var(--lbee-space-12);
+  --lbee-activity-feed-row-pad: var(--lbee-space-12);
+
+  padding: 0;
+  list-style: none;
+}
+
+.lbee-activity-feed__item {
+  display: flex;
+  /* flex-start, not center: a two-line description must keep its avatar
+     on the first line rather than floating to the middle of the row. */
+  align-items: flex-start;
+  gap: var(--lbee-activity-feed-gap);
+  padding-block: var(--lbee-activity-feed-row-pad);
+}
+
+/* Separators between rows only — no rule above the first or below the
+   last, so the feed does not draw a box around itself. */
+.lbee-activity-feed__item + .lbee-activity-feed__item {
+  border-block-start: 1px solid var(--lbee-activity-feed-brd-clr);
+}
+
+.lbee-activity-feed__icon {
+  inline-size: var(--lbee-icon-size-md);
+  block-size: var(--lbee-icon-size-md);
+  flex: none;
+  margin-block-start: 0.125em;
+  color: var(--lbee-activity-feed-icon-clr);
+}
+
+.lbee-activity-feed__body {
+  display: flex;
+  /* Wraps rather than truncating: at narrow widths the timestamp drops
+     below the description instead of squeezing it. */
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lbee-space-4) var(--lbee-space-8);
+  min-inline-size: 0;
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-activity-feed__body > p {
+  margin: 0;
+  /* min-inline-size: 0 on a flex child is what lets long text wrap instead
+     of forcing the row wider than its container. */
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  color: var(--lbee-txt-clr-primary);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-activity-feed__time {
+  flex: none;
+  color: var(--lbee-activity-feed-time-clr);
+  font-size: var(--lbee-font-size-caption);
+  white-space: nowrap;
+}
+
+/* Compact ----------------------------------------------------------- *
+ * For a narrow dashboard panel: tighter rows, no separators. */
+
+.lbee-activity-feed--compact {
+  --lbee-activity-feed-row-pad: var(--lbee-space-4);
+  --lbee-activity-feed-gap: var(--lbee-space-8);
+}
+
+.lbee-activity-feed--compact .lbee-activity-feed__item + .lbee-activity-feed__item {
+  border-block-start: 0;
+}
+
+@media (forced-colors: active) {
+  .lbee-activity-feed__item + .lbee-activity-feed__item {
+    border-color: CanvasText;
+  }
+}

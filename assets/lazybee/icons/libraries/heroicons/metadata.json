@@ -1,0 +1,1695 @@
+{
+  "academic-cap": {
+    "category": "users",
+    "tags": [
+      "education",
+      "learning",
+      "graduation"
+    ]
+  },
+  "adjustments-horizontal": {
+    "category": "layout",
+    "tags": [
+      "filter",
+      "settings",
+      "sliders"
+    ]
+  },
+  "adjustments-vertical": {
+    "category": "layout",
+    "tags": []
+  },
+  "archive-box": {
+    "category": "documents",
+    "tags": [
+      "archive",
+      "storage"
+    ]
+  },
+  "archive-box-arrow-down": {
+    "category": "documents",
+    "tags": []
+  },
+  "archive-box-x-mark": {
+    "category": "documents",
+    "tags": []
+  },
+  "arrow-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-down-circle": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-down-left": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-down-on-square": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-down-on-square-stack": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-down-right": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-down-tray": {
+    "category": "arrows",
+    "tags": [
+      "download",
+      "save"
+    ]
+  },
+  "arrow-left": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-left-circle": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-left-end-on-rectangle": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-left-on-rectangle": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-left-start-on-rectangle": {
+    "category": "arrows",
+    "tags": [
+      "logout",
+      "sign-out"
+    ]
+  },
+  "arrow-long-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-long-left": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-long-right": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-long-up": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-path": {
+    "category": "arrows",
+    "tags": [
+      "refresh",
+      "reload",
+      "sync",
+      "retry"
+    ]
+  },
+  "arrow-path-rounded-square": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-right": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-right-circle": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-right-end-on-rectangle": {
+    "category": "arrows",
+    "tags": [
+      "login",
+      "sign-in"
+    ]
+  },
+  "arrow-right-on-rectangle": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-right-start-on-rectangle": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-small-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-small-left": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-small-right": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-small-up": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-top-right-on-square": {
+    "category": "arrows",
+    "tags": [
+      "external-link",
+      "open",
+      "new-tab"
+    ]
+  },
+  "arrow-trending-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-trending-up": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-turn-down-left": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-turn-down-right": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-turn-left-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-turn-left-up": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-turn-right-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-turn-right-up": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-turn-up-left": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-turn-up-right": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-up": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-up-circle": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-up-left": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-up-on-square": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-up-on-square-stack": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-up-right": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-up-tray": {
+    "category": "arrows",
+    "tags": [
+      "upload",
+      "export"
+    ]
+  },
+  "arrow-uturn-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-uturn-left": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-uturn-right": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrow-uturn-up": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrows-pointing-in": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrows-pointing-out": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrows-right-left": {
+    "category": "arrows",
+    "tags": []
+  },
+  "arrows-up-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "at-symbol": {
+    "category": "communication",
+    "tags": []
+  },
+  "backspace": {
+    "category": "editor",
+    "tags": []
+  },
+  "backward": {
+    "category": "media",
+    "tags": []
+  },
+  "banknotes": {
+    "category": "commerce",
+    "tags": [
+      "money",
+      "cash",
+      "payment"
+    ]
+  },
+  "bars-2": {
+    "category": "layout",
+    "tags": []
+  },
+  "bars-3": {
+    "category": "layout",
+    "tags": [
+      "menu",
+      "hamburger",
+      "navigation"
+    ]
+  },
+  "bars-3-bottom-left": {
+    "category": "layout",
+    "tags": []
+  },
+  "bars-3-bottom-right": {
+    "category": "layout",
+    "tags": []
+  },
+  "bars-3-center-left": {
+    "category": "layout",
+    "tags": []
+  },
+  "bars-4": {
+    "category": "layout",
+    "tags": []
+  },
+  "bars-arrow-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "bars-arrow-up": {
+    "category": "arrows",
+    "tags": []
+  },
+  "battery-0": {
+    "category": "devices",
+    "tags": []
+  },
+  "battery-100": {
+    "category": "devices",
+    "tags": []
+  },
+  "battery-50": {
+    "category": "devices",
+    "tags": []
+  },
+  "beaker": {
+    "category": "development",
+    "tags": []
+  },
+  "bell": {
+    "category": "communication",
+    "tags": [
+      "notification",
+      "alert"
+    ]
+  },
+  "bell-alert": {
+    "category": "communication",
+    "tags": []
+  },
+  "bell-slash": {
+    "category": "communication",
+    "tags": []
+  },
+  "bell-snooze": {
+    "category": "communication",
+    "tags": []
+  },
+  "bold": {
+    "category": "editor",
+    "tags": []
+  },
+  "bolt": {
+    "category": "weather",
+    "tags": [
+      "webhook",
+      "lightning",
+      "energy",
+      "fast"
+    ]
+  },
+  "bolt-slash": {
+    "category": "weather",
+    "tags": []
+  },
+  "book-open": {
+    "category": "documents",
+    "tags": []
+  },
+  "bookmark": {
+    "category": "documents",
+    "tags": []
+  },
+  "bookmark-slash": {
+    "category": "documents",
+    "tags": []
+  },
+  "bookmark-square": {
+    "category": "documents",
+    "tags": []
+  },
+  "briefcase": {
+    "category": "commerce",
+    "tags": []
+  },
+  "bug-ant": {
+    "category": "development",
+    "tags": [
+      "bug",
+      "issue",
+      "debug"
+    ]
+  },
+  "building-library": {
+    "category": "maps",
+    "tags": []
+  },
+  "building-office": {
+    "category": "maps",
+    "tags": []
+  },
+  "building-office-2": {
+    "category": "maps",
+    "tags": []
+  },
+  "building-storefront": {
+    "category": "commerce",
+    "tags": []
+  },
+  "cake": {
+    "category": "misc",
+    "tags": [
+      "birthday",
+      "celebration"
+    ]
+  },
+  "calculator": {
+    "category": "commerce",
+    "tags": []
+  },
+  "calendar": {
+    "category": "time",
+    "tags": [
+      "date",
+      "schedule"
+    ]
+  },
+  "calendar-date-range": {
+    "category": "time",
+    "tags": []
+  },
+  "calendar-days": {
+    "category": "time",
+    "tags": []
+  },
+  "camera": {
+    "category": "media",
+    "tags": []
+  },
+  "chart-bar": {
+    "category": "data",
+    "tags": [
+      "statistics",
+      "analytics",
+      "graph"
+    ]
+  },
+  "chart-bar-square": {
+    "category": "data",
+    "tags": []
+  },
+  "chart-pie": {
+    "category": "data",
+    "tags": [
+      "statistics",
+      "analytics",
+      "distribution"
+    ]
+  },
+  "chat-bubble-bottom-center": {
+    "category": "communication",
+    "tags": []
+  },
+  "chat-bubble-bottom-center-text": {
+    "category": "communication",
+    "tags": []
+  },
+  "chat-bubble-left": {
+    "category": "communication",
+    "tags": []
+  },
+  "chat-bubble-left-ellipsis": {
+    "category": "communication",
+    "tags": []
+  },
+  "chat-bubble-left-right": {
+    "category": "communication",
+    "tags": []
+  },
+  "chat-bubble-oval-left": {
+    "category": "communication",
+    "tags": []
+  },
+  "chat-bubble-oval-left-ellipsis": {
+    "category": "communication",
+    "tags": []
+  },
+  "check": {
+    "category": "status",
+    "tags": [
+      "confirm",
+      "done",
+      "yes"
+    ]
+  },
+  "check-badge": {
+    "category": "status",
+    "tags": [
+      "verified",
+      "approved"
+    ]
+  },
+  "check-circle": {
+    "category": "status",
+    "tags": [
+      "success",
+      "complete",
+      "done"
+    ]
+  },
+  "chevron-double-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "chevron-double-left": {
+    "category": "arrows",
+    "tags": []
+  },
+  "chevron-double-right": {
+    "category": "arrows",
+    "tags": []
+  },
+  "chevron-double-up": {
+    "category": "arrows",
+    "tags": []
+  },
+  "chevron-down": {
+    "category": "arrows",
+    "tags": [
+      "expand",
+      "open",
+      "dropdown"
+    ]
+  },
+  "chevron-left": {
+    "category": "arrows",
+    "tags": [
+      "back",
+      "previous"
+    ]
+  },
+  "chevron-right": {
+    "category": "arrows",
+    "tags": [
+      "forward",
+      "next"
+    ]
+  },
+  "chevron-up": {
+    "category": "arrows",
+    "tags": [
+      "collapse",
+      "close"
+    ]
+  },
+  "chevron-up-down": {
+    "category": "arrows",
+    "tags": []
+  },
+  "circle-stack": {
+    "category": "data",
+    "tags": [
+      "database",
+      "storage",
+      "records"
+    ]
+  },
+  "clipboard": {
+    "category": "documents",
+    "tags": [
+      "paste",
+      "copy"
+    ]
+  },
+  "clipboard-document": {
+    "category": "documents",
+    "tags": []
+  },
+  "clipboard-document-check": {
+    "category": "documents",
+    "tags": [
+      "task",
+      "complete",
+      "checklist"
+    ]
+  },
+  "clipboard-document-list": {
+    "category": "documents",
+    "tags": []
+  },
+  "clock": {
+    "category": "time",
+    "tags": [
+      "time",
+      "history",
+      "schedule"
+    ]
+  },
+  "cloud": {
+    "category": "weather",
+    "tags": []
+  },
+  "cloud-arrow-down": {
+    "category": "weather",
+    "tags": [
+      "cloud-download",
+      "restore"
+    ]
+  },
+  "cloud-arrow-up": {
+    "category": "weather",
+    "tags": [
+      "cloud-upload",
+      "deploy",
+      "backup"
+    ]
+  },
+  "code-bracket": {
+    "category": "development",
+    "tags": [
+      "code",
+      "development",
+      "source"
+    ]
+  },
+  "code-bracket-square": {
+    "category": "development",
+    "tags": []
+  },
+  "cog": {
+    "category": "development",
+    "tags": []
+  },
+  "cog-6-tooth": {
+    "category": "development",
+    "tags": [
+      "settings",
+      "preferences",
+      "gear"
+    ]
+  },
+  "cog-8-tooth": {
+    "category": "development",
+    "tags": []
+  },
+  "command-line": {
+    "category": "development",
+    "tags": [
+      "terminal",
+      "cli",
+      "console",
+      "shell"
+    ]
+  },
+  "computer-desktop": {
+    "category": "devices",
+    "tags": []
+  },
+  "cpu-chip": {
+    "category": "devices",
+    "tags": [
+      "processor",
+      "hardware",
+      "chip"
+    ]
+  },
+  "credit-card": {
+    "category": "commerce",
+    "tags": [
+      "payment",
+      "billing",
+      "card"
+    ]
+  },
+  "cube": {
+    "category": "development",
+    "tags": []
+  },
+  "cube-transparent": {
+    "category": "development",
+    "tags": []
+  },
+  "currency-bangladeshi": {
+    "category": "commerce",
+    "tags": []
+  },
+  "currency-dollar": {
+    "category": "commerce",
+    "tags": []
+  },
+  "currency-euro": {
+    "category": "commerce",
+    "tags": []
+  },
+  "currency-pound": {
+    "category": "commerce",
+    "tags": []
+  },
+  "currency-rupee": {
+    "category": "commerce",
+    "tags": []
+  },
+  "currency-yen": {
+    "category": "commerce",
+    "tags": []
+  },
+  "cursor-arrow-rays": {
+    "category": "editor",
+    "tags": []
+  },
+  "cursor-arrow-ripple": {
+    "category": "editor",
+    "tags": []
+  },
+  "device-phone-mobile": {
+    "category": "devices",
+    "tags": []
+  },
+  "device-tablet": {
+    "category": "devices",
+    "tags": []
+  },
+  "divide": {
+    "category": "data",
+    "tags": []
+  },
+  "document": {
+    "category": "documents",
+    "tags": [
+      "file",
+      "page"
+    ]
+  },
+  "document-arrow-down": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-arrow-up": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-chart-bar": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-check": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-currency-bangladeshi": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-currency-dollar": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-currency-euro": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-currency-pound": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-currency-rupee": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-currency-yen": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-duplicate": {
+    "category": "documents",
+    "tags": [
+      "copy",
+      "duplicate",
+      "files"
+    ]
+  },
+  "document-magnifying-glass": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-minus": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-plus": {
+    "category": "documents",
+    "tags": []
+  },
+  "document-text": {
+    "category": "documents",
+    "tags": [
+      "file",
+      "text",
+      "notes"
+    ]
+  },
+  "ellipsis-horizontal": {
+    "category": "layout",
+    "tags": [
+      "more",
+      "options",
+      "menu"
+    ]
+  },
+  "ellipsis-horizontal-circle": {
+    "category": "layout",
+    "tags": []
+  },
+  "ellipsis-vertical": {
+    "category": "layout",
+    "tags": [
+      "more",
+      "options",
+      "kebab"
+    ]
+  },
+  "envelope": {
+    "category": "communication",
+    "tags": [
+      "mail",
+      "email",
+      "message"
+    ]
+  },
+  "envelope-open": {
+    "category": "communication",
+    "tags": []
+  },
+  "equals": {
+    "category": "data",
+    "tags": []
+  },
+  "exclamation-circle": {
+    "category": "status",
+    "tags": [
+      "error",
+      "danger",
+      "attention"
+    ]
+  },
+  "exclamation-triangle": {
+    "category": "status",
+    "tags": [
+      "warning",
+      "caution",
+      "alert"
+    ]
+  },
+  "eye": {
+    "category": "security",
+    "tags": [
+      "show",
+      "visible",
+      "preview"
+    ]
+  },
+  "eye-dropper": {
+    "category": "editor",
+    "tags": []
+  },
+  "eye-slash": {
+    "category": "security",
+    "tags": [
+      "hide",
+      "hidden",
+      "invisible"
+    ]
+  },
+  "face-frown": {
+    "category": "users",
+    "tags": []
+  },
+  "face-smile": {
+    "category": "users",
+    "tags": []
+  },
+  "film": {
+    "category": "media",
+    "tags": []
+  },
+  "finger-print": {
+    "category": "security",
+    "tags": [
+      "biometric",
+      "identity",
+      "unique"
+    ]
+  },
+  "fire": {
+    "category": "weather",
+    "tags": [
+      "hot",
+      "trending",
+      "flame"
+    ]
+  },
+  "flag": {
+    "category": "maps",
+    "tags": []
+  },
+  "folder": {
+    "category": "documents",
+    "tags": [
+      "directory",
+      "files"
+    ]
+  },
+  "folder-arrow-down": {
+    "category": "documents",
+    "tags": []
+  },
+  "folder-minus": {
+    "category": "documents",
+    "tags": []
+  },
+  "folder-open": {
+    "category": "documents",
+    "tags": []
+  },
+  "folder-plus": {
+    "category": "documents",
+    "tags": []
+  },
+  "forward": {
+    "category": "media",
+    "tags": []
+  },
+  "funnel": {
+    "category": "layout",
+    "tags": [
+      "filter",
+      "refine"
+    ]
+  },
+  "gif": {
+    "category": "media",
+    "tags": []
+  },
+  "gift": {
+    "category": "commerce",
+    "tags": []
+  },
+  "gift-top": {
+    "category": "commerce",
+    "tags": []
+  },
+  "globe-alt": {
+    "category": "maps",
+    "tags": [
+      "website",
+      "world",
+      "language",
+      "domain"
+    ]
+  },
+  "globe-americas": {
+    "category": "maps",
+    "tags": []
+  },
+  "globe-asia-australia": {
+    "category": "maps",
+    "tags": []
+  },
+  "globe-europe-africa": {
+    "category": "maps",
+    "tags": []
+  },
+  "h1": {
+    "category": "editor",
+    "tags": []
+  },
+  "h2": {
+    "category": "editor",
+    "tags": []
+  },
+  "h3": {
+    "category": "editor",
+    "tags": []
+  },
+  "hand-raised": {
+    "category": "users",
+    "tags": []
+  },
+  "hand-thumb-down": {
+    "category": "status",
+    "tags": []
+  },
+  "hand-thumb-up": {
+    "category": "status",
+    "tags": []
+  },
+  "hashtag": {
+    "category": "data",
+    "tags": []
+  },
+  "heart": {
+    "category": "status",
+    "tags": [
+      "like",
+      "favorite",
+      "love"
+    ]
+  },
+  "home": {
+    "category": "maps",
+    "tags": [
+      "house",
+      "start",
+      "dashboard"
+    ]
+  },
+  "home-modern": {
+    "category": "maps",
+    "tags": []
+  },
+  "identification": {
+    "category": "security",
+    "tags": [
+      "id-card",
+      "badge",
+      "identity"
+    ]
+  },
+  "inbox": {
+    "category": "communication",
+    "tags": [
+      "messages",
+      "received"
+    ]
+  },
+  "inbox-arrow-down": {
+    "category": "communication",
+    "tags": []
+  },
+  "inbox-stack": {
+    "category": "communication",
+    "tags": []
+  },
+  "information-circle": {
+    "category": "status",
+    "tags": [
+      "info",
+      "about"
+    ]
+  },
+  "italic": {
+    "category": "editor",
+    "tags": []
+  },
+  "key": {
+    "category": "security",
+    "tags": [
+      "api-key",
+      "password",
+      "credential"
+    ]
+  },
+  "language": {
+    "category": "communication",
+    "tags": []
+  },
+  "lifebuoy": {
+    "category": "maps",
+    "tags": [
+      "support",
+      "help",
+      "rescue"
+    ]
+  },
+  "light-bulb": {
+    "category": "status",
+    "tags": [
+      "idea",
+      "tip",
+      "hint"
+    ]
+  },
+  "link": {
+    "category": "editor",
+    "tags": [
+      "url",
+      "chain",
+      "anchor"
+    ]
+  },
+  "link-slash": {
+    "category": "editor",
+    "tags": []
+  },
+  "list-bullet": {
+    "category": "editor",
+    "tags": []
+  },
+  "lock-closed": {
+    "category": "security",
+    "tags": [
+      "lock",
+      "secure",
+      "private"
+    ]
+  },
+  "lock-open": {
+    "category": "security",
+    "tags": [
+      "unlock",
+      "public"
+    ]
+  },
+  "magnifying-glass": {
+    "category": "ui",
+    "tags": [
+      "search",
+      "find"
+    ]
+  },
+  "magnifying-glass-circle": {
+    "category": "ui",
+    "tags": []
+  },
+  "magnifying-glass-minus": {
+    "category": "ui",
+    "tags": []
+  },
+  "magnifying-glass-plus": {
+    "category": "ui",
+    "tags": []
+  },
+  "map": {
+    "category": "maps",
+    "tags": []
+  },
+  "map-pin": {
+    "category": "maps",
+    "tags": [
+      "location",
+      "place",
+      "marker"
+    ]
+  },
+  "megaphone": {
+    "category": "communication",
+    "tags": []
+  },
+  "microphone": {
+    "category": "media",
+    "tags": []
+  },
+  "minus": {
+    "category": "ui",
+    "tags": [
+      "remove",
+      "subtract"
+    ]
+  },
+  "minus-circle": {
+    "category": "ui",
+    "tags": []
+  },
+  "minus-small": {
+    "category": "ui",
+    "tags": []
+  },
+  "moon": {
+    "category": "weather",
+    "tags": [
+      "dark-mode",
+      "theme",
+      "night"
+    ]
+  },
+  "musical-note": {
+    "category": "media",
+    "tags": []
+  },
+  "newspaper": {
+    "category": "documents",
+    "tags": []
+  },
+  "no-symbol": {
+    "category": "status",
+    "tags": [
+      "forbidden",
+      "blocked",
+      "disabled"
+    ]
+  },
+  "numbered-list": {
+    "category": "editor",
+    "tags": []
+  },
+  "paint-brush": {
+    "category": "editor",
+    "tags": []
+  },
+  "paper-airplane": {
+    "category": "communication",
+    "tags": [
+      "send",
+      "submit",
+      "message"
+    ]
+  },
+  "paper-clip": {
+    "category": "documents",
+    "tags": []
+  },
+  "pause": {
+    "category": "media",
+    "tags": [
+      "hold",
+      "suspend"
+    ]
+  },
+  "pause-circle": {
+    "category": "media",
+    "tags": []
+  },
+  "pencil": {
+    "category": "editor",
+    "tags": [
+      "edit",
+      "write"
+    ]
+  },
+  "pencil-square": {
+    "category": "editor",
+    "tags": [
+      "edit",
+      "write",
+      "compose"
+    ]
+  },
+  "percent-badge": {
+    "category": "commerce",
+    "tags": []
+  },
+  "phone": {
+    "category": "communication",
+    "tags": []
+  },
+  "phone-arrow-down-left": {
+    "category": "communication",
+    "tags": []
+  },
+  "phone-arrow-up-right": {
+    "category": "communication",
+    "tags": []
+  },
+  "phone-x-mark": {
+    "category": "communication",
+    "tags": []
+  },
+  "photo": {
+    "category": "media",
+    "tags": [
+      "image",
+      "picture"
+    ]
+  },
+  "play": {
+    "category": "media",
+    "tags": [
+      "start",
+      "run",
+      "resume"
+    ]
+  },
+  "play-circle": {
+    "category": "media",
+    "tags": []
+  },
+  "play-pause": {
+    "category": "media",
+    "tags": []
+  },
+  "plus": {
+    "category": "ui",
+    "tags": [
+      "add",
+      "create",
+      "new"
+    ]
+  },
+  "plus-circle": {
+    "category": "ui",
+    "tags": []
+  },
+  "plus-small": {
+    "category": "ui",
+    "tags": []
+  },
+  "power": {
+    "category": "ui",
+    "tags": [
+      "on",
+      "off",
+      "shutdown"
+    ]
+  },
+  "presentation-chart-bar": {
+    "category": "data",
+    "tags": []
+  },
+  "presentation-chart-line": {
+    "category": "data",
+    "tags": []
+  },
+  "printer": {
+    "category": "devices",
+    "tags": []
+  },
+  "puzzle-piece": {
+    "category": "development",
+    "tags": [
+      "plugin",
+      "extension",
+      "addon",
+      "integration"
+    ]
+  },
+  "qr-code": {
+    "category": "development",
+    "tags": [
+      "scan",
+      "barcode"
+    ]
+  },
+  "question-mark-circle": {
+    "category": "status",
+    "tags": [
+      "help",
+      "faq",
+      "support"
+    ]
+  },
+  "queue-list": {
+    "category": "layout",
+    "tags": []
+  },
+  "radio": {
+    "category": "media",
+    "tags": []
+  },
+  "receipt-percent": {
+    "category": "commerce",
+    "tags": []
+  },
+  "receipt-refund": {
+    "category": "commerce",
+    "tags": []
+  },
+  "rectangle-group": {
+    "category": "layout",
+    "tags": []
+  },
+  "rectangle-stack": {
+    "category": "layout",
+    "tags": []
+  },
+  "rocket-launch": {
+    "category": "development",
+    "tags": [
+      "deploy",
+      "launch",
+      "release"
+    ]
+  },
+  "rss": {
+    "category": "communication",
+    "tags": []
+  },
+  "scale": {
+    "category": "commerce",
+    "tags": []
+  },
+  "scissors": {
+    "category": "editor",
+    "tags": []
+  },
+  "server": {
+    "category": "devices",
+    "tags": [
+      "host",
+      "infrastructure",
+      "backend"
+    ]
+  },
+  "server-stack": {
+    "category": "devices",
+    "tags": [
+      "hosting",
+      "infrastructure",
+      "cluster"
+    ]
+  },
+  "share": {
+    "category": "ui",
+    "tags": []
+  },
+  "shield-check": {
+    "category": "security",
+    "tags": [
+      "security",
+      "verified",
+      "protected"
+    ]
+  },
+  "shield-exclamation": {
+    "category": "security",
+    "tags": [
+      "security",
+      "vulnerability",
+      "risk"
+    ]
+  },
+  "shopping-bag": {
+    "category": "commerce",
+    "tags": []
+  },
+  "shopping-cart": {
+    "category": "commerce",
+    "tags": [
+      "cart",
+      "basket",
+      "checkout"
+    ]
+  },
+  "signal": {
+    "category": "communication",
+    "tags": [
+      "network",
+      "connection",
+      "status"
+    ]
+  },
+  "signal-slash": {
+    "category": "communication",
+    "tags": []
+  },
+  "slash": {
+    "category": "ui",
+    "tags": []
+  },
+  "sparkles": {
+    "category": "status",
+    "tags": [
+      "ai",
+      "new",
+      "magic",
+      "feature"
+    ]
+  },
+  "speaker-wave": {
+    "category": "media",
+    "tags": []
+  },
+  "speaker-x-mark": {
+    "category": "media",
+    "tags": []
+  },
+  "square-2-stack": {
+    "category": "layout",
+    "tags": [
+      "copy",
+      "duplicate"
+    ]
+  },
+  "square-3-stack-3d": {
+    "category": "layout",
+    "tags": []
+  },
+  "squares-2x2": {
+    "category": "layout",
+    "tags": [
+      "grid",
+      "dashboard",
+      "apps",
+      "overview"
+    ]
+  },
+  "squares-plus": {
+    "category": "layout",
+    "tags": []
+  },
+  "star": {
+    "category": "status",
+    "tags": [
+      "favorite",
+      "bookmark",
+      "rating"
+    ]
+  },
+  "stop": {
+    "category": "media",
+    "tags": [
+      "halt",
+      "end"
+    ]
+  },
+  "stop-circle": {
+    "category": "media",
+    "tags": []
+  },
+  "strikethrough": {
+    "category": "editor",
+    "tags": []
+  },
+  "sun": {
+    "category": "weather",
+    "tags": [
+      "light-mode",
+      "theme",
+      "brightness"
+    ]
+  },
+  "swatch": {
+    "category": "editor",
+    "tags": []
+  },
+  "table-cells": {
+    "category": "data",
+    "tags": [
+      "table",
+      "grid",
+      "spreadsheet"
+    ]
+  },
+  "tag": {
+    "category": "commerce",
+    "tags": [
+      "label",
+      "price",
+      "category"
+    ]
+  },
+  "ticket": {
+    "category": "commerce",
+    "tags": []
+  },
+  "trash": {
+    "category": "ui",
+    "tags": [
+      "delete",
+      "remove",
+      "bin"
+    ]
+  },
+  "trophy": {
+    "category": "status",
+    "tags": [
+      "achievement",
+      "award",
+      "winner"
+    ]
+  },
+  "truck": {
+    "category": "commerce",
+    "tags": [
+      "shipping",
+      "delivery"
+    ]
+  },
+  "tv": {
+    "category": "devices",
+    "tags": []
+  },
+  "underline": {
+    "category": "editor",
+    "tags": []
+  },
+  "user": {
+    "category": "users",
+    "tags": [
+      "person",
+      "account",
+      "profile"
+    ]
+  },
+  "user-circle": {
+    "category": "users",
+    "tags": [
+      "account",
+      "profile",
+      "avatar"
+    ]
+  },
+  "user-group": {
+    "category": "users",
+    "tags": []
+  },
+  "user-minus": {
+    "category": "users",
+    "tags": []
+  },
+  "user-plus": {
+    "category": "users",
+    "tags": [
+      "invite",
+      "add-user"
+    ]
+  },
+  "users": {
+    "category": "users",
+    "tags": [
+      "team",
+      "group",
+      "people"
+    ]
+  },
+  "variable": {
+    "category": "data",
+    "tags": []
+  },
+  "video-camera": {
+    "category": "media",
+    "tags": []
+  },
+  "video-camera-slash": {
+    "category": "media",
+    "tags": []
+  },
+  "view-columns": {
+    "category": "layout",
+    "tags": []
+  },
+  "viewfinder-circle": {
+    "category": "layout",
+    "tags": []
+  },
+  "wallet": {
+    "category": "commerce",
+    "tags": []
+  },
+  "wifi": {
+    "category": "communication",
+    "tags": [
+      "network",
+      "wireless",
+      "connection"
+    ]
+  },
+  "window": {
+    "category": "layout",
+    "tags": []
+  },
+  "wrench": {
+    "category": "development",
+    "tags": [
+      "tool",
+      "fix",
+      "configure"
+    ]
+  },
+  "wrench-screwdriver": {
+    "category": "development",
+    "tags": [
+      "tools",
+      "maintenance",
+      "repair"
+    ]
+  },
+  "x-circle": {
+    "category": "status",
+    "tags": [
+      "error",
+      "close",
+      "remove"
+    ]
+  },
+  "x-mark": {
+    "category": "status",
+    "tags": [
+      "close",
+      "dismiss",
+      "cancel"
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+/*
+ * Lazybee Design System — Link
+ * Specification: /specifications/v1.0/components/actions/link.md
+ */
+
+.lbee-link {
+  --lbee-link-txt-clr: var(--lbee-txt-clr-link);
+  --lbee-link-txt-clr-hover: var(--lbee-txt-clr-link-hover);
+  --lbee-link-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  color: var(--lbee-link-txt-clr);
+  text-decoration: underline;
+  text-decoration-color: var(--lbee-link-decoration-clr);
+  text-underline-offset: 0.15em;
+  border-radius: var(--lbee-radius-sm);
+  transition: color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-link:hover {
+  color: var(--lbee-link-txt-clr-hover);
+  text-decoration-color: var(--lbee-link-decoration-clr-hover);
+}
+
+.lbee-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-link-brd-clr-focus);
+}
+
+/*
+ * A link inside a tinted message takes that message's colour.
+ *
+ * The link colour is the brand red, and the brand red on a blue Alert is
+ * two hues fighting inside one sentence — the link stopped reading as
+ * part of the message and started reading as a mistake. Inside a tinted
+ * Alert, Toast or Inline Message the link takes `currentColor`, which is
+ * the message's own text colour, and every variant is therefore right
+ * without a declaration per variant.
+ *
+ * The underline is what keeps it a link. `.lbee-link` is underlined by
+ * default, and that is doing the whole job here: with the colour now
+ * matching the surrounding text, the underline is the *only* thing
+ * distinguishing the link — which is exactly the non-colour cue WCAG
+ * 1.4.1 asks for, and the reason this component has never used colour
+ * alone.
+ *
+ * Hover thickens the underline rather than shifting the hue, because
+ * there is no second colour to shift to that would not reintroduce the
+ * problem.
+ *
+ * Only the *tinted* variants, listed rather than matched by pattern. A
+ * neutral Alert's own text colour is txt-clr.secondary, and a grey link
+ * on a neutral surface is worse than the red one — there is no clash to
+ * solve there.
+ */
+
+:is(
+  .lbee-alert--success, .lbee-alert--warning, .lbee-alert--danger, .lbee-alert--info,
+  .lbee-toast--success, .lbee-toast--warning, .lbee-toast--danger, .lbee-toast--info,
+  .lbee-inline-message--success, .lbee-inline-message--warning,
+  .lbee-inline-message--danger, .lbee-inline-message--info
+) .lbee-link {
+  --lbee-link-txt-clr: currentColor;
+  --lbee-link-txt-clr-hover: currentColor;
+
+  text-decoration-thickness: from-font;
+}
+
+:is(
+  .lbee-alert--success, .lbee-alert--warning, .lbee-alert--danger, .lbee-alert--info,
+  .lbee-toast--success, .lbee-toast--warning, .lbee-toast--danger, .lbee-toast--info,
+  .lbee-inline-message--success, .lbee-inline-message--warning,
+  .lbee-inline-message--danger, .lbee-inline-message--info
+) .lbee-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Quiet variant: inherits surrounding color, underline on hover only */
+
+.lbee-link--quiet {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lbee-link--quiet:hover {
+  color: var(--lbee-link-txt-clr);
+  text-decoration: underline;
+}
+
+.lbee-link__icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}

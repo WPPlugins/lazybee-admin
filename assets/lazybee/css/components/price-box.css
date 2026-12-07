@@ -1,0 +1,239 @@
+/*
+ * Lazybee Design System — Price Box
+ * Specification: /specifications/v1.0/components/data-display/price-box.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-price-box-bg-clr-recommended
+ *   --lbee-price-box-brd-clr-recommended
+ *   --lbee-price-box-amount-size
+ *   --lbee-price-box-amount-clr
+ *   --lbee-price-box-was-clr
+ *   --lbee-price-box-period-clr
+ *   --lbee-price-box-feature-icon-clr
+ *   --lbee-price-box-feature-icon-size
+ *
+ * A Price Box is a Card: <article class="lbee-card lbee-price-box">. The
+ * surface, border, radius and slots are card.css's and are not forked.
+ * What is here is the price block, the feature list, and the two states
+ * a set of plans has that a set of cards does not — one is recommended,
+ * and one may already be the reader's.
+ *
+ * No JavaScript. A billing-period toggle rewrites every card at once and
+ * therefore belongs to the set, not to the card.
+ */
+
+.lbee-price-box {
+  --lbee-price-box-bg-clr-recommended: var(--lbee-feature-fill);
+  --lbee-price-box-brd-clr-recommended: var(--lbee-feature-brd);
+  --lbee-price-box-amount-size: var(--lbee-font-size-h1);
+  --lbee-price-box-amount-clr: var(--lbee-txt-clr-primary);
+  --lbee-price-box-was-clr: var(--lbee-txt-clr-muted);
+  --lbee-price-box-period-clr: var(--lbee-txt-clr-secondary);
+  --lbee-price-box-feature-icon-clr: var(--lbee-clr-status-success-txt);
+  --lbee-price-box-feature-icon-size: var(--lbee-icon-size-sm);
+
+  /* The cards in a set are read across, so they line up: same height,
+     and the feature list takes the slack at the bottom rather than the
+     price block taking it in the middle. */
+  display: flex;
+  flex-direction: column;
+}
+
+.lbee-price-box > .lbee-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.lbee-price-box__tagline {
+  margin: 0;
+  color: var(--lbee-txt-clr-secondary);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+/* The price ------------------------------------------------------------ *
+ *
+ * The split into currency, integer and fraction is typography; the
+ * block carries a visually-hidden sentence with the whole price and the
+ * pieces are aria-hidden. What the eye assembles from parts, a reader
+ * assembles from nothing unless it is written down.
+ */
+
+.lbee-price-box__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lbee-space-4);
+  margin: 0;
+}
+
+/* The was-price sits on its own line above the amount: beside it, two
+   numbers of similar weight compete for the same job. */
+.lbee-price-box__was {
+  flex-basis: 100%;
+  color: var(--lbee-price-box-was-clr);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-price-box__amount {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--lbee-price-box-amount-clr);
+  font-size: var(--lbee-price-box-amount-size);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-tight);
+}
+
+.lbee-price-box__currency {
+  margin-inline-end: 0.125em;
+  font-size: 0.5em;
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+/* Raised, not superscript: <sup> would shrink the line box and shift the
+   baseline the integer is sitting on. An em-relative offset keeps the
+   decimals tied to whatever size the amount ends up at. */
+.lbee-price-box__fraction {
+  align-self: flex-start;
+  margin-block-start: 0.15em;
+  font-size: 0.45em;
+}
+
+.lbee-price-box__period {
+  color: var(--lbee-price-box-period-clr);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-price-box__note {
+  margin: var(--lbee-space-4) 0 0;
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+}
+
+/* The action ----------------------------------------------------------- */
+
+.lbee-price-box__action {
+  margin: 0;
+  display: flex;
+}
+
+.lbee-price-box__action > .lbee-button {
+  inline-size: 100%;
+}
+
+/*
+ * The reader's current plan has no action, so it has no button. A
+ * disabled control would invite the reader to work out why it is
+ * disabled; a stated fact does not.
+ */
+.lbee-price-box__action--current {
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.5rem;
+  color: var(--lbee-txt-clr-secondary);
+  font-size: var(--lbee-font-size-body-sm);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+/* The features --------------------------------------------------------- *
+ *
+ * The icons are decorative and aria-hidden: this list is "what you get",
+ * so every entry is included by definition and a tick meaning yes in a
+ * list of yeses is noise. Exactly the opposite of the Comparison Table,
+ * where the mark carries the meaning and has to be named.
+ */
+
+.lbee-price-box__features {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--lbee-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-price-box__feature {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lbee-space-8);
+}
+
+.lbee-price-box__feature-icon {
+  inline-size: var(--lbee-price-box-feature-icon-size);
+  block-size: var(--lbee-price-box-feature-icon-size);
+  flex: none;
+  /* Aligned to the first line of the entry, not to its middle: a
+     two-line feature would otherwise centre the tick against the block
+     and pull it away from the words it belongs to. */
+  margin-block-start: 0.25em;
+  color: var(--lbee-price-box-feature-icon-clr);
+}
+
+.lbee-price-box__terms {
+  margin: 0;
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+}
+
+/* States --------------------------------------------------------------- */
+
+/*
+ * Recommended: a tint and a stronger border — and, in the markup, a
+ * Badge that says so. Never the tint alone, and never by growing: a card
+ * that gets taller to be noticed breaks the alignment the reader is
+ * reading across, which is the comparison they came for.
+ */
+.lbee-price-box--recommended {
+  /* The featured surface may be a full colour (Hive); everything inside
+     reads the text roles, so those follow it, and the primary button
+     turns into the feature's own button colour to stand out on it. */
+  --lbee-txt-clr-primary: var(--lbee-feature-txt);
+  --lbee-txt-clr-secondary: var(--lbee-feature-txt-2);
+  --lbee-txt-clr-muted: var(--lbee-feature-txt-3);
+  --lbee-price-box-amount-clr: var(--lbee-feature-txt);
+  --lbee-price-box-period-clr: var(--lbee-feature-txt-2);
+  --lbee-price-box-was-clr: var(--lbee-feature-txt-3);
+
+  background: var(--lbee-price-box-bg-clr-recommended);
+  background-origin: border-box;
+  color: var(--lbee-txt-clr-primary);
+  border-color: var(--lbee-price-box-brd-clr-recommended);
+}
+
+/* Quieter than recommended, because it is a fact rather than an
+   argument. */
+.lbee-price-box--current {
+  border-color: var(--lbee-brd-clr-strong);
+}
+
+@media (forced-colors: active) {
+  .lbee-price-box--recommended,
+  .lbee-price-box--current {
+    border-color: Highlight;
+  }
+
+  .lbee-price-box__feature-icon {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+}
+
+.lbee-price-box--recommended .lbee-button:not(.lbee-button--secondary, .lbee-button--ghost, .lbee-button--ink) {
+  --lbee-button-bg-clr: var(--lbee-feature-btn-bg);
+  --lbee-button-bg-clr-hover: color-mix(in srgb, var(--lbee-feature-btn-bg) 80%, var(--lbee-feature-btn-txt));
+  --lbee-button-bg-clr-active: color-mix(in srgb, var(--lbee-feature-btn-bg) 70%, var(--lbee-feature-btn-txt));
+  --lbee-button-txt-clr: var(--lbee-feature-btn-txt);
+}
+
+.lbee-price-box--recommended {
+  --lbee-price-box-feature-icon-clr: var(--lbee-feature-icon);
+}
+
+.lbee-price-box--recommended .lbee-badge--strong,
+.lbee-price-box--recommended .lbee-badge--brand {
+  --lbee-badge-bg-clr: var(--lbee-feature-badge-bg);
+  --lbee-badge-txt-clr: var(--lbee-feature-badge-txt);
+  --lbee-badge-brd-clr: var(--lbee-feature-badge-brd);
+}

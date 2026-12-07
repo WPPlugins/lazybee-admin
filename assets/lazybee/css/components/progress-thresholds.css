@@ -1,0 +1,135 @@
+/*
+ * Lazybee Design System — Progress with thresholds
+ * Specification: /specifications/v1.0/components/data-display/progress.md
+ *   (section "Thresholds")
+ *
+ * One Progress and the limits that matter on its scale: a tick through
+ * the bar at each limit and, below it, the limit's value and name.
+ * lazybee.progress (hook data-lbee-progress on the root) sets the fill
+ * from aria-valuenow, places each threshold from data-lbee-at against
+ * aria-valuemax and moves labels that would overlap onto a further row.
+ * Without JavaScript the thresholds stay a plain list under the bar.
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-progress-thresholds-tick-clr
+ *   --lbee-progress-thresholds-tick-reached-clr
+ *   --lbee-progress-thresholds-gap
+ */
+
+.lbee-progress-thresholds {
+  --lbee-progress-thresholds-tick-clr: var(--lbee-brd-clr-strong);
+  --lbee-progress-thresholds-tick-reached-clr: var(--lbee-txt-clr-primary);
+  --lbee-progress-thresholds-gap: var(--lbee-space-8);
+}
+
+.lbee-progress-thresholds__track {
+  position: relative;
+}
+
+.lbee-progress-thresholds__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lbee-space-4) var(--lbee-space-16);
+  margin: var(--lbee-progress-thresholds-gap) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--lbee-font-size-caption);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-progress-thresholds__item {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.lbee-progress-thresholds__value {
+  color: var(--lbee-txt-clr-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.lbee-progress-thresholds__name {
+  color: var(--lbee-txt-clr-secondary);
+}
+
+.lbee-progress-thresholds__item.is-reached .lbee-progress-thresholds__value {
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+/* Placed by lazybee.progress: each label under its point on the scale. */
+.lbee-progress-thresholds__list.is-placed {
+  display: block;
+  position: relative;
+  /* lazybee.progress sets the block size from the rows it used. */
+}
+
+.lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item {
+  position: absolute;
+  inset-block-start: calc(var(--lbee-row, 0) * var(--lbee-row-h, 2.5rem));
+  inset-inline-start: var(--lbee-at, 0%);
+  align-items: center;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item[data-align="start"] {
+  align-items: flex-start;
+  padding-inline-start: var(--lbee-space-8);
+  text-align: start;
+  transform: none;
+}
+
+.lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item[data-align="end"] {
+  align-items: flex-end;
+  padding-inline-end: var(--lbee-space-8);
+  text-align: end;
+  transform: translateX(-100%);
+}
+
+:dir(rtl) .lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item {
+  transform: translateX(50%);
+}
+
+:dir(rtl) .lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item[data-align="end"] {
+  transform: translateX(100%);
+}
+
+:dir(rtl) .lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item[data-align="start"] {
+  transform: none;
+}
+
+/* The tick: from the label up through the bar, at the threshold's point.
+   Drawn by the item so tick and label can never disagree about where the
+   limit is. */
+.lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item::before {
+  content: "";
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 50%;
+  inline-size: 2px;
+  block-size: calc(var(--lbee-progress-size, 1rem) + var(--lbee-progress-thresholds-gap) + var(--lbee-row, 0) * var(--lbee-row-h, 2.5rem) + 0.25rem);
+  margin-inline-start: -1px;
+  border-radius: 1px;
+  background: var(--lbee-progress-thresholds-tick-clr);
+}
+
+.lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item[data-align="start"]::before {
+  inset-inline-start: 0;
+  margin-inline-start: 0;
+}
+
+.lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item[data-align="end"]::before {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  margin-inline-start: 0;
+}
+
+.lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item.is-reached::before {
+  background: var(--lbee-progress-thresholds-tick-reached-clr);
+}
+
+@media (forced-colors: active) {
+  .lbee-progress-thresholds__list.is-placed .lbee-progress-thresholds__item::before {
+    background: CanvasText;
+  }
+}

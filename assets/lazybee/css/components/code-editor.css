@@ -1,0 +1,254 @@
+/*
+ * Lazybee Design System — Code Editor
+ * Specification: /specifications/v1.0/components/forms/code-editor.md
+ *
+ * JavaScript hook: data-lbee-code-editor. The host writes a root, an
+ * optional header and one <textarea class="lbee-code-editor__input">;
+ * lazybee.codeEditor builds the line-number gutter and the highlight
+ * layer around it. Without JavaScript the textarea stays a plain
+ * monospace code field — editable, submittable, just not highlighted.
+ *
+ * Colors: the Code Block palette, deliberately. The two components show
+ * the same languages on the same surface, and the same token resolving
+ * per theme in tokens.css is what keeps a snippet looking identical
+ * whether it is being read or being edited. There is no second syntax
+ * palette in this system — see code-block.md's "Don't".
+ *
+ * The .hljs-* token classes are styled once, in code-block.css, and both
+ * components consume them. That is why lazybee-wp-admin.css imports
+ * code-block.css before this file: an editor without it highlights into
+ * an unstyled span.
+ */
+
+.lbee-code-editor {
+  --lbee-code-editor-bg-clr: var(--lbee-code-block-bg-clr);
+  --lbee-code-editor-brd-clr: var(--lbee-code-block-brd-clr);
+  --lbee-code-editor-brd-clr-focus: var(--lbee-clr-focus-ring);
+  --lbee-code-editor-brd-clr-invalid: var(--lbee-clr-status-danger-strong);
+  --lbee-code-editor-txt-clr: var(--lbee-code-block-txt-clr);
+  --lbee-code-editor-txt-clr-muted: var(--lbee-code-block-txt-clr-muted);
+  --lbee-code-editor-gutter-txt-clr: var(--lbee-code-block-txt-clr-muted);
+  --lbee-code-editor-bg-clr-hover: var(--lbee-code-block-bg-clr-hover);
+  --lbee-code-editor-bg-clr-active: var(--lbee-code-block-bg-clr-active);
+  /* The caret and the glyphs it moves between are drawn by two different
+     elements, so the selection has to let the lower one through: an
+     opaque fill would hide the very text being selected. */
+  --lbee-code-editor-selection-bg-clr: color-mix(in srgb, var(--lbee-clr-focus-ring) 30%, transparent);
+  --lbee-code-editor-pad: var(--lbee-space-12);
+  /* How wide a literal tab renders. Follows the indent attribute where
+     one is set, so a file indented with tabs and a field that inserts
+     four spaces do not disagree with each other on screen. */
+  --lbee-code-editor-tab-size: 2;
+  /* The line box, in absolute terms and shared by all three layers.
+     Unitless line-heights multiply each layer's own font-size, and the
+     gutter's is deliberately smaller than the code's — computing the box
+     once here is what lets the numbers shrink without leaving the rows
+     they count. */
+  --lbee-code-editor-line-h: calc(var(--lbee-font-size-label) * var(--lbee-line-height-loose));
+
+  position: relative;
+  width: 100%;
+  background: var(--lbee-code-editor-bg-clr);
+  border: 1px solid var(--lbee-code-editor-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  /* The textarea fills the frame corner to corner; without this its
+     square corners cut through the rounded ones. */
+  overflow: hidden;
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+/* Header — same anatomy as the Code Block's, so a language label reads
+   the same whether the code is being read or edited. */
+
+.lbee-code-editor__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lbee-space-8);
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border-block-end: 1px solid var(--lbee-code-editor-brd-clr);
+  color: var(--lbee-code-editor-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-medium);
+  letter-spacing: var(--lbee-letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+/* Buttons in the header sit on the editor's surface, not the page's —
+   same reasoning as .lbee-code-block__header .lbee-button. */
+.lbee-code-editor__header .lbee-button {
+  --lbee-button-txt-clr: var(--lbee-code-editor-txt-clr-muted);
+  --lbee-button-bg-clr-hover: var(--lbee-code-editor-bg-clr-hover);
+  --lbee-button-bg-clr-active: var(--lbee-code-editor-bg-clr-active);
+}
+
+.lbee-code-editor__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+}
+
+/*
+ * One gutter row per logical line, which only holds because nothing
+ * wraps: white-space: pre below turns a long line into horizontal
+ * scrolling rather than a second visual row. A wrapping code editor with
+ * line numbers is a component whose numbers are wrong.
+ */
+
+.lbee-code-editor__gutter {
+  overflow: hidden;
+  padding: var(--lbee-code-editor-pad) var(--lbee-space-8);
+  border-inline-end: 1px solid var(--lbee-code-editor-brd-clr);
+  color: var(--lbee-code-editor-gutter-txt-clr);
+  /* Reference, not content: a step below the code it numbers, so the
+     column reads as a margin rather than as a second column of code.
+     Only the size changes — the line box above is the code's. */
+  font-size: var(--lbee-font-size-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lbee-code-editor__line {
+  display: block;
+}
+
+.lbee-code-editor__area {
+  position: relative;
+  min-width: 0;
+}
+
+/* The two text layers must agree on every metric that positions a glyph,
+   or the caret drifts from the character it is standing on. The gutter
+   shares the line box only — its font is smaller on purpose. */
+
+.lbee-code-editor__gutter,
+.lbee-code-editor__highlight,
+.lbee-code-editor__input {
+  font-family: var(--lbee-font-family-mono);
+  line-height: var(--lbee-code-editor-line-h);
+  letter-spacing: normal;
+  tab-size: var(--lbee-code-editor-tab-size);
+}
+
+.lbee-code-editor__highlight,
+.lbee-code-editor__input {
+  /* Code Block's size, for the same reason it is one step below body-sm
+     there: a monospace face reads larger than the prose around it. */
+  font-size: var(--lbee-font-size-label);
+}
+
+.lbee-code-editor__highlight,
+.lbee-code-editor__input {
+  margin: 0;
+  padding: var(--lbee-code-editor-pad);
+  border: 0;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.lbee-code-editor__highlight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--lbee-code-editor-txt-clr);
+}
+
+.lbee-code-editor__highlight code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+}
+
+.lbee-code-editor__input {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 6rem;
+  background: transparent;
+  color: var(--lbee-code-editor-txt-clr);
+  overflow: auto;
+  resize: vertical;
+}
+
+.lbee-code-editor__input::placeholder {
+  color: var(--lbee-code-editor-txt-clr-muted);
+}
+
+/*
+ * Enhanced only. `.lbee-code-editor__area` is created by lazybee.codeEditor,
+ * so these two rules apply exactly when there is a highlight layer to
+ * read the text from — without JavaScript the textarea keeps drawing its
+ * own, and nobody is left editing invisible text.
+ */
+
+.lbee-code-editor__area > .lbee-code-editor__input {
+  color: transparent;
+  caret-color: var(--lbee-code-editor-txt-clr);
+}
+
+.lbee-code-editor__area > .lbee-code-editor__input::selection {
+  background: var(--lbee-code-editor-selection-bg-clr);
+}
+
+/*
+ * The focus ring belongs on the frame, not on the control: the textarea
+ * is the whole inner box, so its own ring would be drawn behind the
+ * gutter and the header rather than around what the user is editing.
+ *
+ * Guarded by @supports, because a browser without :has() would suppress
+ * the control's ring and have nothing to draw instead — an invisible
+ * focus, which is worse than a ring in the wrong place.
+ */
+
+@supports selector(:has(*)) {
+  .lbee-code-editor__input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .lbee-code-editor:has(.lbee-code-editor__input:focus-visible) {
+    border-color: var(--lbee-code-editor-brd-clr-focus);
+    box-shadow: var(--lbee-focus-ring);
+  }
+}
+
+.lbee-code-editor:has(.lbee-code-editor__input[aria-invalid="true"]) {
+  border-color: var(--lbee-code-editor-brd-clr-invalid);
+}
+
+/* Disabled text is exempt from the contrast minimum (WCAG 1.4.3); the
+   syntax colors are generated markup, so the layer dims as a whole
+   rather than every .hljs-* rule gaining a disabled variant. */
+
+.lbee-code-editor:has(.lbee-code-editor__input:disabled) .lbee-code-editor__highlight,
+.lbee-code-editor:has(.lbee-code-editor__input:disabled) .lbee-code-editor__gutter {
+  opacity: 0.55;
+}
+
+.lbee-code-editor__input:disabled {
+  cursor: not-allowed;
+}
+
+/*
+ * Forced colors: every syntax color collapses to one system color, so
+ * the highlight layer has nothing left to say and would only double
+ * every glyph behind a transparent textarea. The control draws its own
+ * text again instead.
+ */
+
+@media (forced-colors: active) {
+  .lbee-code-editor__highlight {
+    display: none;
+  }
+
+  .lbee-code-editor__area > .lbee-code-editor__input {
+    color: CanvasText;
+    caret-color: CanvasText;
+  }
+}

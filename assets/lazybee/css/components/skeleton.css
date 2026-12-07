@@ -1,0 +1,103 @@
+/*
+ * Lazybee Design System — Skeleton
+ * Specification: /specifications/v1.0/components/data-display/skeleton.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-skeleton-inline-size
+ *   --lbee-skeleton-block-size
+ *   --lbee-skeleton-bg-clr
+ *   --lbee-skeleton-highlight-clr
+ *   --lbee-skeleton-radius
+ *   --lbee-skeleton-duration
+ *
+ * Shapes, not templates. A "card skeleton" would have to guess a card's
+ * contents and would be wrong the moment the card changed, so the consumer
+ * composes these into the shape of the real content.
+ *
+ * The whole group is aria-hidden and the region carries aria-busy — there
+ * is no information in a grey rectangle, and announcing "image, image,
+ * image" is worse than silence.
+ */
+
+.lbee-skeleton {
+  --lbee-skeleton-inline-size: 100%;
+  --lbee-skeleton-block-size: 1em;
+  --lbee-skeleton-bg-clr: var(--lbee-surface-bg-clr-sunken);
+  --lbee-skeleton-highlight-clr: var(--lbee-bg-clr-subtle);
+  --lbee-skeleton-radius: var(--lbee-radius-sm);
+  /* Not a motion token: those collapse to 0ms under reduced motion, and
+     the right reduced-motion treatment here is removing the shimmer
+     entirely rather than running it infinitely fast. */
+  --lbee-skeleton-duration: 1.4s;
+
+  display: block;
+  inline-size: var(--lbee-skeleton-inline-size);
+  block-size: var(--lbee-skeleton-block-size);
+  border-radius: var(--lbee-skeleton-radius);
+  background-color: var(--lbee-skeleton-bg-clr);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--lbee-skeleton-highlight-clr) 50%,
+    transparent 100%
+  );
+  /* 200% wide so the highlight can travel the full width and off the end
+     rather than appearing to bounce. */
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: lbee-skeleton-sweep var(--lbee-skeleton-duration) ease-in-out infinite;
+  /* Never a tab stop, and nothing inside to select. */
+  user-select: none;
+}
+
+@keyframes lbee-skeleton-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Shapes ------------------------------------------------------------ */
+
+.lbee-skeleton--title {
+  --lbee-skeleton-block-size: 1.5em;
+  --lbee-skeleton-radius: var(--lbee-radius-sm);
+}
+
+.lbee-skeleton--block {
+  --lbee-skeleton-block-size: 8rem;
+  --lbee-skeleton-radius: var(--lbee-radius-md);
+}
+
+.lbee-skeleton--circle {
+  --lbee-skeleton-block-size: var(--lbee-skeleton-inline-size);
+  --lbee-skeleton-radius: var(--lbee-radius-full);
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /*
+   * Removed, not slowed. A shimmer is decoration carrying no information,
+   * so unlike Spinner there is nothing lost by stopping it — and a
+   * sweeping gradient across a whole page of placeholders is exactly the
+   * kind of large-area motion the preference exists to prevent.
+   */
+  .lbee-skeleton {
+    background-image: none;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  /*
+   * Backgrounds are flattened, so an unbordered placeholder disappears
+   * into the page and the layout reads as empty rather than loading.
+   */
+  .lbee-skeleton {
+    background-image: none;
+    animation: none;
+    border: 1px solid CanvasText;
+  }
+}

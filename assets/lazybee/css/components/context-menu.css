@@ -1,0 +1,29 @@
+/*
+ * Lazybee Design System — Context Menu
+ * Specification: /specifications/v1.0/components/navigation/context-menu.md
+ *
+ * A Context Menu IS a menu surface: the element carries .lbee-menu as
+ * well as .lbee-context-menu, so items, separators, groups, tokens and the
+ * keyboard contract all come from components/dropdown-menu.css unchanged.
+ * This file changes one thing — where it is: fixed to the viewport, at
+ * the point lazybee.contextMenu writes as inline left/top when it opens.
+ * There is no .lbee-context-menu__item.
+ *
+ * Requires components/dropdown-menu.css to be imported first.
+ */
+
+.lbee-context-menu {
+  position: fixed;
+  /* The script places it; nothing anchors it in the flow. */
+  inset: auto;
+}
+
+/*
+ * The element a menu belongs to. Nothing visible: a right-click target
+ * looks like what it is — a row, a card, a file — and a decoration that
+ * said "right-click me" would be one more thing to explain. The visible
+ * route to the same actions is the host's business (see the spec).
+ */
+[data-lbee-context-menu] {
+  -webkit-touch-callout: none;
+}

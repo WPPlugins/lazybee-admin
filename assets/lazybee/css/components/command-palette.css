@@ -1,0 +1,191 @@
+/*
+ * Lazybee Design System — Command Palette
+ * Specification: /specifications/v1.0/components/navigation/command-palette.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-command-palette-max-w
+ *   --lbee-command-palette-option-txt-clr
+ *   --lbee-command-palette-option-bg-clr-active
+ *
+ * A Command Palette IS a Modal: the root carries .lbee-modal as well as
+ * .lbee-command-palette, so the native <dialog>, the scrim, the top layer,
+ * focus containment and lazybee.modal's transition all come from
+ * components/modal.css unchanged. This file gives it the shape a
+ * palette has — high on the screen, a search row, a list — and the
+ * option styling. The list is the Combobox's list-autocomplete, drawn
+ * inline instead of floating.
+ *
+ * Requires components/modal.css to be imported first.
+ */
+
+.lbee-command-palette {
+  --lbee-command-palette-max-w: 36rem;
+  --lbee-command-palette-option-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-command-palette-option-bg-clr-active: var(--lbee-clr-action-ghost-hover);
+
+  --lbee-modal-max-w: var(--lbee-command-palette-max-w);
+
+  /* Near the top, not centred: the list grows and shrinks as the user
+     types, and a centred dialog would jump with every keystroke. */
+  margin-block: 10vh auto;
+  max-height: calc(100dvh - 20vh);
+}
+
+.lbee-command-palette__search {
+  display: flex;
+  align-items: center;
+  /* space.4, not space.12: the input carries space.8 of its own padding
+     below, and the two together are the space.12 this row used to hold
+     on its own. Moving it into the field gives the control a box with
+     air in it — for a focus treatment, a background, a selection — while
+     the text stays exactly where it was, on the same line as the option
+     labels below. */
+  gap: var(--lbee-space-4);
+  padding: var(--lbee-space-12) var(--lbee-space-16);
+  border-block-end: 1px solid var(--lbee-brd-clr-default);
+  transition: border-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+/* The one control in the dialog. Its focus is shown on the row, because
+   the row is the box the user sees. */
+.lbee-command-palette__search:focus-within {
+  border-block-end-color: var(--lbee-clr-focus-ring);
+}
+
+.lbee-command-palette__search-icon {
+  flex: none;
+  inline-size: var(--lbee-icon-size-md);
+  block-size: var(--lbee-icon-size-md);
+  color: var(--lbee-txt-clr-muted);
+}
+
+.lbee-command-palette__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  border: 0;
+  background: transparent;
+  color: var(--lbee-txt-clr-primary);
+  font-family: inherit;
+  font-size: var(--lbee-font-size-body);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-command-palette__input::placeholder {
+  color: var(--lbee-txt-clr-muted);
+}
+
+.lbee-command-palette__input:focus {
+  outline: none;
+}
+
+/* The list ------------------------------------------------------------ */
+
+.lbee-command-palette__listbox {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: var(--lbee-space-4);
+  overflow-y: auto;
+}
+
+.lbee-command-palette__group-label {
+  padding: var(--lbee-space-8) var(--lbee-space-12) var(--lbee-space-4);
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+.lbee-command-palette__option {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-12);
+  width: 100%;
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border: 0;
+  border-radius: var(--lbee-radius-sm);
+  background: transparent;
+  color: var(--lbee-command-palette-option-txt-clr);
+  font-family: inherit;
+  font-size: var(--lbee-font-size-body-sm);
+  line-height: var(--lbee-line-height-snug);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/*
+ * Highlight by state, not :focus — focus stays in the input and
+ * aria-activedescendant points here (see combobox.css for the same
+ * rule and why).
+ */
+.lbee-command-palette__option[aria-selected="true"] {
+  background: var(--lbee-command-palette-option-bg-clr-active);
+}
+
+/*
+ * The ring only when the keyboard put the highlight there.
+ *
+ * The pointer highlights as the arrows do, so the two never disagree
+ * about which option is current — but the ring says "this is where the
+ * keys will act", and under a mouse pointer that is both untrue and
+ * noisy. The script marks the list while the pointer is driving; the
+ * ring is drawn in the absence of that mark, so keyboard use — the case
+ * that actually needs an indicator — is the default.
+ */
+.lbee-command-palette__listbox:not([data-lbee-pointer-active])
+  .lbee-command-palette__option[aria-selected="true"] {
+  box-shadow: inset 0 0 0 2px var(--lbee-clr-focus-ring);
+}
+
+.lbee-command-palette__option[aria-disabled="true"] {
+  color: var(--lbee-txt-clr-disabled);
+  cursor: not-allowed;
+}
+
+.lbee-command-palette__icon {
+  flex: none;
+  inline-size: var(--lbee-icon-size-md);
+  block-size: var(--lbee-icon-size-md);
+  color: var(--lbee-txt-clr-muted);
+}
+
+.lbee-command-palette__shortcut {
+  margin-inline-start: auto;
+  padding-inline-start: var(--lbee-space-16);
+  color: var(--lbee-txt-clr-muted);
+  font-family: inherit;
+  font-size: var(--lbee-font-size-caption);
+  white-space: nowrap;
+}
+
+.lbee-command-palette__empty {
+  margin: 0;
+  padding: var(--lbee-space-24) var(--lbee-space-16);
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-body-sm);
+  text-align: center;
+}
+
+/* Key hints. Optional; a palette used daily does not need them, a
+   palette met for the first time does. */
+.lbee-command-palette__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lbee-space-16);
+  padding: var(--lbee-space-8) var(--lbee-space-16);
+  border-block-start: 1px solid var(--lbee-brd-clr-default);
+  background: var(--lbee-bg-clr-subtle);
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+}
+
+.lbee-command-palette__footer kbd {
+  font-family: inherit;
+}
+
+@media (forced-colors: active) {
+  .lbee-command-palette__option[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

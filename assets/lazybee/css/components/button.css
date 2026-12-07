@@ -1,0 +1,172 @@
+/*
+ * Lazybee Design System — Button
+ * Specification: /specifications/v1.0/components/actions/button.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-button-bg-clr(-hover|-active|-disabled)
+ *   --lbee-button-txt-clr(-disabled)
+ *   --lbee-button-brd-clr(-focus)
+ *   --lbee-button-icon-size
+ *
+ * Leading/trailing icons need no positional class: `.lbee-button__icon`
+ * placed before the label text is a leading icon, after it a trailing
+ * icon — plain DOM order inside the flex row. Icon color always
+ * inherits `currentColor`, so it follows `--lbee-button-txt-clr` (and
+ * its disabled/hover variants) automatically; icon markup must use
+ * `stroke="currentColor"`/`fill="currentColor"`, never a fixed color.
+ */
+
+.lbee-button {
+  --lbee-button-bg-clr: var(--lbee-clr-action-primary-default);
+  --lbee-button-bg-clr-hover: var(--lbee-clr-action-primary-hover);
+  --lbee-button-bg-clr-active: var(--lbee-clr-action-primary-active);
+  --lbee-button-bg-clr-disabled: var(--lbee-clr-action-primary-disabled);
+  /* A theme with a light primary fill sets its own ink (Hive: yellow). */
+  --lbee-button-txt-clr: var(--lbee-button-primary-ink, var(--lbee-txt-clr-on-primary));
+  --lbee-button-txt-clr-disabled: var(--lbee-txt-clr-disabled);
+  /* A theme can frame the primary fill (Hive: an ink edge on the yellow). */
+  --lbee-button-brd-clr: var(--lbee-button-primary-brd, transparent);
+  --lbee-button-brd-clr-focus: var(--lbee-clr-focus-ring);
+  --lbee-button-icon-size: var(--lbee-icon-size-md);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lbee-space-8);
+  padding: var(--lbee-space-8) var(--lbee-space-16);
+  min-height: 2.5rem;
+  border: 1px solid var(--lbee-button-brd-clr);
+  border-radius: var(--lbee-radius-button);
+  background: var(--lbee-button-bg-clr);
+  color: var(--lbee-button-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    border-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-button:hover {
+  background: var(--lbee-button-bg-clr-hover);
+}
+
+.lbee-button:active {
+  background: var(--lbee-button-bg-clr-active);
+}
+
+.lbee-button:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-button-brd-clr-focus);
+}
+
+.lbee-button:disabled,
+.lbee-button[aria-disabled="true"] {
+  background-color: var(--lbee-button-bg-clr-disabled);
+  color: var(--lbee-button-txt-clr-disabled);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+/* Variants */
+
+.lbee-button--secondary {
+  /* A theme may let the secondary button show what is behind it (Hive:
+     transparent, an outline with a veil on hover). */
+  --lbee-button-bg-clr: var(--lbee-button-secondary-fill, var(--lbee-clr-action-secondary-default));
+  --lbee-button-bg-clr-hover: var(--lbee-button-secondary-fill-hover, var(--lbee-clr-action-secondary-hover));
+  --lbee-button-bg-clr-active: var(--lbee-button-secondary-fill-active, var(--lbee-clr-action-secondary-active));
+  --lbee-button-txt-clr: var(--lbee-txt-clr-primary);
+  /* A theme may give outlined buttons their own edge (Hive: the card
+     frame in dark, the field edge in light); Button Group lines follow. */
+  --lbee-button-brd-clr: var(--lbee-button-frame, var(--lbee-brd-clr-default));
+}
+
+.lbee-button--ghost {
+  --lbee-button-bg-clr: transparent;
+  --lbee-button-bg-clr-hover: var(--lbee-clr-action-ghost-hover);
+  --lbee-button-bg-clr-active: var(--lbee-clr-action-ghost-active);
+  --lbee-button-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-button-brd-clr: transparent;
+  /* A ghost has no surface, and a disabled one must not grow one. The
+     shared disabled fill reads as pressed rather than unavailable —
+     visible on any row of ghost icon buttons where one end is
+     disabled. The muted text colour is what says disabled here. */
+  --lbee-button-bg-clr-disabled: transparent;
+}
+
+/* Ink: the second primary. Black on a light surface, white on a dark one
+   (the inverse tokens), for the main action where red would compete with
+   a red that means something else on the same screen — a danger state, a
+   brand mark, a highlighted chart. Not a replacement for primary: one
+   screen still has one main action. */
+.lbee-button--ink {
+  --lbee-button-bg-clr: var(--lbee-inverse-bg-clr);
+  /* Hover and active lift the fill toward its own text colour: visible on
+     black and on white alike, where a brightness filter barely moved
+     near-black. */
+  --lbee-button-bg-clr-hover: color-mix(in srgb, var(--lbee-inverse-bg-clr) 80%, var(--lbee-inverse-txt-clr));
+  --lbee-button-bg-clr-active: color-mix(in srgb, var(--lbee-inverse-bg-clr) 70%, var(--lbee-inverse-txt-clr));
+  --lbee-button-txt-clr: var(--lbee-inverse-txt-clr);
+  --lbee-button-brd-clr: transparent;
+}
+
+.lbee-button--danger {
+  --lbee-button-brd-clr: transparent;
+  /* Hover and active darken the danger red itself: the primary steps are
+     not red in every theme. */
+  --lbee-button-bg-clr: var(--lbee-clr-status-danger-strong);
+  --lbee-button-bg-clr-hover: color-mix(in srgb, var(--lbee-clr-status-danger-strong) 88%, #000000);
+  --lbee-button-bg-clr-active: color-mix(in srgb, var(--lbee-clr-status-danger-strong) 76%, #000000);
+  --lbee-button-txt-clr: var(--lbee-txt-clr-on-primary);
+}
+
+/* Sizes */
+
+/* A smaller box takes a smaller corner. At the default radius a 32px
+   control reads as noticeably rounder than the 40px one beside it,
+   because the corner is a larger fraction of the height it is cutting
+   into. The same step applies to Input --sm, so a small button and a
+   small field in one row still agree. */
+.lbee-button--sm {
+  min-height: 2rem;
+  padding: var(--lbee-space-4) var(--lbee-space-12);
+  border-radius: var(--lbee-radius-button-sm);
+  font-size: var(--lbee-font-size-label);
+  --lbee-button-icon-size: var(--lbee-icon-size-sm);
+}
+
+.lbee-button--lg {
+  min-height: 3rem;
+  padding: var(--lbee-space-12) var(--lbee-space-24);
+  font-size: var(--lbee-font-size-body);
+  --lbee-button-icon-size: var(--lbee-icon-size-lg);
+}
+
+/* Icon-only (see icon-button.md) */
+
+.lbee-button--icon {
+  padding: var(--lbee-space-8);
+  aspect-ratio: 1;
+}
+
+.lbee-button--icon.lbee-button--sm {
+  padding: var(--lbee-space-4);
+}
+
+.lbee-button--icon.lbee-button--lg {
+  padding: var(--lbee-space-12);
+}
+
+.lbee-button__icon {
+  width: var(--lbee-button-icon-size);
+  height: var(--lbee-button-icon-size);
+  flex: none;
+}
+
+@media (forced-colors: active) {
+  .lbee-button {
+    border-color: ButtonText;
+  }
+}

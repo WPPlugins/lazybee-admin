@@ -1,0 +1,289 @@
+/*
+ * Lazybee Design System — Comparison Table
+ * Specification: /specifications/v1.0/components/data-display/comparison-table.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-comparison-table-mark-clr-yes|-no|-limited
+ *   --lbee-comparison-table-mark-size
+ *   --lbee-comparison-table-col-bg-clr-recommended
+ *   --lbee-comparison-table-group-bg-clr
+ *   --lbee-comparison-table-group-txt-clr
+ *
+ * A Comparison Table is a Table with the axis the other way round: the
+ * row is a feature and the column is a plan, so the feature goes in a
+ * <th scope="row"> and the plan in a <th scope="col">. That is the whole
+ * component — cells, the head band, the in-a-card treatment and the
+ * closing-line rule are table.css's and are not forked here.
+ *
+ * No JavaScript, deliberately. Nothing changes after render: no sorting
+ * (the row order is editorial), no filtering, no selection.
+ */
+
+.lbee-comparison-table {
+  --lbee-comparison-table-mark-clr-yes: var(--lbee-clr-status-success-txt);
+  /* Muted, not red. A feature a plan does not have is not a failure, and
+     red is this system's colour for something having gone wrong —
+     spending it here is the table raising its voice on the seller's
+     behalf. The one place this component departs from what comparison
+     tables on the web usually look like, and it is deliberate. */
+  --lbee-comparison-table-mark-clr-no: var(--lbee-txt-clr-muted);
+  --lbee-comparison-table-mark-clr-limited: var(--lbee-clr-status-warning-txt);
+  --lbee-comparison-table-mark-size: var(--lbee-icon-size-md);
+  /* The brand's subtle tint, as Dropzone and the choice card use it:
+     brand, not meaning. A recommended plan is not a status. */
+  --lbee-comparison-table-col-bg-clr-recommended: var(--lbee-feature-col-fill);
+  --lbee-comparison-table-col-brd-clr-recommended: var(--lbee-feature-col-brd, transparent);
+  --lbee-comparison-table-group-bg-clr: var(--lbee-surface-bg-clr-subtle);
+  --lbee-comparison-table-group-txt-clr: var(--lbee-txt-clr-primary);
+}
+
+/*
+ * A plan name is a name, not a column label. Table sets its head in
+ * uppercase at caption size, which is right for "Last used" and wrong
+ * for "Unternehmen" — and this head also carries a Badge, which a
+ * shouting label crowds.
+ */
+.lbee-comparison-table thead th {
+  color: var(--lbee-table-head-ink, var(--lbee-table-txt-clr));
+  /* The meta face like every table head (mono in the themes), only
+     without the uppercase. */
+  font-family: var(--lbee-font-family-meta);
+  font-size: var(--lbee-font-size-body-sm);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* A Badge in the head keeps its own face; it is a label, not a column
+   name. */
+.lbee-comparison-table thead .lbee-badge {
+  font-family: var(--lbee-font-family-sans);
+}
+
+/* The feature reads as the label of its row; the plan columns are the
+   answers, and answers line up under the name they belong to. */
+.lbee-comparison-table tbody th[scope="row"] {
+  font-weight: var(--lbee-font-weight-medium);
+  vertical-align: middle;
+}
+
+.lbee-comparison-table thead th:not(:first-child),
+.lbee-comparison-table tbody td {
+  text-align: center;
+}
+
+.lbee-comparison-table tbody td {
+  vertical-align: middle;
+}
+
+/* The recommended column ----------------------------------------------- *
+ *
+ * On the <col>, which is the one job <colgroup> has. Its background
+ * paints below the row backgrounds, so a hovered row covers it — hover
+ * is transient and a scan aid, so that is the right way round — and
+ * --striped would cover it permanently, which is why the two variants
+ * are not combined.
+ *
+ * Never the only marking: the column's header says so in words. That is
+ * the specification's rule, not something CSS can enforce.
+ */
+
+.lbee-comparison-table__col--recommended {
+  /* A <col>'s background is positioned against the whole column, so a
+     gradient here runs top to bottom through it as one band (Hive: the
+     feature surface of the recommended Price Box, at full strength). */
+  background: var(--lbee-comparison-table-col-bg-clr-recommended);
+}
+
+/*
+ * The column cannot reach its cells' text, so the cells are found by
+ * position: the <col>'s index in the <colgroup> is the cell's index in
+ * its row. Columns 2–7; a comparison wider than six plans is a different
+ * problem. Group rows span the table and are left alone. Without :has()
+ * the cells simply keep the normal text colours — readable in base, and
+ * in Hive a strong band behind default text.
+ */
+.lbee-comparison-table:has(colgroup > col:nth-child(2).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(2),
+.lbee-comparison-table:has(colgroup > col:nth-child(3).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(3),
+.lbee-comparison-table:has(colgroup > col:nth-child(4).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(4),
+.lbee-comparison-table:has(colgroup > col:nth-child(5).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(5),
+.lbee-comparison-table:has(colgroup > col:nth-child(6).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(6),
+.lbee-comparison-table:has(colgroup > col:nth-child(7).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(7) {
+  --lbee-comparison-table-mark-clr-yes: var(--lbee-feature-icon);
+  --lbee-comparison-table-mark-clr-no: var(--lbee-feature-txt-3);
+  --lbee-comparison-table-mark-clr-limited: var(--lbee-feature-txt);
+  color: var(--lbee-feature-txt);
+  /* The band's side edges (Hive: the colour card's translucent ink edge);
+     inset, so the column keeps its width. */
+  box-shadow: inset 1px 0 0 var(--lbee-comparison-table-col-brd-clr-recommended), inset -1px 0 0 var(--lbee-comparison-table-col-brd-clr-recommended);
+}
+
+/* The Badge sets its colours on itself, so it is reached directly. */
+.lbee-comparison-table:has(colgroup > col:nth-child(2).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(2) .lbee-badge,
+.lbee-comparison-table:has(colgroup > col:nth-child(3).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(3) .lbee-badge,
+.lbee-comparison-table:has(colgroup > col:nth-child(4).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(4) .lbee-badge,
+.lbee-comparison-table:has(colgroup > col:nth-child(5).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(5) .lbee-badge,
+.lbee-comparison-table:has(colgroup > col:nth-child(6).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(6) .lbee-badge,
+.lbee-comparison-table:has(colgroup > col:nth-child(7).lbee-comparison-table__col--recommended)
+  tbody tr:not(:has(> .lbee-comparison-table__group)) > :nth-child(7) .lbee-badge {
+  --lbee-badge-bg-clr: var(--lbee-feature-badge-bg);
+  --lbee-badge-txt-clr: var(--lbee-feature-badge-txt);
+  --lbee-badge-brd-clr: var(--lbee-feature-badge-brd);
+}
+
+/*
+ * Row hover. Table paints it on the <tr>, and a row's background covers
+ * the column's — white text on the hover grey. Here the hover moves to
+ * the cells, and the recommended cell stays clear so the band shows
+ * through, lifted by a wash instead.
+ */
+.lbee-comparison-table tbody tr:hover {
+  background: none;
+}
+
+.lbee-comparison-table tbody tr:hover > :not(.lbee-comparison-table__group) {
+  background: var(--lbee-table-row-bg-clr-hover);
+}
+
+.lbee-comparison-table:has(colgroup > col:nth-child(2).lbee-comparison-table__col--recommended)
+  tbody tr:hover:not(:has(> .lbee-comparison-table__group)) > :nth-child(2),
+.lbee-comparison-table:has(colgroup > col:nth-child(3).lbee-comparison-table__col--recommended)
+  tbody tr:hover:not(:has(> .lbee-comparison-table__group)) > :nth-child(3),
+.lbee-comparison-table:has(colgroup > col:nth-child(4).lbee-comparison-table__col--recommended)
+  tbody tr:hover:not(:has(> .lbee-comparison-table__group)) > :nth-child(4),
+.lbee-comparison-table:has(colgroup > col:nth-child(5).lbee-comparison-table__col--recommended)
+  tbody tr:hover:not(:has(> .lbee-comparison-table__group)) > :nth-child(5),
+.lbee-comparison-table:has(colgroup > col:nth-child(6).lbee-comparison-table__col--recommended)
+  tbody tr:hover:not(:has(> .lbee-comparison-table__group)) > :nth-child(6),
+.lbee-comparison-table:has(colgroup > col:nth-child(7).lbee-comparison-table__col--recommended)
+  tbody tr:hover:not(:has(> .lbee-comparison-table__group)) > :nth-child(7) {
+  background: transparent;
+  box-shadow: inset 1px 0 0 var(--lbee-comparison-table-col-brd-clr-recommended), inset -1px 0 0 var(--lbee-comparison-table-col-brd-clr-recommended), inset 0 0 0 100vmax rgb(255 255 255 / 0.08);
+}
+
+/* Group row ------------------------------------------------------------ *
+ *
+ * The head band's treatment, reused for a section heading — the
+ * uppercase caption style that was wrong for a plan name is exactly
+ * right for "Analyse". Opaque, so the row hover behind it never shows.
+ */
+
+.lbee-comparison-table__group {
+  background: var(--lbee-comparison-table-group-bg-clr);
+  font-family: var(--lbee-font-family-meta);
+  color: var(--lbee-comparison-table-group-txt-clr);
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-semibold);
+  letter-spacing: var(--lbee-letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+/* The mark ------------------------------------------------------------- *
+ *
+ * Three values that differ in shape, not only in hue: a reader who
+ * cannot separate red from green still separates a tick from a cross
+ * from a warning, and so does forced-colors. The glyph is aria-hidden
+ * and the cell carries a visually-hidden word beside it — colour alone
+ * fails WCAG 1.4.1, a glyph alone says nothing to a screen reader, and
+ * the two together still say nothing to it.
+ */
+
+.lbee-comparison-table__mark {
+  /* inline-block, because base.css makes every svg display: block and a
+     block box ignores the cell's text-align — the mark sat against the
+     cell's leading padding while the value cells beside it centred, and
+     the column read as two columns. Tree's twisty gets away without this
+     by living in a flex row; a table cell is not one.
+
+     One class rather than composing on .lbee-icon: the mark is in every
+     cell of the table, and a second class per cell is markup a host has
+     to remember thirty times. */
+  display: inline-block;
+  inline-size: var(--lbee-comparison-table-mark-size);
+  block-size: var(--lbee-comparison-table-mark-size);
+  vertical-align: middle;
+}
+
+.lbee-comparison-table__mark--yes {
+  color: var(--lbee-comparison-table-mark-clr-yes);
+}
+
+.lbee-comparison-table__mark--no {
+  color: var(--lbee-comparison-table-mark-clr-no);
+}
+
+.lbee-comparison-table__mark--limited {
+  color: var(--lbee-comparison-table-mark-clr-limited);
+}
+
+/* Pinned labels -------------------------------------------------------- *
+ *
+ * The half that matters on a phone: a reader who has scrolled to the
+ * fourth plan and can no longer see which feature they are on is reading
+ * a grid of ticks. The sticky head is data-grid.css's, shared rather
+ * than restated; this is the other axis.
+ */
+
+.lbee-comparison-table--pinned-labels
+  :is(thead, tbody) th:first-child:not(.lbee-comparison-table__group) {
+  position: sticky;
+  inset-inline-start: 0;
+  /* Above the cells scrolling underneath, inside the wrapper's own
+     stacking context. */
+  z-index: 1;
+  /* Opaque, or the plan columns show through as they pass behind. */
+  background: var(--lbee-table-bg-clr);
+  /* The pinned column's edge as a shadow rather than a border: a border
+     paints on the cell box and the cells scrolling under it overlap it,
+     the same reason the sticky head draws its line as a pseudo-element.
+     A shadow is also composable — the head's corner cell already owns
+     its ::after. */
+  box-shadow: 1px 0 0 0 var(--lbee-table-row-brd-clr);
+}
+
+/* The corner belongs to both sticky axes and has to sit above each. The
+   :not() matches the pinned rule's specificity, so the head band wins
+   here instead of the pinned column's table background. */
+.lbee-comparison-table--pinned-labels thead th:first-child:not(.lbee-comparison-table__group) {
+  z-index: 2;
+  background: linear-gradient(var(--lbee-table-head-bg-clr), var(--lbee-table-head-bg-clr)), var(--lbee-table-bg-clr);
+}
+
+/* A pinned label still belongs to its row, so it takes the row's hover
+   with it; it cannot inherit the background it is painting over. */
+.lbee-comparison-table--pinned-labels tbody tr:hover > th:first-child {
+  background: var(--lbee-table-row-bg-clr-hover);
+}
+
+/*
+ * A group row's cell is also a first child, and it spans the table —
+ * pinning it would slide the section heading sideways with the scroll,
+ * and the pinned rule's opaque background would paint over the group's
+ * own tint. Excluded above with :not() rather than overridden back:
+ * three declarations undone one at a time is a rule arguing with itself.
+ */
+
+@media (forced-colors: active) {
+  /* The three marks keep their glyphs; only their hues are flattened,
+     which is precisely why the shapes had to differ. */
+  .lbee-comparison-table__mark {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+
+  .lbee-comparison-table--pinned-labels
+    :is(thead, tbody) th:first-child:not(.lbee-comparison-table__group) {
+    box-shadow: none;
+    border-inline-end: 1px solid CanvasText;
+  }
+}

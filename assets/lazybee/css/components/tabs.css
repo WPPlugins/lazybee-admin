@@ -1,0 +1,280 @@
+/*
+ * Lazybee Design System — Tabs
+ * Specification: /specifications/v1.0/components/navigation/tabs.md
+ *
+ * Link-based tabs for server-rendered views: each tab is a real
+ * navigation target. The current tab is marked with
+ * aria-current="page"; styling keys off that attribute. Panel mode
+ * (role="tablist") uses the same two classes.
+ *
+ * The row is a rule with tabs standing on it, not a box with tabs
+ * inside it.
+ *
+ * It used to be a box: a bordered, rounded strip filled with glass. That
+ * treatment answered a question the component does not have — a tab row
+ * is not a surface holding content, it is a boundary between the row of
+ * choices and the view below. Drawn as a strip it read as an empty card
+ * that happened to contain buttons, it indented the first tab away from
+ * the column everything else on the page aligns to, and inside a Card it
+ * needed a second set of values to stop disappearing into the surface it
+ * sat on. A single rule under the row says the same thing with one
+ * declaration, in every container, and lines the tabs up with the
+ * content they switch.
+ *
+ * The strip is still reachable: --lbee-tabs-bg-clr and --lbee-tabs-backdrop
+ * remain public and are still consumed below, defaulting to transparent
+ * and none. A host that set them to put an opaque bar over an image
+ * keeps exactly what it had.
+ */
+
+.lbee-tabs {
+  --lbee-tabs-bg-clr: transparent;
+  --lbee-tabs-backdrop: none;
+  --lbee-tabs-brd-clr: var(--lbee-brd-clr-default);
+  /* Declared here, not on .lbee-tab, because the toggle variant sets it on
+     the row: a custom property declared on the element itself beats the
+     inherited one, so a value on .lbee-tab could never be overridden from
+     its container. */
+  --lbee-tab-radius: var(--lbee-radius-sm) var(--lbee-radius-sm) 0 0;
+  /* Size lives on the row, like the radius and for the same reason: one
+     row is one size, and a tab must not be able to disagree with its
+     neighbours about how tall the row is. */
+  --lbee-tab-font-size: var(--lbee-font-size-body-sm);
+  --lbee-tab-pad-y: var(--lbee-space-4);
+  --lbee-tab-pad-x: var(--lbee-space-16);
+  --lbee-tab-icon-size: var(--lbee-icon-size-sm);
+
+  display: flex;
+  gap: var(--lbee-space-4);
+  width: 100%;
+  border-block-end: 1px solid var(--lbee-tabs-brd-clr);
+  background: var(--lbee-tabs-bg-clr);
+  -webkit-backdrop-filter: var(--lbee-tabs-backdrop);
+  backdrop-filter: var(--lbee-tabs-backdrop);
+  overflow-x: auto;
+}
+
+/*
+ * Toggle variant — the same component, behaving identically, worn as a
+ * segmented control: pills inside one track, no rule.
+ *
+ * It is for a switch between *renderings of one thing* — a chart's
+ * day/week/month, a list's table/grid, a sample's HTML/CSS/JS — where the
+ * choices are peers of each other rather than sections of the view below
+ * them. The rule in the default reads as "everything under this line
+ * belongs to the tab above"; where there is no such territory to delimit,
+ * the line is drawing a boundary that is not there.
+ *
+ * Since 1.45.0 with a track. It was deliberately left out before ("a
+ * filled tab beside two unfilled ones already says it"); in practice the
+ * loose pills read as part of whatever heading stood next to them, and
+ * the track is what makes the row one control. It sizes to its content.
+ */
+
+.lbee-tabs--toggle {
+  /* The button radius: a toggle tab is a button among peers, and in a
+     theme with pill buttons it is a pill too. */
+  --lbee-tab-radius: var(--lbee-radius-button-sm);
+
+  display: inline-flex;
+  width: auto;
+  max-width: 100%;
+  /* Inside a flex or grid column (a stack) a child is stretched to the
+     column's width whatever its own display; keep the track to its content. */
+  align-self: flex-start;
+  justify-self: start;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--lbee-brd-clr-subtle);
+  border-radius: calc(var(--lbee-radius-button-sm) + 3px);
+  /* The track takes the card's tone where a theme names it (Hive: the glass
+     card flattened over the page, --lbee-table-surface), so it reads as a raised
+     control rather than a hole in the page; own role --lbee-tabs-toggle-track
+     to override, the subtle surface where neither is set. */
+  background: var(--lbee-tabs-toggle-track, var(--lbee-table-surface, var(--lbee-surface-bg-clr-subtle)));
+}
+
+/*
+ * Larger size. Same two steps Button takes between its default and
+ * --lg: body-sm to body for the label, and the vertical padding doubled
+ * so the row grows in proportion rather than just its text.
+ *
+ * Named --lg rather than --md because this system's size modifiers are
+ * --sm and --lg around an unnamed default, and because the mapping to
+ * Button is then exact: both defaults are body-sm, both --lg are body.
+ * A tab row is often the first thing under a page title, and there the
+ * default can read as a footnote to it; this is the size for that
+ * position, not a general-purpose emphasis.
+ */
+
+.lbee-tabs--lg {
+  --lbee-tab-font-size: var(--lbee-font-size-body);
+  --lbee-tab-pad-y: var(--lbee-space-8);
+  --lbee-tab-icon-size: var(--lbee-icon-size-md);
+  /* The corner follows the box: at the small radius a 43px tab reads as
+     square where the 32px default reads as rounded. */
+  --lbee-tab-radius: var(--lbee-radius-md) var(--lbee-radius-md) 0 0;
+}
+
+/* Both variants declare --lbee-tab-radius at the same specificity, and
+   --lg is written last, so a row carrying both would take the top-only
+   corners and stop being a pill. Stated explicitly rather than reordered:
+   the order of two independent variants should not decide the result. */
+.lbee-tabs--toggle.lbee-tabs--lg {
+  --lbee-tab-radius: var(--lbee-radius-button);
+
+  border-radius: calc(var(--lbee-radius-button) + 3px);
+}
+
+/* Simplebar enhancement (data-lbee-simplebar, lazybee.simplebar in
+   src/js/lazybee-simplebar.js): SimpleBar moves the tab links out of
+   .lbee-tabs' own flex context into .simplebar-content (vendor default:
+   display: block), so the row's flex layout has to be reasserted there
+   or the tabs wrap onto a second line instead of overflowing. Width is
+   deliberately left at its block default (fills the available track
+   width) rather than fit-content/max-content: SimpleBar's own overflow
+   detection compares this element's scrollWidth against its own
+   offsetWidth, which only diverge when the box stays clamped to the
+   available width while its non-wrapping children extend past it —
+   sizing the box to its content would make the two equal, so the
+   overflow would never register and the scrollbar would never appear. */
+.lbee-tabs .simplebar-content {
+  display: flex;
+  gap: var(--lbee-space-4);
+}
+
+.lbee-tab {
+  --lbee-tab-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-tab-txt-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-tab-txt-clr-current: var(--lbee-nav-item-txt-clr-active);
+
+  --lbee-tab-bg-clr: transparent;
+  --lbee-tab-bg-clr-hover: var(--lbee-clr-action-ghost-hover);
+  --lbee-tab-bg-clr-current: var(--lbee-nav-item-bg-clr-active);
+
+  --lbee-tab-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  padding: var(--lbee-tab-pad-y, var(--lbee-space-4)) var(--lbee-tab-pad-x, var(--lbee-space-16));
+  border-radius: var(--lbee-tab-radius, var(--lbee-radius-sm));
+  color: var(--lbee-tab-txt-clr);
+  background: var(--lbee-tab-bg-clr);
+  font-size: var(--lbee-tab-font-size, var(--lbee-font-size-body-sm));
+  font-weight: var(--lbee-font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+/*
+ * The focus ring is inset here, and only here.
+ *
+ * The row scrolls (overflow-x: auto), and a scroll container clips on
+ * both axes — setting one axis to auto computes the other to auto too,
+ * so there is no way to keep horizontal scrolling and let a ring hang
+ * outside the box. The system's ring sits 2 to 4px outside the element,
+ * which meant the top and bottom of it were sliced off and the first
+ * tab's left edge with them: a focus indicator that only appears on
+ * three sides of some tabs is worse than one that looks slightly
+ * different from the rest of the system.
+ *
+ * Padding on the row would make room, but it would also indent the first
+ * tab away from the content column and push the tabs off the rule they
+ * stand on — the two things this design exists to fix.
+ *
+ * So the ring goes inside: same token, same 2px, drawn just within the
+ * tab's own edge. It never clips, in either look, at either size.
+ */
+
+.lbee-tab:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--lbee-tab-brd-clr-focus);
+}
+
+/* Forced colors: the same inversion. The global rule in base.css offsets
+   the outline outwards, where this container would cut it. */
+@media (forced-colors: active) {
+  .lbee-tab:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+}
+
+/* The count follows its tab: the tab's own text colour, and a pill mixed
+   from it — on an ink active tab (Hive) a fixed subtle fill and the
+   secondary text colour both vanished. */
+.lbee-tab__count {
+  --lbee-tab-count-bg-clr: color-mix(in srgb, currentColor 16%, transparent);
+  --lbee-tab-count-txt-clr: inherit;
+
+  padding: 0 var(--lbee-space-8);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-tab-count-bg-clr);
+  color: var(--lbee-tab-count-txt-clr);
+  font-size: var(--lbee-font-size-caption);
+  line-height: var(--lbee-line-height-normal);
+}
+
+.lbee-tab__icon {
+  width: var(--lbee-tab-icon-size, var(--lbee-icon-size-sm));
+  height: var(--lbee-tab-icon-size, var(--lbee-icon-size-sm));
+  flex: none;
+}
+
+/* Panel mode (role="tablist"/"tab"/"tabpanel", client-side switching).
+   .lbee-tabs/.lbee-tab are reused as-is for the tab row; [hidden] on inactive
+   panels is handled by the global [hidden] rule in base.css. This reset
+   must come *before* the active-state rule below: it has the same
+   specificity as [aria-selected="true"], so if it came after it would
+   win the cascade tie and reset the active panel tab's background back
+   to none on every load — exactly the bug this order prevents. */
+
+.lbee-tab[role="tab"] {
+  cursor: pointer;
+  background: var(--lbee-tab-bg-clr);
+  border: 0;
+}
+.lbee-tab:hover,
+.lbee-tab[role="tab"]:hover {
+  color: var(--lbee-tab-txt-clr-hover);
+  background: var(--lbee-tab-bg-clr-hover);
+}
+
+/* No shadow on the current tab. It had one while the row was a strip and
+   the tab was a pill raised off it; standing on a rule, or beside its
+   peers with nothing behind them, there is nothing for a tab to be
+   raised above — the fill is the whole signal. */
+.lbee-tab[aria-current="page"],
+.lbee-tab[aria-selected="true"],
+.lbee-tab[aria-current="page"]:hover,
+.lbee-tab[aria-selected="true"]:hover {
+  background: var(--lbee-tab-bg-clr-current);
+  color: var(--lbee-tab-txt-clr-current);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+/*
+ * The panel spaces its own children, the way .lbee-card__body does.
+ *
+ * It used to set nothing but the top padding, so two blocks inside one
+ * panel touched — most visibly two Code Blocks under one "HTML" tab,
+ * where the second one's header sat directly on the first one's last
+ * line and the pair read as a single, confusing block.
+ *
+ * Spacing belongs to the container here rather than to the component: a
+ * `.lbee-code-block + .lbee-code-block` margin would have added to the gap of
+ * every gap-based parent the block is used in properly — a .lbee-stack, a
+ * card body — which is the mistake table.css records for Alert. The
+ * container knows whether it is providing spacing; the child does not.
+ *
+ * --lbee-stack-gap so a panel can be tuned with the same knob as everything
+ * else that stacks.
+ */
+.lbee-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-stack-gap, var(--lbee-space-16));
+  padding-block-start: var(--lbee-space-16);
+}

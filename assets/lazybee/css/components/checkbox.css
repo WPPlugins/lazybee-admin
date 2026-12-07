@@ -1,0 +1,97 @@
+/*
+ * Lazybee Design System — Checkbox
+ * Specification: /specifications/v1.0/components/forms/checkbox.md
+ *
+ * The check mark uses text.on-primary (white in both modes) on the
+ * primary action color, so a single data URI works in light and dark. A
+ * theme with a light "on" fill swaps in a dark mark and dash through
+ * --lbee-control-on-mark / --lbee-control-on-dash (Hive).
+ */
+
+.lbee-checkbox {
+  /* A theme may leave fields see-through (Hive), so they take the
+     colour of whatever they sit on. */
+  --lbee-checkbox-bg-clr: var(--lbee-control-fill, var(--lbee-surface-bg-clr-default));
+  --lbee-checkbox-bg-clr-checked: var(--lbee-clr-action-primary-default);
+  --lbee-checkbox-img-checked: var(--lbee-control-on-image);
+  --lbee-checkbox-bg-clr-disabled: var(--lbee-surface-bg-clr-sunken);
+
+  /* A theme may give fields a firmer edge than other borders (Hive). */
+  --lbee-checkbox-brd-clr: var(--lbee-control-frame, var(--lbee-brd-clr-default));
+  --lbee-checkbox-brd-clr-hover: var(--lbee-control-frame-hover, var(--lbee-brd-clr-strong));
+  --lbee-checkbox-brd-clr-checked: var(--lbee-control-on-brd, var(--lbee-control-on-clr));
+  --lbee-checkbox-brd-clr-disabled: var(--lbee-brd-clr-default);
+  --lbee-checkbox-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  appearance: none;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: var(--lbee-control-brd-w, 1px) solid var(--lbee-checkbox-brd-clr);
+  border-radius: var(--lbee-radius-check);
+  background: var(--lbee-checkbox-bg-clr);
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    border-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-checkbox:hover {
+  border-color: var(--lbee-checkbox-brd-clr-hover);
+}
+
+.lbee-checkbox:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-checkbox-brd-clr-focus);
+}
+
+/*
+ * :indeterminate is a third visual state, not a third value — the element
+ * is still either checked or not, and the property is set from JavaScript.
+ * Added for Data Grid's select-all, where "some rows selected" must not
+ * look like either "none" or "all".
+ *
+ * A dash rather than a check, and deliberately not a smaller check: the
+ * two must be distinguishable at 1rem, and a half-size tick reads as a
+ * rendering artefact.
+ */
+.lbee-checkbox:indeterminate {
+  border-color: var(--lbee-checkbox-brd-clr-checked);
+  background-color: var(--lbee-checkbox-bg-clr-checked);
+  /* Same data-URI approach and stroke weight as the check below — see the
+     note there. Keep in sync with wordpress-adapter.css. */
+  background-image: var(--lbee-control-on-dash, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E")), var(--lbee-checkbox-img-checked);
+  background-repeat: no-repeat;
+  background-position: center;
+  /* Second layer: the theme's "on" image (none in base), under the glyph,
+     from the outer edge so no other colour shows under the border. */
+  background-size: 0.875rem, 100% 100%;
+  background-origin: border-box;
+}
+
+.lbee-checkbox:checked {
+  border-color: var(--lbee-checkbox-brd-clr-checked);
+  background-color: var(--lbee-checkbox-bg-clr-checked);
+  /* Check indicator; geometry: heroicons:outline:check (alias: check).
+     Data URI because CSS backgrounds cannot use currentColor; stroke 3 is
+     the deliberate indicator weight at this small size (documented
+     exception, see icons/ICON_MIGRATION.md). Keep in sync with
+     wordpress-adapter.css. */
+  background-image: var(--lbee-control-on-mark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.75 6 6 9-13.5'/%3E%3C/svg%3E")), var(--lbee-checkbox-img-checked);
+  background-repeat: no-repeat;
+  background-position: center;
+  /* Second layer: the theme's "on" image (none in base), under the glyph,
+     from the outer edge so no other colour shows under the border. */
+  background-size: 0.875rem, 100% 100%;
+  background-origin: border-box;
+}
+
+/* A disabled box never shows the theme's "on" image — only its own
+   disabled fill. */
+.lbee-checkbox:disabled {
+  --lbee-checkbox-img-checked: none;
+
+  border-color: var(--lbee-checkbox-brd-clr-disabled);
+  background-color: var(--lbee-checkbox-bg-clr-disabled);
+  cursor: not-allowed;
+}

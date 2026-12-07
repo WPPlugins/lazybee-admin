@@ -1,0 +1,147 @@
+/*
+ * Lazybee Design System — Avatar
+ * Specification: /specifications/v1.0/components/data-display/avatar.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-avatar-size
+ *   --lbee-avatar-bg-clr
+ *   --lbee-avatar-txt-clr
+ *   --lbee-avatar-badge-size
+ *   --lbee-avatar-badge-brd-clr
+ *
+ * The fallback background is a fixed neutral, never generated from the
+ * name. Hashing a name to a hue produces colours nobody chose, outside the
+ * system's palette, with no contrast guarantee against the initials.
+ */
+
+.lbee-avatar {
+  --lbee-avatar-size: 2rem;
+  /* The ink over whatever is behind, not a surface step: the sunken
+     surface is the page colour in Hive light, and the avatar vanished. */
+  --lbee-avatar-bg-clr: color-mix(in srgb, var(--lbee-txt-clr-primary) 9%, transparent);
+  --lbee-avatar-txt-clr: var(--lbee-txt-clr-secondary);
+  /* Proportional so a badge on an xl avatar is not a pinprick. */
+  --lbee-avatar-badge-size: max(0.5rem, calc(var(--lbee-avatar-size) / 3.5));
+  --lbee-avatar-badge-brd-clr: var(--lbee-surface-bg-clr-default);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--lbee-avatar-size);
+  block-size: var(--lbee-avatar-size);
+  /* Never squashed into an ellipse by a flex parent. */
+  flex: none;
+  /* No overflow clip: it cut the presence badge on the rounded corner
+     into a leaf. The image takes the radius itself instead. */
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-avatar-bg-clr);
+  color: var(--lbee-avatar-txt-clr);
+  /* Derived from the box, so a new size needs one token and no type rule. */
+  font-size: calc(var(--lbee-avatar-size) / 2.5);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: 1;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.lbee-avatar--circle {
+  border-radius: var(--lbee-radius-full);
+}
+
+/* Hexagon: a honeycomb cell, pointy side up. The shape is clipped on a
+   pseudo-element (the fill) and on the image, not on the root: clipping the
+   root would cut off the presence badge. isolation keeps the fill behind
+   the initials without leaving the avatar. */
+.lbee-avatar--hex {
+  --lbee-avatar-hex: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+
+  isolation: isolate;
+  border-radius: 0;
+  background: none;
+}
+
+.lbee-avatar--hex::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--lbee-avatar-bg-clr);
+  clip-path: var(--lbee-avatar-hex);
+}
+
+.lbee-avatar--hex .lbee-avatar__image {
+  border-radius: 0;
+  clip-path: var(--lbee-avatar-hex);
+}
+.lbee-avatar__image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  /* The element already clips; this keeps a non-square source centred
+     rather than stretched. */
+  display: block;
+}
+
+/* Sizes ------------------------------------------------------------- */
+
+.lbee-avatar--sm {
+  --lbee-avatar-size: 1.5rem;
+}
+
+.lbee-avatar--lg {
+  --lbee-avatar-size: 2.5rem;
+}
+
+.lbee-avatar--xl {
+  --lbee-avatar-size: 3rem;
+}
+
+/* Presence badge ---------------------------------------------------- *
+ *
+ * overflow: hidden on the root would clip a badge sitting on the corner,
+ * so the badge is inset rather than overhanging. The ring is drawn with
+ * box-shadow instead of a border so it does not eat into the dot's own
+ * size at small avatar sizes.
+ */
+
+.lbee-avatar__badge {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: var(--lbee-avatar-badge-size);
+  block-size: var(--lbee-avatar-badge-size);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-txt-clr-muted);
+  box-shadow: 0 0 0 2px var(--lbee-avatar-badge-brd-clr);
+}
+
+.lbee-avatar__badge--success {
+  background: var(--lbee-avatar-presence-success, var(--lbee-clr-status-success-strong));
+}
+
+.lbee-avatar__badge--warning {
+  background: var(--lbee-avatar-presence-warning, var(--lbee-clr-status-warning-strong));
+}
+
+.lbee-avatar__badge--danger {
+  background: var(--lbee-avatar-presence-danger, var(--lbee-clr-status-danger-strong));
+}
+
+.lbee-avatar__badge--neutral {
+  background: var(--lbee-txt-clr-muted);
+}
+
+@media (forced-colors: active) {
+  .lbee-avatar {
+    border: 1px solid CanvasText;
+  }
+
+  /* The status hues are gone; the ring is what keeps the dot readable
+     against the avatar behind it. */
+  .lbee-avatar__badge {
+    background: CanvasText;
+    box-shadow: 0 0 0 2px Canvas;
+  }
+}

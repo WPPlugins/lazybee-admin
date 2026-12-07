@@ -1,0 +1,168 @@
+/*
+ * Lazybee Design System — Split Button
+ * Specification: /specifications/v1.0/components/actions/split-button.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-split-button-menu-bg-clr
+ *   --lbee-split-button-menu-brd-clr
+ *   --lbee-split-button-menu-shadow
+ *   --lbee-split-button-menu-min-inline-size
+ *   --lbee-split-button-item-txt-clr(-disabled)
+ *   --lbee-split-button-item-bg-clr-hover
+ *
+ * The root carries .lbee-button-group as well as .lbee-split-button. The
+ * seam, the squared inner corners and the hover/focus raise all come
+ * from components/button-group.css and are deliberately not repeated
+ * here — this file adds the menu and nothing else.
+ *
+ * Requires components/button-group.css to be imported first.
+ */
+
+.lbee-split-button {
+  --lbee-split-button-menu-bg-clr: var(--lbee-surface-bg-clr-raised);
+  --lbee-split-button-menu-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-split-button-menu-shadow: var(--lbee-shadow-md);
+  --lbee-split-button-menu-min-inline-size: 12rem;
+  --lbee-split-button-item-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-split-button-item-txt-clr-disabled: var(--lbee-txt-clr-disabled);
+  --lbee-split-button-item-bg-clr-hover: var(--lbee-clr-action-ghost-hover);
+
+  /* Anchor for the absolutely positioned menu. */
+  position: relative;
+}
+
+/*
+ * The toggle is squarer than a labelled button but not as square as
+ * .lbee-button--icon: it holds only a chevron, so it needs no room for a
+ * label, but it must stay the same height as the action segment beside
+ * it. Padding rather than aspect-ratio, so the two segments' heights
+ * are decided by the same rule.
+ */
+.lbee-split-button__toggle {
+  padding-inline: var(--lbee-space-8);
+}
+
+/*
+ * Restore the toggle's outer corners.
+ *
+ * Button Group decides corners by DOM position, which assumes every child
+ * is a segment. Split Button breaks that assumption: the menu is the
+ * group's real :last-child, so the toggle is a *middle* child and picks up
+ * `border-radius: 0` on all four corners — leaving the control square on
+ * the right while the action segment is round on the left.
+ *
+ * The group's rule is right for a group; the exception belongs here, with
+ * the component that introduced the non-segment child. Selector carries
+ * both class pairs so it ties the group's own
+ * `:not(:first-child):not(:last-child)` on specificity, and split-button
+ * is imported after button-group, so source order settles it.
+ */
+.lbee-button-group.lbee-split-button > .lbee-button.lbee-split-button__toggle {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: var(--lbee-radius-md);
+  border-end-end-radius: var(--lbee-radius-md);
+}
+
+/* Menu -------------------------------------------------------------- */
+
+.lbee-split-button__menu {
+  /* Viewport coordinates, written by lazybee.splitButton when the menu
+     opens — see the top-layer note in lazybee.js. An absolutely positioned
+     menu is clipped by a scrolling wrapper, and a fixed one is caught by
+     any ancestor carrying a backdrop-filter, which every Card does. */
+  position: fixed;
+  inset: auto;
+
+  display: flex;
+  flex-direction: column;
+  min-inline-size: var(--lbee-split-button-menu-min-inline-size);
+  padding: var(--lbee-space-4);
+  border: 1px solid var(--lbee-split-button-menu-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-split-button-menu-bg-clr);
+  box-shadow: var(--lbee-split-button-menu-shadow);
+}
+
+/*
+ * [hidden] needs restating: the base rule sets `display: flex`, and a
+ * class-level display always beats the UA stylesheet's `display: none`
+ * for [hidden]. Without this the menu would render while still being
+ * marked closed to assistive technology.
+ */
+.lbee-split-button__menu[hidden] {
+  display: none;
+}
+
+.lbee-split-button__menu--end {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+/* Items ------------------------------------------------------------- */
+
+.lbee-split-button__item {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  width: 100%;
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border: 0;
+  border-radius: var(--lbee-radius-sm);
+  background: transparent;
+  color: var(--lbee-split-button-item-txt-clr);
+  font-family: inherit;
+  font-size: var(--lbee-font-size-body-sm);
+  line-height: var(--lbee-line-height-snug);
+  /* The menu is a list of choices; a left edge to scan beats centring. */
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-split-button__item:hover {
+  background: var(--lbee-split-button-item-bg-clr-hover);
+}
+
+/*
+ * Focus is moved programmatically between items, so :focus-visible does
+ * not fire for arrow-key navigation the way it does for Tab. Match
+ * plain :focus as well, or keyboard users navigating the menu get no
+ * focus indicator at all.
+ */
+.lbee-split-button__item:focus {
+  outline: none;
+  background: var(--lbee-split-button-item-bg-clr-hover);
+  box-shadow: inset 0 0 0 2px var(--lbee-clr-focus-ring);
+}
+
+/* Opened with the mouse: the first item has focus (so the keyboard can
+   take over at any moment) but is not marked — only hover marks an item.
+   The first key press switches data-lbee-input back and the ring returns. */
+:root[data-lbee-input="pointer"] .lbee-split-button__item:focus {
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-lbee-input="pointer"] .lbee-split-button__item:focus:hover {
+  background: var(--lbee-split-button-item-bg-clr-hover);
+}
+
+.lbee-split-button__item:disabled {
+  color: var(--lbee-split-button-item-txt-clr-disabled);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .lbee-split-button__menu {
+    border-color: CanvasText;
+  }
+
+  /* box-shadow is not painted in forced-colors; the focused item would
+     otherwise be indistinguishable from its neighbours. */
+  .lbee-split-button__item:focus {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

@@ -1,0 +1,114 @@
+/*
+ * List — a stack of rows, each a named thing with a value on the right.
+ * Specification: /specifications/v1.0/components/data-display/list.md
+ *
+ * <ul class="lbee-list">
+ *   <li class="lbee-list__item" data-lbee-series="1">
+ *     <span class="lbee-list__name"><span class="lbee-list__key"></span>Admin</span>
+ *     <span class="lbee-list__meta">0.29.0 · 21 sites</span>
+ *   </li>
+ * </ul>
+ *
+ * Coded: data-lbee-series="1…7" gives a row its identity colour from the
+ * series scale (the same slots charts use), shown as a dot. The colour
+ * wash behind a row is an *effect*, not a resting state — it appears on
+ * hover and on a row marked .lbee-list__item--highlight (or aria-current),
+ * because a list where every row is tinted reads as a rainbow and none
+ * of the tints says anything.
+ */
+
+/* No `margin: 0` on the root: base.css (and the adapter inside wp-admin)
+   already zeroes it, and restating it here ties with `.lbee-prose > * + *`
+   and wins on source order, so the component sat flush against the
+   heading above it. description-list.css records the rule. */
+.lbee-list {
+  --lbee-list-item-bg-clr: var(--lbee-surface-bg-clr-subtle);
+  --lbee-list-item-brd-clr: var(--lbee-brd-clr-subtle);
+  --lbee-list-item-wash: 18%;
+
+  display: grid;
+  gap: var(--lbee-space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.lbee-list__item {
+  --lbee-list-item-clr: var(--lbee-txt-clr-muted);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lbee-space-12);
+  min-width: 0;
+  padding: var(--lbee-space-12) var(--lbee-space-16);
+  overflow: hidden;
+  border: 1px solid var(--lbee-list-item-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-list-item-bg-clr);
+}
+
+.lbee-list__item[data-lbee-series="1"] { --lbee-list-item-clr: var(--lbee-clr-series-1); }
+.lbee-list__item[data-lbee-series="2"] { --lbee-list-item-clr: var(--lbee-clr-series-2); }
+.lbee-list__item[data-lbee-series="3"] { --lbee-list-item-clr: var(--lbee-clr-series-3); }
+.lbee-list__item[data-lbee-series="4"] { --lbee-list-item-clr: var(--lbee-clr-series-4); }
+.lbee-list__item[data-lbee-series="5"] { --lbee-list-item-clr: var(--lbee-clr-series-5); }
+.lbee-list__item[data-lbee-series="6"] { --lbee-list-item-clr: var(--lbee-clr-series-6); }
+.lbee-list__item[data-lbee-series="7"] { --lbee-list-item-clr: var(--lbee-clr-series-7); }
+.lbee-list__item[data-lbee-series="8"] { --lbee-list-item-clr: var(--lbee-clr-series-8, var(--lbee-txt-clr-muted)); }
+.lbee-list__item[data-lbee-series="9"] { --lbee-list-item-clr: var(--lbee-clr-series-9, var(--lbee-txt-clr-muted)); }
+.lbee-list__item[data-lbee-series="10"] { --lbee-list-item-clr: var(--lbee-clr-series-10, var(--lbee-txt-clr-muted)); }
+.lbee-list__item[data-lbee-series="11"] { --lbee-list-item-clr: var(--lbee-clr-series-11, var(--lbee-txt-clr-muted)); }
+.lbee-list__item[data-lbee-series="12"] { --lbee-list-item-clr: var(--lbee-clr-series-12, var(--lbee-txt-clr-muted)); }
+
+.lbee-list__item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--lbee-list-item-clr) var(--lbee-list-item-wash), transparent), transparent 65%);
+  opacity: 0;
+  transition: opacity var(--lbee-duration-standard) var(--lbee-ease-standard);
+  pointer-events: none;
+}
+
+.lbee-list__item:hover::before,
+.lbee-list__item--highlight::before,
+.lbee-list__item[aria-current="true"]::before {
+  opacity: 1;
+}
+
+.lbee-list__item > * {
+  position: relative;
+}
+
+.lbee-list__name {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  min-width: 0;
+  font-size: var(--lbee-font-size-body-sm);
+  font-weight: var(--lbee-font-weight-medium);
+  color: var(--lbee-txt-clr-primary);
+}
+
+.lbee-list__key {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-list-item-clr);
+}
+
+.lbee-list__meta {
+  flex: none;
+  font-family: var(--lbee-font-family-mono);
+  font-size: var(--lbee-font-size-caption);
+  color: var(--lbee-txt-clr-muted);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .lbee-list__item::before {
+    display: none;
+  }
+}

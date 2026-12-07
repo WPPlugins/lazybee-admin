@@ -1,0 +1,340 @@
+/*
+ * Lazybee Design System — Sidebar
+ * Specification: /specifications/v1.0/components/navigation/sidebar.md
+ *
+ * Mode, not breakpoint: the layout mode comes from
+ * :root[data-lbee-sidebar-mode="expanded|rail|drawer"], set by
+ * lazybee.navTree from a configurable set of thresholds — NOT from a
+ * media query hard-wired in here. A second host (the WordPress admin
+ * adapter) has to switch at WordPress' own widths (960/782), because
+ * there the usable width is the viewport minus wp-admin's own menu, and
+ * two sidebars flipping at different widths would change the layout's
+ * shape three times on the way down. Media queries cannot read custom
+ * properties, so a hard-wired breakpoint would have forced that host to
+ * re-declare every rule below — the same duplicate-and-drift failure the
+ * per-plugin stylesheet copies already caused once.
+ *
+ * data-lbee-sidebar-collapsed is kept alongside as the *effective* rail
+ * state (mode === "rail"), which is what navigation-item.css keys its
+ * icon-only and flyout rules on. It is deliberately not the same thing
+ * as the persisted preference: a viewport that only fits the drawer must
+ * show the drawer expanded even when the stored preference is collapsed.
+ *
+ * Progressive enhancement: without JavaScript no mode attribute is ever
+ * set, so only the base rule below applies and the sidebar renders
+ * full-width in normal flow above the content — the fallback App Shell
+ * already specifies. Nothing here is duplicated into a media query to
+ * re-create the static layout without JS; that would be two sources of
+ * truth for one behavior.
+ *
+ * Flush-left: .lbee-sidebar is a flex:none child with no inline margin, and
+ * .lbee-app-shell__body carries no max-width/margin-inline:auto of its own
+ * (see app-shell.css), so the sidebar always sits at the window's true
+ * start edge regardless of width (16rem expanded, 3.5rem collapsed) —
+ * switching modes must only ever change width, never introduce
+ * centering/margin that could shift it.
+ *
+ * Stacking: position: sticky always creates a new stacking context, so
+ * without its own z-index .lbee-sidebar (and everything painted inside it,
+ * including the collapsed-mode flyout) would stack as a plain z-index:0
+ * box, behind any other positioned/z-indexed content in main. It gets
+ * --lbee-z-sidebar (50), which lifts that whole context above the content
+ * and so makes the flyout's own z-index meaningful outside the sidebar,
+ * while staying *below* the topbar's --lbee-z-sticky (100).
+ *
+ * Below, not above, and deliberately: the static sidebar pins beneath the
+ * chrome above it, so it must never paint over it. The previous value was
+ * --lbee-z-drawer (200), which never showed in the App Shell — the sidebar
+ * pins exactly at the topbar's height and the two boxes never meet — but
+ * inverted the order in any host that composes the offset from values it
+ * is given. The WordPress adapter had to push its Topbar back on top with
+ * calc(var(--lbee-z-drawer) + 1); with the sidebar below sticky, both hosts
+ * stack the same way and that override is gone.
+ *
+ * The flyout is unaffected by the change: it opens beside a navigation
+ * item, and items start below the collapse toggle and the sidebar's own
+ * block padding — well clear of the topbar it can no longer cover. The
+ * drawer keeps --lbee-z-drawer; there the sidebar *is* an overlay.
+ */
+
+.lbee-sidebar {
+  --lbee-sidebar-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-sidebar-brd-clr: var(--lbee-brd-clr-default);
+
+  /* Sticky offset of the static sidebar. Overridable per host: the App
+     Shell pins it under its 3.5rem topbar, the WordPress adapter under
+     #wpadminbar (32px, 46px on small screens). */
+  --lbee-sidebar-offset: 3.5rem;
+
+  width: 16rem;
+  flex: none;
+  background: var(--lbee-sidebar-bg-clr);
+  border-inline-end: 1px solid var(--lbee-sidebar-brd-clr);
+  padding: var(--lbee-space-24) var(--lbee-space-12);
+  overflow-y: auto;
+  transition: width var(--lbee-duration-standard) var(--lbee-ease-standard);
+}
+
+/* Static sidebar — both modes that sit beside the content. */
+:root[data-lbee-sidebar-mode="expanded"] .lbee-sidebar,
+:root[data-lbee-sidebar-mode="rail"] .lbee-sidebar {
+  --lbee-sidebar-bg-clr: transparent;
+  --lbee-sidebar-brd-clr: var(--lbee-brd-clr-subtle);
+
+  position: sticky;
+  inset-block-start: var(--lbee-sidebar-offset);
+  z-index: var(--lbee-z-sidebar);
+  /*
+   * max-height, not height. A fixed height makes this a scroll container
+   * unconditionally and forces the box to fill the viewport even when the
+   * nav is a third of it — which pushes whatever follows the shell (in
+   * wp-admin, the admin footer) permanently below the fold, and hands the
+   * page a second scrollbar it never needed. With max-height the sidebar
+   * is exactly as tall as its own content and only scrolls once it
+   * genuinely outgrows the viewport.
+   */
+  max-height: calc(100dvh - var(--lbee-sidebar-offset));
+  background: var(--lbee-sidebar-bg-clr);
+  border-inline-end-color: var(--lbee-sidebar-brd-clr);
+  /* Reserve the gutter so appearing/disappearing scrollbars cannot shift
+     the nav sideways, and keep the bar itself unobtrusive. */
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+
+/* Icon-only rail. Keyed on the effective state, not the preference — see
+   the file header. navigation-item.css keys all of its icon-only and
+   flyout rules on this same attribute. */
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar {
+  width: 3.5rem;
+  overflow: visible;
+}
+
+/* Drawer mode -------------------------------------------------------- *
+ *
+ * Off-canvas, always full width (data-lbee-sidebar-collapsed is never set in
+ * this mode, so the rail rule above cannot apply) and always on the base
+ * surface colours, since the static rule above does not apply either.
+ *
+ * This lives here rather than in app-shell.css because it is the Sidebar's
+ * own third mode, and because a host without the App Shell needs it too:
+ * wp-admin loads sidebar.css but not app-shell.css (WordPress owns the
+ * page shell there). Keeping a second copy in the WordPress adapter meant
+ * two sets of transitions, offsets and z-indexes to hold in sync.
+ *
+ * --lbee-sidebar-drawer-offset is the only thing the two hosts differ in:
+ * 0 in the App Shell, where the drawer covers the topbar, and the admin
+ * bar's height in wp-admin, so WordPress' own chrome stays reachable while
+ * the drawer is open. It is read with a fallback rather than declared with
+ * a default, so a host can set it anywhere above both the sidebar and the
+ * scrim and have it inherit to both.
+ *
+ * The open state is .lbee-app-shell--nav-open on the shell wrapper, set by
+ * lazybee.appShell. wp-admin reuses that module — and therefore that class
+ * name — on a wrapper that is not an .lbee-app-shell; see
+ * wordpress/PLUGIN_SETTINGS_PAGE.md.
+ */
+
+/* Wider than the static sidebar: the drawer has the screen to itself, and
+   at 16rem section names were cut off. A strip of scrim stays visible so
+   the page behind still reads as a tap target that closes the drawer. */
+:root[data-lbee-sidebar-mode="drawer"] .lbee-sidebar {
+  width: min(20rem, calc(100vw - 3rem));
+  position: fixed;
+  inset-block: var(--lbee-sidebar-drawer-offset, 0px) 0;
+  inset-inline-start: 0;
+  z-index: var(--lbee-z-drawer);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform var(--lbee-duration-standard) var(--lbee-ease-standard),
+    visibility var(--lbee-duration-standard);
+}
+
+:root[data-lbee-sidebar-mode="drawer"] .lbee-app-shell--nav-open .lbee-sidebar {
+  transform: none;
+  visibility: visible;
+  box-shadow: var(--lbee-shadow-lg);
+}
+
+/*
+ * The drawer's scrim. Keyed on [data-lbee-scrim] — the hook lazybee.appShell
+ * already looks for — rather than on a BEM class, because the two hosts
+ * name the element differently (.lbee-app-shell__scrim, .lbee-wp-shell__scrim)
+ * and neither name adds anything the attribute does not already say.
+ *
+ * display:none by default so the element is inert in every static mode and
+ * without JavaScript; opacity/visibility then do the actual transition.
+ */
+[data-lbee-scrim] {
+  /*
+   * The scrim moved from App Shell to Sidebar, and its token with it.
+   * --lbee-app-shell-scrim-bg-clr is read as the fallback so an existing
+   * override keeps working: the rename would otherwise silently drop a
+   * consumer's colour, which is not something a minor release may do.
+   * Deprecated — remove at the next major.
+   */
+  --lbee-sidebar-scrim-bg-clr: var(--lbee-app-shell-scrim-bg-clr, var(--lbee-clr-overlay));
+  /* The same pair Modal's ::backdrop takes. A navigation drawer's scrim
+     and a dialog's are the same statement about the page behind them, so
+     they are the same material — see modal.css for the argument. */
+  --lbee-sidebar-scrim-backdrop: var(--lbee-overlay-backdrop);
+
+  display: none;
+  position: fixed;
+  inset: var(--lbee-sidebar-drawer-offset, 0px) 0 0 0;
+  z-index: calc(var(--lbee-z-drawer) - 1);
+  background: var(--lbee-sidebar-scrim-bg-clr);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--lbee-duration-standard) var(--lbee-ease-standard),
+    visibility var(--lbee-duration-standard);
+}
+
+:root[data-lbee-sidebar-mode="drawer"] [data-lbee-scrim] {
+  display: block;
+}
+
+/* The filter lands with the open class rather than transitioning, for the
+   reason given in modal.css: backdrop-filter does not interpolate from
+   "no filter", so animating it pops instead of fading. */
+:root[data-lbee-sidebar-mode="drawer"] .lbee-app-shell--nav-open [data-lbee-scrim] {
+  opacity: 1;
+  visibility: visible;
+  -webkit-backdrop-filter: var(--lbee-sidebar-scrim-backdrop);
+  backdrop-filter: var(--lbee-sidebar-scrim-backdrop);
+}
+
+/* The scrim keeps its dim and loses its blur — same reasoning as
+   modal.css, where the argument is written out. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-lbee-scrim] {
+    --lbee-sidebar-scrim-backdrop: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-lbee-scrim] {
+    --lbee-sidebar-scrim-backdrop: none;
+  }
+}
+
+/*
+ * No-JavaScript fallback. With no mode attribute neither the static rules
+ * nor the drawer rules above match, and the sidebar stays the plain block
+ * the base rule describes — full width, above the content, every link
+ * reachable.
+ *
+ * Here rather than in app-shell.css because it is the Sidebar's own
+ * appearance, and wp-admin loads this file but not that one. The host's
+ * row only has to stack (flex-direction: column), which each host declares
+ * for its own wrapper.
+ */
+:root:not([data-lbee-sidebar-mode]) .lbee-sidebar {
+  width: 100%;
+  border-inline-end: 0;
+  border-block-end: 1px solid var(--lbee-sidebar-brd-clr);
+}
+
+.lbee-sidebar__collapse-toggle {
+  --lbee-sidebar-toggle-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-sidebar-toggle-txt-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-sidebar-toggle-bg-clr-hover: var(--lbee-clr-action-ghost-hover);
+  --lbee-sidebar-toggle-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline-start: auto;
+  margin-block-end: var(--lbee-space-16);
+  padding: 0;
+  border: 0;
+  border-radius: var(--lbee-radius-sm);
+  background: none;
+  color: var(--lbee-sidebar-toggle-txt-clr);
+  cursor: pointer;
+}
+
+.lbee-sidebar__collapse-toggle:hover {
+  background: var(--lbee-sidebar-toggle-bg-clr-hover);
+  color: var(--lbee-sidebar-toggle-txt-clr-hover);
+}
+
+.lbee-sidebar__collapse-toggle:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-sidebar-toggle-brd-clr-focus);
+}
+
+.lbee-sidebar__collapse-toggle .lbee-nav-item__chevron {
+  width: var(--lbee-icon-size-sm);
+  height: var(--lbee-icon-size-sm);
+  transition: transform var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__collapse-toggle {
+  margin-inline: auto;
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__collapse-toggle .lbee-nav-item__chevron {
+  transform: rotate(180deg);
+}
+
+/*
+ * The collapse control is meaningless outside the static sidebar: the
+ * drawer is always full-width and expanded. Removed from the layout
+ * entirely there, since the drawer has no rail to return to.
+ *
+ * Without JavaScript there is no mode attribute at all, so this rule never
+ * matches and the toggle stays visible but inert. That is deliberate and
+ * differs from the Topbar's nav toggle, which topbar.css hides until a
+ * mode is set: that button would open a drawer that does not exist,
+ * whereas this one sits on a sidebar that is rendered either way.
+ */
+:root[data-lbee-sidebar-mode="drawer"] .lbee-sidebar__collapse-toggle {
+  display: none;
+}
+
+/*
+ * A host may declare a band that forces the rail regardless of the stored
+ * preference (in wp-admin, 783–960px, where WordPress folds its own menu
+ * to icons and takes the same choice away). lazybee.navTree marks that case
+ * with data-lbee-sidebar-rail-forced, so the control is hidden here without
+ * this file — or the host's adapter — restating the host's breakpoint.
+ * Reflecting it as an attribute is the point: the threshold then exists
+ * once, in the host's media queries, instead of once there and once in a
+ * CSS media query that has to agree with it.
+ *
+ * visibility, not display, unlike drawer mode above: the rail keeps the
+ * control's box, so the first navigation item does not jump up as the band
+ * is entered. visibility:hidden also takes the button out of the tab
+ * order, so no one can reach a control that cannot do anything.
+ */
+:root[data-lbee-sidebar-rail-forced] .lbee-sidebar__collapse-toggle {
+  visibility: hidden;
+}
+
+.lbee-sidebar__section + .lbee-sidebar__section {
+  margin-block-start: var(--lbee-space-24);
+}
+
+.lbee-sidebar__heading {
+  --lbee-sidebar-heading-txt-clr: var(--lbee-txt-clr-muted);
+
+  padding-inline: var(--lbee-space-12);
+  margin-block-end: var(--lbee-space-8);
+  color: var(--lbee-sidebar-heading-txt-clr);
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-semibold);
+  letter-spacing: var(--lbee-letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+.lbee-sidebar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

@@ -1,0 +1,115 @@
+/*
+ * Icon Gallery pattern — documentation icon overview, detail, playground.
+ * Specification: /docs/ICONS_PAGE.md, /specifications/v1.0/icons/ICON_SYSTEM.md
+ */
+
+.lbee-icon-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--lbee-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lbee-icon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  width: 100%;
+  padding: var(--lbee-space-16) var(--lbee-space-8);
+  border: 1px solid var(--lbee-brd-clr-default);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-surface-bg-clr-default);
+  color: var(--lbee-txt-clr-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lbee-icon-tile:hover {
+  border-color: var(--lbee-brd-clr-strong);
+  background: var(--lbee-bg-clr-subtle);
+}
+
+.lbee-icon-tile__name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--lbee-txt-clr-secondary);
+  font-size: var(--lbee-font-size-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Detail dialog */
+
+.lbee-icon-detail {
+  width: min(34rem, calc(100vw - var(--lbee-space-32)));
+  padding: var(--lbee-space-24);
+  border: 1px solid var(--lbee-brd-clr-default);
+  border-radius: var(--lbee-radius-lg);
+  background: var(--lbee-surface-bg-clr-default);
+  color: var(--lbee-txt-clr-primary);
+  box-shadow: var(--lbee-shadow-lg);
+}
+
+.lbee-icon-detail::backdrop {
+  background: var(--lbee-clr-overlay);
+}
+
+.lbee-icon-detail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lbee-space-16);
+}
+
+.lbee-icon-preview-row {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-24);
+  padding: var(--lbee-space-16);
+  border: 1px solid var(--lbee-brd-clr-default);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-bg-clr-subtle);
+}
+
+.lbee-icon-detail__meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--lbee-space-4) var(--lbee-space-16);
+  margin: 0;
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-icon-detail__meta dt {
+  color: var(--lbee-txt-clr-secondary);
+}
+
+.lbee-icon-detail__meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Playground */
+
+.lbee-icon-playground {
+  display: grid;
+  gap: var(--lbee-space-16);
+}
+
+.lbee-icon-playground__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 8rem;
+  border: 1px solid var(--lbee-brd-clr-default);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-bg-clr-subtle);
+}
+
+@media (forced-colors: active) {
+  .lbee-icon-tile {
+    border-color: ButtonText;
+  }
+}

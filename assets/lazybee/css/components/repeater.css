@@ -1,0 +1,318 @@
+/*
+ * Lazybee Design System — Repeater
+ * Specification: /specifications/v1.0/components/forms/repeater.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-repeater-indent
+ *   --lbee-repeater-line-clr
+ *   --lbee-repeater-row-bg-clr
+ *   --lbee-repeater-row-brd-clr
+ *   --lbee-repeater-header-bg-clr
+ *   --lbee-repeater-header-txt-clr
+ *   --lbee-repeater-handle-clr
+ *
+ * One to n occurrences of a field group. It borrows Tree's indent and
+ * Tree's guide line and refuses Tree's roles: role="tree" takes on one
+ * tab stop, a roving tabindex and arrow keys that move between items,
+ * and the arrow keys inside a text input, a Select and a Slider already
+ * belong to those controls. The two contracts cannot both hold in the
+ * same box, so this is an ordered list of named groups in the ordinary
+ * tab sequence that happens to be drawn like a tree.
+ *
+ * Behaviour is lazybee.repeater, which also owns name/id/for.
+ */
+
+.lbee-repeater {
+  /* One indent across the system for one meaning. */
+  --lbee-repeater-indent: var(--lbee-tree-indent, var(--lbee-space-20));
+  /* brd-clr.strong, not default: in a Tree the line is one cue among
+     several — indent, twisty, hierarchy. Here it is the only thing
+     saying where a nested block starts and stops, so it has to be
+     seen. */
+  --lbee-repeater-line-clr: var(--lbee-brd-clr-strong);
+  --lbee-repeater-row-bg-clr: var(--lbee-surface-bg-clr-subtle);
+  --lbee-repeater-row-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-repeater-header-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-repeater-header-txt-clr: var(--lbee-txt-clr-primary);
+  --lbee-repeater-handle-clr: var(--lbee-txt-clr-muted);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lbee-space-16);
+}
+
+/* The template describes a row and is never rendered. <template> is
+   already inert; the rule is here so a host that used a <div> hidden by
+   convention does not get a stray row. */
+.lbee-repeater__template {
+  display: none;
+}
+
+.lbee-repeater__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-16);
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The row -------------------------------------------------------------- */
+
+.lbee-repeater__row {
+  border: 1px solid var(--lbee-repeater-row-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-repeater-row-bg-clr);
+}
+
+.lbee-repeater__row-header {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border-radius: calc(var(--lbee-radius-md) - 1px);
+  background: var(--lbee-repeater-header-bg-clr);
+  color: var(--lbee-repeater-header-txt-clr);
+}
+
+.lbee-repeater__row:has(> .lbee-repeater__row-body:not([hidden])) > .lbee-repeater__row-header {
+  border-block-end: 1px solid var(--lbee-repeater-row-brd-clr);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/*
+ * A real button with aria-expanded, unlike Tree's twisty. There the
+ * arrow keys reach a collapsed branch; here there are no arrow keys to
+ * reach it with, so the disclosure has to be operable itself.
+ */
+.lbee-repeater__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lbee-radius-sm);
+  background: transparent;
+  color: var(--lbee-repeater-handle-clr);
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-repeater__toggle:hover {
+  background: var(--lbee-clr-action-ghost-hover);
+  color: var(--lbee-txt-clr-primary);
+}
+
+.lbee-repeater__toggle:focus-visible {
+  box-shadow: var(--lbee-focus-ring);
+}
+
+.lbee-repeater__toggle .lbee-icon {
+  inline-size: var(--lbee-icon-size-sm);
+  block-size: var(--lbee-icon-size-sm);
+  transition: transform var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-repeater__toggle[aria-expanded="false"] .lbee-icon {
+  transform: rotate(-90deg);
+}
+
+[dir="rtl"] .lbee-repeater__toggle[aria-expanded="false"] .lbee-icon {
+  transform: rotate(90deg);
+}
+
+/* The title truncates before the actions wrap: a wrapped action row
+   doubles the height of every row in the list. */
+.lbee-repeater__title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--lbee-font-size-body-sm);
+  font-weight: var(--lbee-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lbee-repeater__row-actions {
+  display: flex;
+  flex: none;
+  gap: var(--lbee-space-4);
+}
+
+/*
+ * The row body is the query container, not the Repeater root: it always
+ * stretches to the row's width, and inline-size containment on a root
+ * that is a shrink-to-fit flex item would collapse it to nothing.
+ */
+.lbee-repeater__row-body {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-16);
+  padding: var(--lbee-space-16);
+}
+
+.lbee-repeater__row-body[hidden] {
+  display: none;
+}
+
+/* Nesting -------------------------------------------------------------- *
+ *
+ * A Repeater inside a row is just another Repeater: no depth class, no
+ * maximum, one rule. The guide line runs down the whole nested block,
+ * its add button included, because the button belongs to that level.
+ */
+
+.lbee-repeater .lbee-repeater {
+  inline-size: 100%;
+  /* Block padding so the guide line brackets the nested block above its
+     first row and below its add button, instead of starting and ending
+     flush against them. Without it the line reads as an accident of
+     where the content happens to begin. */
+  padding-block: var(--lbee-space-12);
+  padding-inline-start: var(--lbee-repeater-indent);
+  border-inline-start: 1px solid var(--lbee-repeater-line-clr);
+}
+
+/*
+ * The elbow: a connector from the guide line to each nested entry,
+ * centred on its title row. This is what makes the drawing read as a
+ * tree rather than as an indented list — the vertical line says "these
+ * belong to the row above", and the elbow says which rows those are.
+ *
+ * On the header, not on the row, because "centred on the title row" is
+ * exactly what `top: 50%` of the header means, at any header height and
+ * in either variant. It overshoots the line by 2px so it always meets
+ * it, whatever border the row itself carries.
+ */
+.lbee-repeater .lbee-repeater .lbee-repeater__row-header {
+  position: relative;
+}
+
+.lbee-repeater .lbee-repeater .lbee-repeater__row-header::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * (var(--lbee-repeater-indent) + 2px));
+  inline-size: calc(var(--lbee-repeater-indent) + 2px);
+  top: 50%;
+  block-size: 1px;
+  background: var(--lbee-repeater-line-clr);
+}
+
+/* Add, empty, status --------------------------------------------------- */
+
+.lbee-repeater__empty {
+  margin: 0;
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-repeater__empty[hidden] {
+  display: none;
+}
+
+.lbee-repeater__status {
+  margin: 0;
+  color: var(--lbee-txt-clr-muted);
+  font-size: var(--lbee-font-size-caption);
+}
+
+.lbee-repeater__status:empty {
+  display: none;
+}
+
+/* Variants ------------------------------------------------------------- */
+
+/*
+ * A card per value is ceremony where a row holds one field. The rows
+ * lose their box; the header keeps its actions.
+ */
+.lbee-repeater--flush .lbee-repeater__row {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.lbee-repeater--flush .lbee-repeater__row-header {
+  padding-inline: 0;
+  background: transparent;
+}
+
+.lbee-repeater--flush .lbee-repeater__row:has(> .lbee-repeater__row-body:not([hidden])) > .lbee-repeater__row-header {
+  border-block-end: 0;
+}
+
+.lbee-repeater--flush .lbee-repeater__row-body {
+  padding: 0;
+}
+
+/*
+ * A flush row has no box, so at the top level nothing says where one
+ * entry stops and the next begins: a field, then straight into the next
+ * row's header. The rule between rows is that boundary. The first row
+ * has nothing above it to be separated from, so it gets none — hence the
+ * sibling combinator rather than a border on every row and a reset on
+ * the first.
+ */
+.lbee-repeater--flush .lbee-repeater__row + .lbee-repeater__row {
+  padding-block-start: var(--lbee-space-8);
+  border-block-start: 1px solid var(--lbee-repeater-row-brd-clr);
+}
+
+/* Nested, the elbow already says where each entry begins, and a rule as
+   well is two answers to one question. */
+.lbee-repeater .lbee-repeater--flush .lbee-repeater__row + .lbee-repeater__row {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+/* Rows that never collapse have nothing for a toggle to do. */
+.lbee-repeater:not(.lbee-repeater--collapsible) .lbee-repeater__toggle {
+  display: none;
+}
+
+/*
+ * Below this the indent costs more width than the structure is worth,
+ * and the guide line carries the containment on its own. The query is on
+ * the row that holds the nested Repeater, not the viewport: a Repeater
+ * in a Drawer is narrow on a wide screen.
+ */
+@container (max-width: 24rem) {
+  /* The token, not the padding: the elbow's length is derived from it
+     and has to shrink with it, or it hangs past the line. */
+  .lbee-repeater .lbee-repeater {
+    --lbee-repeater-indent: var(--lbee-space-8);
+  }
+}
+
+@media (forced-colors: active) {
+  .lbee-repeater .lbee-repeater {
+    border-inline-start-color: CanvasText;
+  }
+
+  .lbee-repeater--flush .lbee-repeater__row + .lbee-repeater__row {
+    border-block-start-color: CanvasText;
+  }
+
+  .lbee-repeater .lbee-repeater .lbee-repeater__row-header::before {
+    background: CanvasText;
+  }
+
+  .lbee-repeater__toggle:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-repeater__toggle,
+  .lbee-repeater__toggle .lbee-icon {
+    transition: none;
+  }
+}

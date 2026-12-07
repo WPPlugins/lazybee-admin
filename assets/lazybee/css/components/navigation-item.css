@@ -1,0 +1,463 @@
+/*
+ * Lazybee Design System — Navigation Item
+ * Specification: /specifications/v1.0/components/navigation/navigation-item.md
+ *
+ * The current page is marked with aria-current="page"; styling keys
+ * off that attribute, never off a class alone.
+ */
+
+.lbee-nav-item {
+  --lbee-nav-item-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-nav-item-txt-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-nav-item-txt-clr-current: var(--lbee-nav-item-txt-clr-active);
+  --lbee-nav-item-txt-clr-disabled: var(--lbee-txt-clr-disabled);
+  /* A theme may give the resting text its own ink (Hive), so the label
+     reads stronger while the icon keeps the quieter item colour. On the
+     row itself, so bare-text items (sublists, settings nav) follow too;
+     hover, current and disabled rows set their own colour and hand it
+     back to the icon. */
+  --lbee-nav-item-label-clr: var(--lbee-nav-label-ink, var(--lbee-nav-item-txt-clr));
+  --lbee-nav-item-icon-clr: var(--lbee-nav-item-txt-clr);
+
+  --lbee-nav-item-bg-clr: transparent;
+  /* A theme may set a stronger, translucent hover (Hive): the sidebar
+     sits on the page colour, which there is a gradient or mid grey. */
+  --lbee-nav-item-bg-clr-hover: var(--lbee-nav-hover-fill, var(--lbee-clr-action-ghost-hover));
+  --lbee-nav-item-bg-clr-pressed: var(--lbee-clr-action-ghost-active);
+  --lbee-nav-item-bg-clr-current: var(--lbee-nav-item-bg-clr-active);
+
+  /* Current section — the soft marking a collapsible group's header takes
+     while the current page is one of its subpages. Its own pair of tokens
+     rather than hard-coded values, so a host can turn the marking up (a
+     subtle fill) or off (inherit the default text colour) without
+     restating the :has() selector below. */
+  --lbee-nav-item-txt-clr-current-section: var(--lbee-txt-clr-primary);
+  --lbee-nav-item-bg-clr-current-section: transparent;
+
+  --lbee-nav-item-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border-radius: var(--lbee-radius-md);
+  color: var(--lbee-nav-item-label-clr);
+  background: var(--lbee-nav-item-bg-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  font-weight: var(--lbee-font-weight-medium);
+  text-decoration: none;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-nav-item__icon {
+  width: var(--lbee-icon-size-sm);
+  height: var(--lbee-icon-size-sm);
+  max-width: var(--lbee-icon-size-sm);
+  flex: none;
+  color: var(--lbee-nav-item-icon-clr);
+}
+
+.lbee-nav-item__label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Count badge — "how many are in here", on the trailing edge.
+ *
+ * The same affordance Tabs already had as .lbee-tab__count, on the other
+ * navigation component. Three consumers built it locally against
+ * .lbee-nav-item before it existed here, which is the usual sign that a
+ * component is missing a part rather than that a page needs a one-off.
+ *
+ * `flex: none` plus `nowrap` keep the pill out of the shrink, so a long
+ * label is what gives way — which is also why the label, not the count,
+ * carries the ellipsis. Without it a fraction like "0 / 6" broke onto two
+ * lines inside its own pill.
+ */
+.lbee-nav-item__count {
+  /* From the pill's own text colour, so it shows on the page, on a card
+     and on a filled current row in any theme — a light current row (Hive
+     dark) made the old white 22% invisible. */
+  --lbee-nav-item-count-bg-clr: color-mix(in srgb, currentColor 10%, transparent);
+  --lbee-nav-item-count-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-nav-item-count-bg-clr-current: color-mix(in srgb, currentColor 20%, transparent);
+
+  flex: none;
+  margin-inline-start: auto;
+  padding: 0 var(--lbee-space-8);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-nav-item-count-bg-clr);
+  color: var(--lbee-nav-item-count-txt-clr);
+  font-size: var(--lbee-font-size-caption);
+  line-height: var(--lbee-line-height-normal);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/*
+ * On the current item the pill sits inside a filled background, so it has
+ * to follow it. Mixed from currentColor (the current row's text colour)
+ * rather than a fixed white: it works against whatever
+ * --lbee-nav-item-bg-clr-current resolves to, dark or light.
+ */
+.lbee-nav-item[aria-current="page"] .lbee-nav-item__count {
+  background: var(--lbee-nav-item-count-bg-clr-current);
+  color: var(--lbee-nav-item-txt-clr-current);
+}
+
+.lbee-nav-item:hover {
+  --lbee-nav-item-icon-clr: currentColor;
+  background: var(--lbee-nav-item-bg-clr-hover);
+  color: var(--lbee-nav-item-txt-clr-hover);
+}
+
+.lbee-nav-item:active {
+  background: var(--lbee-nav-item-bg-clr-pressed);
+}
+
+.lbee-nav-item:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-nav-item-brd-clr-focus);
+}
+
+.lbee-nav-item[aria-current="page"] {
+  --lbee-nav-item-icon-clr: currentColor;
+  background: var(--lbee-nav-item-bg-clr-current);
+  color: var(--lbee-nav-item-txt-clr-current);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+/* Planned/unavailable destination rendered as static text */
+
+.lbee-nav-item--disabled,
+.lbee-nav-item--disabled:hover {
+  --lbee-nav-item-icon-clr: currentColor;
+  background: none;
+  color: var(--lbee-nav-item-txt-clr-disabled);
+  cursor: default;
+}
+
+/* Collapsible group: the label stays a real link; a separate toggle
+   button expands/collapses the sublist. Without JavaScript the sublist
+   is either always shown (current page is inside the group) or always
+   hidden via the static `hidden` attribute — never dependent on the
+   toggle button, which is inert without lazybee.navTree. */
+
+.lbee-sidebar__item {
+  position: relative;
+}
+
+.lbee-sidebar__group-header {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-4);
+}
+
+.lbee-sidebar__group-header .lbee-nav-item {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lbee-nav-item__toggle {
+  --lbee-nav-item-toggle-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-nav-item-toggle-txt-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-nav-item-toggle-bg-clr-hover: var(--lbee-nav-hover-fill, var(--lbee-clr-action-ghost-hover));
+  --lbee-nav-item-toggle-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lbee-radius-sm);
+  background: none;
+  color: var(--lbee-nav-item-toggle-txt-clr);
+  cursor: pointer;
+}
+
+.lbee-nav-item__toggle:hover {
+  background: var(--lbee-nav-item-toggle-bg-clr-hover);
+  color: var(--lbee-nav-item-toggle-txt-clr-hover);
+}
+
+.lbee-nav-item__toggle:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-nav-item-toggle-brd-clr-focus);
+}
+
+.lbee-nav-item__chevron {
+  width: var(--lbee-icon-size-sm);
+  height: var(--lbee-icon-size-sm);
+  transition: transform var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-nav-item__toggle[aria-expanded="true"] .lbee-nav-item__chevron {
+  transform: rotate(180deg);
+}
+
+/* Sub-line: level 2-n sits to the right of a vertical rule rather than
+   just indented, marking the hierarchy independent of color.
+
+   The block margin is the gap to the group header above and to the next
+   level-1 item below. Without it the first sublist row sat flush against
+   the header's row — two rows of different rank touching edge to edge,
+   which reads as one block rather than as a level and its sublevel, and
+   is at its worst when both rows are filled (see "Current section"
+   below). One step of the scale is enough: more would detach the sublist
+   from the header it belongs to. */
+
+.lbee-sidebar__sublist {
+  list-style: none;
+  margin: 0;
+  margin-block: var(--lbee-space-4);
+  margin-inline-start: var(--lbee-space-12);
+  padding-inline-start: var(--lbee-space-12);
+  border-inline-start: 1px solid var(--lbee-brd-clr-default);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lbee-sidebar__sublist .lbee-nav-item {
+  font-size: var(--lbee-font-size-caption);
+  padding-block: var(--lbee-space-4);
+}
+
+/* ------------------------------------------------------------------ *
+ * Current section — the group header of the sublist the current page is
+ * in, softened so only one row in the sidebar reads as "you are here".
+ *
+ * Two cases, one rule. A group that has no overview page of its own —
+ * its header link goes straight to the first subpage, which is how the
+ * WordPress plugin settings screens are built — marks both the header
+ * and that first sublist entry as the current page. Both are telling the
+ * truth: it is one destination reached from two rows. Rendered as two
+ * filled pills stacked on top of each other it reads as two current
+ * pages, and the eye has nothing left to distinguish level from
+ * sublevel. And a group that *does* have an overview page had the
+ * opposite problem: while a subpage was open its header carried no mark
+ * at all, so the section you were in was only legible from the sublist.
+ *
+ * So: whenever the sublist holds the current item, the header takes a
+ * soft marking — no fill, primary text, semibold — and the one filled
+ * pill left is the page you are actually on. The rule keys on the
+ * sublist's own aria-current through :has(), so it needs no class, no
+ * attribute and no server-side knowledge from the host, and it renders
+ * the same whether or not the header repeats aria-current. A browser
+ * without :has() support simply keeps the previous rendering.
+ *
+ * Deliberately not in the rail: there the sublist is not beside the
+ * header at all (it lives in the flyout, a separate box), so there are
+ * never two stacked pills to calm down — and softening the header would
+ * leave a rail whose only current-page marking is inside a panel that
+ * has to be hovered to exist.
+ * ------------------------------------------------------------------ */
+
+:root:not([data-lbee-sidebar-collapsed="true"])
+  .lbee-sidebar__item--group:has(.lbee-sidebar__sublist .lbee-nav-item[aria-current="page"])
+  > .lbee-sidebar__group-header
+  > .lbee-nav-item {
+  --lbee-nav-item-icon-clr: currentColor;
+  background: var(--lbee-nav-item-bg-clr-current-section);
+  color: var(--lbee-nav-item-txt-clr-current-section);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+/* Hover stays the ordinary ghost hover — the header is still a link to
+   somewhere, and a row that cannot be hovered would read as inert. */
+:root:not([data-lbee-sidebar-collapsed="true"])
+  .lbee-sidebar__item--group:has(.lbee-sidebar__sublist .lbee-nav-item[aria-current="page"])
+  > .lbee-sidebar__group-header
+  > .lbee-nav-item:hover {
+  background: var(--lbee-nav-item-bg-clr-hover);
+}
+
+/* The count pill inverts for a *filled* current row (see above); on the
+   softened header there is no fill to invert against, so it goes back to
+   its default colours or it would be white on near-white. */
+:root:not([data-lbee-sidebar-collapsed="true"])
+  .lbee-sidebar__item--group:has(.lbee-sidebar__sublist .lbee-nav-item[aria-current="page"])
+  > .lbee-sidebar__group-header
+  > .lbee-nav-item[aria-current="page"] .lbee-nav-item__count {
+  background: var(--lbee-nav-item-count-bg-clr);
+  color: var(--lbee-nav-item-count-txt-clr);
+}
+
+/* ------------------------------------------------------------------ *
+ * Collapsed sidebar (icon-only rail): labels and the inline sublist are
+ * visually hidden (not display:none — links keep their accessible name).
+ * Hovering or focusing an item reveals a flyout: a plain label tooltip
+ * for ordinary items, the group's title + full sublist for Components.
+ *
+ * Every rule below is scoped to `.lbee-sidebar`, not just to the root
+ * attribute. Navigation Item is usable on its own — patterns/settings.md
+ * builds a screen's section navigation out of it — and an unscoped rule
+ * here would hide that navigation's labels the moment the *site's*
+ * sidebar was railed, which has nothing to do with it. The attribute says
+ * "the sidebar is a rail", not "every navigation item on the page is".
+ * ------------------------------------------------------------------ */
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar .lbee-nav-item__label,
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar .lbee-nav-item {
+  justify-content: center;
+}
+
+/* The rail shows icons only, and a number beside nothing means nothing.
+   Removed rather than visually hidden: it is a count of what the label
+   named, so without the label it has no referent to announce either. */
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar .lbee-nav-item__count {
+  display: none;
+}
+
+/* The icon-only rail has more room per row than an icon sitting next to
+   a label; --lbee-icon-size-sm reads as too small there, so size up one
+   step. */
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar .lbee-nav-item__icon {
+  width: var(--lbee-icon-size-md);
+  height: var(--lbee-icon-size-md);
+  max-width: var(--lbee-icon-size-md);
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar .lbee-nav-item--disabled .lbee-badge {
+  display: none;
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__group-header {
+  justify-content: center;
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar .lbee-nav-item__toggle {
+  display: none;
+}
+
+/* Flyout shared positioning (tooltip for plain items, group panel for Components) */
+
+.lbee-nav-item__tooltip {
+  display: none;
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar .lbee-nav-item__tooltip {
+  --lbee-nav-flyout-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-nav-flyout-brd-clr: var(--lbee-brd-clr-default);
+  --lbee-nav-flyout-txt-clr: var(--lbee-txt-clr-primary);
+
+  display: block;
+  position: absolute;
+  inset-inline-start: 100%;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  /* No gap to the trigger: a margin here would create a dead zone the
+     pointer has to cross without hovering anything, which drops :hover
+     on .lbee-sidebar__item and closes the flyout before the pointer
+     arrives. Touching keeps the hover chain unbroken. */
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  border: 1px solid var(--lbee-nav-flyout-brd-clr);
+  border-radius: var(--lbee-radius-sm);
+  background: var(--lbee-nav-flyout-bg-clr);
+  box-shadow: var(--lbee-shadow-md);
+  color: var(--lbee-nav-flyout-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  font-weight: var(--lbee-font-weight-medium);
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  z-index: var(--lbee-z-drawer);
+  transition: opacity var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__item:hover .lbee-nav-item__tooltip,
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__item:focus-within .lbee-nav-item__tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+.lbee-sidebar__flyout-title {
+  display: none;
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__flyout {
+  --lbee-nav-flyout-bg-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-nav-flyout-brd-clr: var(--lbee-brd-clr-default);
+
+  position: absolute;
+  inset-inline-start: 100%;
+  inset-block-start: 0;
+  min-width: 12rem;
+  /* No gap to the trigger — see .lbee-nav-item__tooltip above; here it also
+     means the sublist's links stay reachable: closing the gap is what
+     lets the pointer travel from the icon into the flyout without
+     losing :hover on .lbee-sidebar__item--group along the way. */
+  padding: var(--lbee-space-8);
+  border: 1px solid var(--lbee-nav-flyout-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-nav-flyout-bg-clr);
+  box-shadow: var(--lbee-shadow-md);
+  visibility: hidden;
+  opacity: 0;
+  z-index: var(--lbee-z-drawer);
+  transition: opacity var(--lbee-duration-fast) var(--lbee-ease-standard);
+  /* The sidebar is sticky-pinned at 3.5rem (topbar height) once scrolled
+     past it, and stops moving — so a flyout taller than the remaining
+     viewport would have content below the fold that no amount of page
+     scroll could ever reach (the sticky ancestor it's anchored to has
+     already stopped scrolling). Cap it and let it scroll internally
+     instead, worst-case from a trigger right at the sidebar's own top. */
+  max-height: calc(100dvh - 3.5rem - var(--lbee-space-16));
+  overflow-y: auto;
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__item--group:hover .lbee-sidebar__flyout,
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__item--group:focus-within .lbee-sidebar__flyout {
+  visibility: visible;
+  opacity: 1;
+}
+
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__flyout-title {
+  display: block;
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  color: var(--lbee-txt-clr-primary);
+  font-size: var(--lbee-font-size-body-sm);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+/* The flyout's sublist must render regardless of its normal (expanded
+   sidebar) [hidden] state — more specific than the global [hidden] rule
+   in base.css, deliberately overridden here. */
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__flyout .lbee-sidebar__sublist[hidden] {
+  display: flex !important;
+}
+
+/* The flyout must look like a continuation of the expanded sidebar, not
+   a different style of its own: keep the sub-line/indent as-is (no
+   reset here), and undo the collapsed-rail's icon-only centering for
+   any .lbee-nav-item rendered inside it — those rows show a real label,
+   left-aligned, exactly like the expanded sidebar. */
+:root[data-lbee-sidebar-collapsed="true"] .lbee-sidebar__flyout .lbee-nav-item {
+  justify-content: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-nav-item__tooltip,
+  .lbee-sidebar__flyout {
+    transition: none;
+  }
+}

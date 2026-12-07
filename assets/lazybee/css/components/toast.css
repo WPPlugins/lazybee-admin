@@ -1,0 +1,213 @@
+/*
+ * Lazybee Design System — Toast
+ * Specification: /specifications/v1.0/components/feedback/toast.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-toast-bg-clr
+ *   --lbee-toast-backdrop
+ *   --lbee-toast-brd-clr
+ *   --lbee-toast-txt-clr
+ *
+ * The region overrides the Popover API's UA default styles (position,
+ * inset, margin, border, padding, background, color) because
+ * lazybee.toast attaches popover="manual" to it when supported, so it
+ * shares the top layer with Modal (see JavaScript API in the spec).
+ *
+ * A toast is visible by default — a server-rendered flash message must
+ * work with zero JavaScript. lazybee.toast only adds .lbee-toast--hidden
+ * transiently, immediately before appending (entrance) or right before
+ * removal (exit), to animate across the opacity/transform transition;
+ * it is never the resting state of a static toast.
+ *
+ * State is always conveyed by text, never by color alone.
+ */
+
+.lbee-toast-region {
+  --lbee-toast-region-inset: var(--lbee-space-24);
+
+  position: fixed;
+  inset: auto;
+  inset-block-end: var(--lbee-toast-region-inset);
+  inset-inline-end: var(--lbee-toast-region-inset);
+  z-index: var(--lbee-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-8);
+  width: min(calc(100% - var(--lbee-space-32)), 24rem);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lbee-toast-region > * {
+  pointer-events: auto;
+}
+
+.lbee-toast {
+  /*
+   * Glass, like Card and Alert — but *thick* glass, and that difference
+   * is the whole point. Thickness follows how controlled the backdrop
+   * is. A card sits on the page background, so 50% is safe there. A
+   * toast floats over content nobody chose: a code block, an image, an
+   * inverted panel. At 50% the surface becomes whatever is behind it —
+   * measured worst-case text contrast over a dark block was 1.06:1,
+   * which is not "hard to read", it is invisible.
+   *
+   * The tint was never the problem: dropping it from 14% to 10% moves
+   * that worst case by 0.03. Opacity is the lever.
+   */
+  --lbee-toast-bg-clr: var(--lbee-surface-bg-clr-glass-thick);
+  --lbee-toast-backdrop: var(--lbee-surface-backdrop-glass);
+  --lbee-toast-brd-clr: var(--lbee-brd-clr-default);
+  /*
+   * The text stays coloured — the thick surface is what makes that
+   * possible, but only with a stronger step than Alert uses. The -txt
+   * tokens are picked against a known pale surface and fail here even at
+   * 90% (light warning 3.83:1, dark info 3.42:1); -txt-strong clears
+   * 6.6–8.4:1 against both extremes.
+   *
+   * The accent carries that same colour to the icon and the close
+   * button, so the toast reads as one status rather than coloured text
+   * with grey furniture around it. It stays its own token so a host can
+   * pull the marks apart from the prose if it needs to.
+   */
+  --lbee-toast-txt-clr: var(--lbee-txt-clr-primary);
+
+  /*
+   * The hue this message lends to the chips inside it — inline <code>
+   * (base.css) and a plain Badge both read these. Derived from the
+   * message's own text colour rather than declared per variant, so every
+   * variant including the neutral one is right by construction and a new
+   * one needs nothing added here.
+   *
+   * Percentages, not the status tokens' own -subtle: those are mixed
+   * against the page, while a chip sits on the message's already-tinted
+   * surface and has to stay distinguishable from it. Low enough that the
+   * chip reads as a chip and not as a second alert.
+   */
+  --lbee-inline-chip-bg-clr: color-mix(in srgb, var(--lbee-toast-txt-clr) 10%, transparent);
+  --lbee-inline-chip-brd-clr: color-mix(in srgb, var(--lbee-toast-txt-clr) 30%, transparent);
+  --lbee-inline-chip-txt-clr: var(--lbee-toast-txt-clr);
+
+  --lbee-toast-accent-clr: var(--lbee-txt-clr-muted);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lbee-space-12);
+  padding: var(--lbee-space-12) var(--lbee-space-16);
+  border: 1px solid var(--lbee-toast-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-toast-bg-clr);
+  -webkit-backdrop-filter: var(--lbee-toast-backdrop);
+  backdrop-filter: var(--lbee-toast-backdrop);
+  color: var(--lbee-toast-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  box-shadow: var(--lbee-shadow-md);
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--lbee-duration-standard) var(--lbee-ease-standard),
+    transform var(--lbee-duration-standard) var(--lbee-ease-standard);
+}
+
+.lbee-toast--hidden {
+  opacity: 0;
+  transform: translateY(var(--lbee-space-8));
+}
+
+.lbee-toast__icon {
+  width: var(--lbee-icon-size-md);
+  height: var(--lbee-icon-size-md);
+  flex: none;
+  color: var(--lbee-toast-accent-clr);
+}
+
+.lbee-toast__body {
+  flex: 1 1 auto;
+}
+
+.lbee-toast__action {
+  flex: none;
+}
+
+/*
+ * Sets Button's own public tokens rather than fighting the ghost
+ * variant's colour rules — the close control belongs to the toast's
+ * status, not to the page's neutral ink. That has to include the hover
+ * and active fills: the ghost variant washes them in neutral-300 /
+ * neutral-700, which on a tinted surface is a grey smudge that belongs
+ * to no component in particular.
+ *
+ * The fills are washes of the accent, so they follow the variant *and*
+ * the theme without a second set of values: the accent is a very dark
+ * step in light mode and a very light one in dark, so the same mix
+ * deepens the patch in one and lifts it in the other — in both cases
+ * away from the surface it sits on, which is all a hover has to do.
+ */
+.lbee-toast__close {
+  flex: none;
+  --lbee-button-txt-clr: var(--lbee-toast-accent-clr);
+  --lbee-button-bg-clr-hover: color-mix(in srgb, var(--lbee-toast-accent-clr) 12%, transparent);
+  --lbee-button-bg-clr-active: color-mix(in srgb, var(--lbee-toast-accent-clr) 20%, transparent);
+}
+
+.lbee-toast--success {
+  /* The Alert's own field roles, so a theme that recolours an alert
+     (Hive) recolours its toast with it. */
+  --lbee-toast-fill: var(--lbee-alert-success-fill, var(--lbee-clr-status-success-strong));
+  --lbee-toast-tint-bg: color-mix(in srgb, var(--lbee-clr-status-success-strong) 14%, var(--lbee-surface-bg-clr-glass-thick));
+  --lbee-toast-tint-brd: var(--lbee-clr-status-success-brd);
+  --lbee-toast-tint-txt: var(--lbee-clr-status-success-txt-strong);
+}
+
+.lbee-toast--warning {
+  --lbee-toast-fill: var(--lbee-alert-warning-fill, var(--lbee-clr-status-warning-strong));
+  --lbee-toast-tone: var(--lbee-alert-warning-tone, 80%);
+  --lbee-toast-tint-bg: color-mix(in srgb, var(--lbee-clr-status-warning-strong) 14%, var(--lbee-surface-bg-clr-glass-thick));
+  --lbee-toast-tint-brd: var(--lbee-clr-status-warning-brd);
+  --lbee-toast-tint-txt: var(--lbee-clr-status-warning-txt-strong);
+}
+
+.lbee-toast--danger {
+  --lbee-toast-fill: var(--lbee-alert-danger-fill, var(--lbee-clr-status-danger-strong));
+  --lbee-toast-tone: var(--lbee-alert-danger-tone, 80%);
+  --lbee-toast-status-ink: var(--lbee-alert-danger-ink, #1c1408);
+  --lbee-toast-tint-bg: color-mix(in srgb, var(--lbee-clr-status-danger-strong) 14%, var(--lbee-surface-bg-clr-glass-thick));
+  --lbee-toast-tint-brd: var(--lbee-clr-status-danger-brd);
+  --lbee-toast-tint-txt: var(--lbee-clr-status-danger-txt-strong);
+}
+
+.lbee-toast--info {
+  /* Info follows its alert off the field too (Hive: the table head's grey). */
+  --lbee-alert-fill-mix: var(--lbee-alert-info-fill-mix, 0%);
+  --lbee-toast-fill: var(--lbee-alert-info-fill, var(--lbee-clr-status-info-strong));
+  --lbee-toast-tone: var(--lbee-alert-info-tone, 80%);
+  --lbee-toast-status-ink: var(--lbee-alert-info-ink, #1c1408);
+  --lbee-toast-tint-bg: var(--lbee-toast-info-tint-bg, color-mix(in srgb, var(--lbee-clr-status-info-strong) 14%, var(--lbee-surface-bg-clr-glass-thick)));
+  --lbee-toast-tint-brd: var(--lbee-alert-info-tint-brd, var(--lbee-clr-status-info-brd));
+  --lbee-toast-tint-txt: var(--lbee-toast-info-txt, var(--lbee-clr-status-info-txt-strong));
+}
+
+@media (forced-colors: active) {
+  .lbee-toast {
+    border-color: CanvasText;
+  }
+}
+/*
+ * Status toasts: the tint (base) or a full colour field with dark ink —
+ * the Alert's fill, by the same role (--lbee-alert-fill-mix: 100% in
+ * Hive). Opaque then, so the glass drops away with the tint.
+ */
+.lbee-toast--success,
+.lbee-toast--warning,
+.lbee-toast--danger,
+.lbee-toast--info {
+  --lbee-toast-ink: var(--lbee-toast-status-ink, #1c1408);
+  --lbee-toast-bg-clr: color-mix(in srgb, color-mix(in srgb, var(--lbee-toast-fill) var(--lbee-toast-tone, 80%), #ffffff) var(--lbee-alert-fill-mix), var(--lbee-toast-tint-bg));
+  --lbee-toast-brd-clr: color-mix(in srgb, var(--lbee-alert-fill-brd, transparent) var(--lbee-alert-fill-mix), var(--lbee-toast-tint-brd));
+  --lbee-toast-txt-clr: color-mix(in srgb, var(--lbee-toast-ink) var(--lbee-alert-fill-mix), var(--lbee-toast-tint-txt));
+  --lbee-toast-accent-clr: var(--lbee-toast-txt-clr);
+}

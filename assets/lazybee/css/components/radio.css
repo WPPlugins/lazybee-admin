@@ -1,0 +1,104 @@
+/*
+ * Lazybee Design System — Radio
+ * Specification: /specifications/v1.0/components/forms/radio.md
+ */
+
+.lbee-radio {
+  /* A theme may leave fields see-through (Hive), so they take the
+     colour of whatever they sit on. */
+  --lbee-radio-bg-clr: var(--lbee-control-fill, var(--lbee-surface-bg-clr-default));
+  --lbee-radio-bg-clr-checked: var(--lbee-control-on-clr);
+  --lbee-radio-bg-clr-disabled: var(--lbee-surface-bg-clr-sunken);
+
+  /* A theme may give fields a firmer edge than other borders (Hive). */
+  --lbee-radio-brd-clr: var(--lbee-control-frame, var(--lbee-brd-clr-default));
+  --lbee-radio-brd-clr-hover: var(--lbee-control-frame-hover, var(--lbee-brd-clr-strong));
+  --lbee-radio-brd-clr-checked: var(--lbee-control-on-brd, var(--lbee-control-on-clr));
+  --lbee-radio-brd-clr-disabled: var(--lbee-brd-clr-default);
+  --lbee-radio-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  appearance: none;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: var(--lbee-control-brd-w, 1px) solid var(--lbee-radio-brd-clr);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-radio-bg-clr);
+  cursor: pointer;
+  transition: background-color var(--lbee-duration-fast) var(--lbee-ease-standard),
+    border-color var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-radio:hover {
+  border-color: var(--lbee-radio-brd-clr-hover);
+}
+
+.lbee-radio:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-radio-brd-clr-focus);
+}
+
+/*
+ * Checked: a thick brand ring around a light centre.
+ *
+ * The reverse of what this used to be — a brand fill with a light ring
+ * punched into it, which left a hairline of brand at the very edge, then
+ * white, then brand again. Three concentric bands inside 20px read as a
+ * rendering artefact rather than as a state, and at a glance the control
+ * looked like an unchecked radio with something wrong with it.
+ *
+ * One band instead: the ring *is* the indicator, and the centre is the
+ * surface showing through. The 1px border stays underneath it so the
+ * outer edge lands on the same circle as an unchecked radio and the
+ * control does not appear to change size when picked.
+ */
+.lbee-radio:checked {
+  border-color: var(--lbee-radio-brd-clr-checked);
+  /* The ring is drawn twice, and a theme decides which one shows: the
+     inset shadow in the solid "on" colour (base), or the theme's "on"
+     image with the surface punched into its centre (Hive, where the
+     solid colour is transparent). Same 5px either way. */
+  /* A theme with a light "on" colour puts an ink dot in the centre (Hive);
+     without --lbee-control-on-ink the dot layer is transparent. */
+  background: radial-gradient(circle closest-side, var(--lbee-control-on-ink, transparent) 38%, transparent calc(38% + 0.5px)),
+    radial-gradient(circle closest-side, var(--lbee-control-on-center, var(--lbee-surface-bg-clr-default)) calc(100% - 5px), transparent calc(100% - 4.5px)),
+    var(--lbee-control-on-image) var(--lbee-surface-bg-clr-default);
+  background-origin: border-box;
+  box-shadow: inset 0 0 0 5px var(--lbee-radio-bg-clr-checked);
+}
+
+.lbee-radio:checked:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-radio-brd-clr-focus),
+    inset 0 0 0 5px var(--lbee-radio-bg-clr-checked);
+}
+
+/* Disabled and on: the ring in the theme's disabled "on" colour, never
+   the image. In base that is the brand red it always was. */
+.lbee-radio:checked:disabled {
+  background-image: none;
+  box-shadow: inset 0 0 0 5px var(--lbee-control-on-clr-disabled);
+}
+
+.lbee-radio:disabled {
+  border-color: var(--lbee-radio-brd-clr-disabled);
+  background-color: var(--lbee-radio-bg-clr-disabled);
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  /*
+   * `box-shadow` is not painted in forced-colors mode, and the checked
+   * state is now carried entirely by one. Left alone, checked and
+   * unchecked would render as the same empty circle — the state would
+   * simply not exist for anyone using a forced palette.
+   *
+   * A border is painted, and takes a system color. Same geometry as the
+   * ring above (border-box, so the outer edge does not move), so the
+   * control reads the same way it does with the palette intact.
+   */
+  .lbee-radio:checked {
+    border: 5px solid Highlight;
+  }
+}

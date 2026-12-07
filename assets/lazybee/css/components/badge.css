@@ -1,0 +1,135 @@
+/*
+ * Lazybee Design System — Badge
+ * Specification: /specifications/v1.0/components/data-display/badge.md
+ *
+ * Non-interactive status and metadata labels. State is always
+ * conveyed by text, never by color alone.
+ */
+
+/*
+ * The plain badge follows the tint of a message it sits in, through the
+ * same two properties inline <code> reads (base.css). Its own colour is
+ * metadata, not meaning, so borrowing the container's hue costs nothing
+ * and stops a neutral pill from sitting in coloured prose like a hole.
+ *
+ * The status variants below deliberately do NOT follow: --success inside
+ * a danger Alert still means success, and a badge that took the alert's
+ * colour would be saying the opposite of its own word. A variant's colour
+ * is the message; the plain badge's is only its edge.
+ */
+
+.lbee-badge {
+  /* Outside a message, a theme may give the plain badge a look of its
+     own (Hive: an outline, --lbee-badge-neutral-*). */
+  --lbee-badge-bg-clr: var(--lbee-inline-chip-bg-clr, var(--lbee-badge-neutral-bg, transparent));
+  --lbee-badge-txt-clr: var(--lbee-inline-chip-txt-clr, var(--lbee-badge-neutral-txt, var(--lbee-txt-clr-secondary)));
+  --lbee-badge-brd-clr: var(--lbee-inline-chip-brd-clr, var(--lbee-badge-neutral-brd, var(--lbee-brd-clr-default)));
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lbee-space-4);
+  padding: 0.125rem var(--lbee-space-8);
+  border: 1px solid var(--lbee-badge-brd-clr);
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-badge-bg-clr);
+  /* A gradient fill (brand in Hive) runs under the border too, or its
+     ends repeat as a fringe at the rounded edges. */
+  background-origin: border-box;
+  /* Toward the status -txt-strong step where the theme asks for more
+     contrast (--lbee-status-strong-mix); 0% in base. */
+  color: color-mix(in srgb, var(--lbee-badge-txt-clr-strong, var(--lbee-badge-txt-clr)) var(--lbee-status-strong-mix), var(--lbee-badge-txt-clr));
+  font-size: var(--lbee-font-size-caption);
+  font-weight: var(--lbee-font-weight-medium);
+  line-height: var(--lbee-line-height-snug);
+  white-space: nowrap;
+}
+
+/* The status dot. Off unless the theme turns it on
+   (--lbee-badge-dot-display); it repeats the badge's own text colour and is
+   never the only signal — the word is. */
+.lbee-badge::before {
+  content: "";
+  display: var(--lbee-badge-dot-display);
+  flex: none;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-radius: var(--lbee-radius-full);
+  background: currentColor;
+}
+
+/* Only the four states get a dot: a neutral or a brand badge (a version
+   number, a label) has no state to signal. */
+.lbee-badge:not(.lbee-badge--success, .lbee-badge--warning, .lbee-badge--danger, .lbee-badge--info)::before {
+  display: none;
+}
+
+/* Strong: the most emphasis a label gets without a status — ink, black
+   on a light page and white on a dark one, in every theme. A theme may
+   set its own (--lbee-strong-chip-*). */
+.lbee-badge--strong {
+  --lbee-badge-bg-clr: var(--lbee-strong-chip-bg, var(--lbee-inverse-bg-clr));
+  --lbee-badge-txt-clr: var(--lbee-strong-chip-txt, var(--lbee-inverse-txt-clr));
+  --lbee-badge-brd-clr: var(--lbee-strong-chip-brd, transparent);
+}
+
+/* Brand: the brand colour with its ink — yellow with dark text in Hive,
+   red with white text in the base theme. (Until 1.57 --brand was an alias
+   of --strong.) */
+.lbee-badge--brand {
+  --lbee-badge-bg-clr: var(--lbee-clr-action-primary-default);
+  --lbee-badge-txt-clr: var(--lbee-button-primary-ink, var(--lbee-txt-clr-on-primary));
+  /* A theme can frame the brand fill (Hive: an ink edge on the yellow). */
+  --lbee-badge-brd-clr: var(--lbee-brand-chip-brd, transparent);
+}
+
+/*
+ * The four states. A theme can collapse them into one ink badge —
+ * --lbee-badge-status-bg|txt|brd (Hive: the inverse surface, dark on a
+ * light page and light on a dark one), leaving three looks in all:
+ * neutral, brand and ink. The word carries the state; it always had to.
+ * Hive then lifts success, warning and danger back out onto their
+ * alerts' fields (--lbee-badge-success|warning|danger-bg), as Tag does;
+ * info stays ink.
+ */
+.lbee-badge--success {
+  --lbee-badge-bg-clr: var(--lbee-badge-success-bg, var(--lbee-badge-status-bg, var(--lbee-clr-status-success-subtle)));
+  --lbee-badge-txt-clr: var(--lbee-badge-status-ink, var(--lbee-badge-status-txt, var(--lbee-clr-status-success-txt)));
+  --lbee-badge-txt-clr-strong: var(--lbee-badge-status-ink, var(--lbee-badge-status-txt, var(--lbee-clr-status-success-txt-strong)));
+  --lbee-badge-brd-clr: var(--lbee-badge-status-brd, var(--lbee-clr-status-success-brd));
+}
+
+.lbee-badge--warning {
+  --lbee-badge-bg-clr: var(--lbee-badge-warning-bg, var(--lbee-badge-status-bg, var(--lbee-clr-status-warning-subtle)));
+  --lbee-badge-txt-clr: var(--lbee-badge-status-ink, var(--lbee-badge-status-txt, var(--lbee-clr-status-warning-txt)));
+  --lbee-badge-txt-clr-strong: var(--lbee-badge-status-ink, var(--lbee-badge-status-txt, var(--lbee-clr-status-warning-txt-strong)));
+  --lbee-badge-brd-clr: var(--lbee-badge-status-brd, var(--lbee-clr-status-warning-brd));
+}
+
+.lbee-badge--danger {
+  --lbee-badge-bg-clr: var(--lbee-badge-danger-bg, var(--lbee-badge-status-bg, var(--lbee-clr-status-danger-subtle)));
+  --lbee-badge-txt-clr: var(--lbee-badge-danger-ink, var(--lbee-badge-status-ink, var(--lbee-badge-status-txt, var(--lbee-clr-status-danger-txt))));
+  --lbee-badge-txt-clr-strong: var(--lbee-badge-danger-ink, var(--lbee-badge-status-ink, var(--lbee-badge-status-txt, var(--lbee-clr-status-danger-txt-strong))));
+  --lbee-badge-brd-clr: var(--lbee-badge-status-brd, var(--lbee-clr-status-danger-brd));
+}
+
+.lbee-badge--info {
+  /* Hive: the table head's grey (--lbee-badge-info-*). */
+  --lbee-badge-bg-clr: var(--lbee-badge-info-bg, var(--lbee-badge-status-bg, var(--lbee-clr-status-info-subtle)));
+  --lbee-badge-txt-clr: var(--lbee-badge-info-txt, var(--lbee-badge-status-txt, var(--lbee-clr-status-info-txt)));
+  --lbee-badge-txt-clr-strong: var(--lbee-badge-info-txt, var(--lbee-badge-status-txt, var(--lbee-clr-status-info-txt-strong)));
+  --lbee-badge-brd-clr: var(--lbee-badge-info-brd, var(--lbee-badge-status-brd, var(--lbee-clr-status-info-brd)));
+}
+
+/*
+ * Badge group — several badges side by side, e.g. a version and its
+ * "current" mark in a table cell. Badges are inline and nowrap, so loose
+ * badges sit only a word space apart and touch when the line wraps. The
+ * group gives them one small gap in both directions; inline-flex keeps it
+ * inside running text and table cells.
+ */
+.lbee-badge-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lbee-space-4);
+}

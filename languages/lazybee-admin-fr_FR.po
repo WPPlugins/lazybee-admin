@@ -1,0 +1,1097 @@
+# French (France) translation for lazybee-admin-pro.
+# This file is distributed under the same license as the lazybee-admin-pro package.
+msgid ""
+msgstr ""
+"Project-Id-Version: lazybee-admin-pro\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 14:28+0100\n"
+"PO-Revision-Date: 2026-11-16 15:05+0100\n"
+"Last-Translator: lazybee\n"
+"Language-Team: French (France)\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:144
+msgid "Overview"
+msgstr "Vue d’ensemble"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:145
+msgid "Diagnostics"
+msgstr "Diagnostic"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:146
+msgid "Import & Export"
+msgstr "Import et export"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:147
+msgid "Sections"
+msgstr "Sections"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:148
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1239
+msgid "Toggle dark mode"
+msgstr "Basculer le mode sombre"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:149
+msgid "Plugin"
+msgstr "Extension"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:150
+msgid "Version"
+msgstr "Version"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:151
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:451
+msgid "Settings"
+msgstr "Réglages"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:152
+msgid "Changed settings"
+msgstr "Réglages modifiés"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:153
+msgid "Installed Lazybee plugins"
+msgstr "Extensions Lazybee installées"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:154
+msgid "About Lazybee"
+msgstr "À propos d’Lazybee"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:155
+msgid "Author"
+msgstr "Auteur"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:156
+msgid "Lazybee Core"
+msgstr "Lazybee Core"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:157
+msgid "The shared library ships with the main Lazybee plugin and serves every Lazybee plugin on this site."
+msgstr "La bibliothèque partagée est livrée avec l’extension principale Lazybee et sert toutes les extensions Lazybee de ce site."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:158
+msgid "Loaded"
+msgstr "Chargé"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:159
+msgid "Lazybee plugins"
+msgstr "Extensions Lazybee"
+
+#. translators: %s: plugin folder the loaded copy came from
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:161
+#, php-format
+msgid "Loaded from %s"
+msgstr "Chargé depuis %s"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:162
+msgid "Design System"
+msgstr "Design System"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:163
+msgid "The interface of every Lazybee screen."
+msgstr "L’interface de tous les écrans Lazybee."
+
+#. translators: 1: number of changed settings, 2: number of settings in total
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:165
+#, php-format
+msgid "%1$s of %2$s settings changed"
+msgstr "%1$s réglages modifiés sur %2$s"
+
+#. translators: %s: number of changed settings
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:167
+#, php-format
+msgid "%s settings changed"
+msgstr "%s réglages modifiés"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:168
+msgid "No settings you may open."
+msgstr "Aucun réglage que vous puissiez ouvrir."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:169
+msgid "Both libraries ship with the main Lazybee plugin and serve every Lazybee plugin on this site. An older plugin may still carry a copy of its own; where two are installed, the newer one wins."
+msgstr "Les deux bibliothèques sont livrées avec l’extension principale Lazybee et servent toutes les extensions Lazybee de ce site. Une extension plus ancienne peut encore embarquer sa propre copie ; si deux sont installées, la plus récente l’emporte."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:170
+msgid "Where the library lives"
+msgstr "Emplacement de la bibliothèque"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:171
+msgid "Export"
+msgstr "Export"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:172
+msgid "Downloads the settings of the plugins you may access as one JSON file."
+msgstr "Télécharge les réglages des extensions auxquelles vous avez accès dans un seul fichier JSON."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:173
+msgid "Download settings (.json)"
+msgstr "Télécharger les réglages (.json)"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:174
+msgid "Import"
+msgstr "Import"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:175
+msgid "Replaces the settings of the plugins contained in a previously exported file. Plugins you may not access are skipped."
+msgstr "Remplace les réglages des extensions contenues dans un fichier exporté auparavant. Les extensions auxquelles vous n’avez pas accès sont ignorées."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:176
+msgid "Import settings"
+msgstr "Importer les réglages"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:177
+msgid "Settings file"
+msgstr "Fichier de réglages"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:178
+msgid "A JSON file from a previous export."
+msgstr "Un fichier JSON issu d’un export précédent."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:179
+msgid "Scope"
+msgstr "Portée"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:180
+msgid "All plugins"
+msgstr "Toutes les extensions"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:181
+msgid "Only the selected plugins are written to the file."
+msgstr "Seules les extensions sélectionnées sont écrites dans le fichier."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:182
+msgid "Only the selected plugins are overwritten; anything else in the file is ignored."
+msgstr "Seules les extensions sélectionnées sont écrasées ; tout le reste du fichier est ignoré."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:183
+msgid "Select at least one plugin."
+msgstr "Sélectionnez au moins une extension."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:184
+msgid "Nothing was imported - the file contained none of the selected plugins."
+msgstr "Rien n’a été importé : le fichier ne contenait aucune des extensions sélectionnées."
+
+#. translators: 1: number imported, 2: number selected
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:186
+#, php-format
+msgid "%1$s of %2$s selected plugins imported."
+msgstr "%1$s extensions sélectionnées sur %2$s importées."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:187
+msgid "You are not allowed to do this."
+msgstr "Vous n’êtes pas autorisé à effectuer cette action."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:188
+msgid "Open settings"
+msgstr "Ouvrir les réglages"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:189
+msgid "Lazybee"
+msgstr "Lazybee"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:190
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1242
+msgid "Open settings navigation"
+msgstr "Ouvrir la navigation des réglages"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:191
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1243
+msgid "Collapse settings navigation"
+msgstr "Réduire la navigation des réglages"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/bootstrap.php:192
+msgid "None of the installed Lazybee plugins has settings you can edit right now."
+msgstr "Aucune des extensions Lazybee installées n’a de réglages que vous puissiez modifier pour le moment."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lazybee-admin.php:51
+msgid "Lazybee Admin Pro is active and includes everything in Lazybee Admin. This plugin is not loaded and can be deactivated."
+msgstr ""
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lazybee-admin.php:52
+msgid "A Lazybee add-on is active on this site. Add-ons need Lazybee Admin Pro as their base, so Lazybee Admin is not loaded. Activate Lazybee Admin Pro, or deactivate the add-on."
+msgstr ""
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:63
+msgid "Diagnostics are available to administrators only."
+msgstr "Le diagnostic n’est disponible que pour les administrateurs."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:241
+msgid "WordPress version"
+msgstr "Version de WordPress"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:242
+msgid "PHP version"
+msgstr "Version de PHP"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:243
+msgid "MySQL/MariaDB version"
+msgstr "Version de MySQL/MariaDB"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:244
+msgid "Server software"
+msgstr "Logiciel serveur"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:245
+msgid "Memory limit"
+msgstr "Limite de mémoire"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:246
+msgid "not set"
+msgstr "non défini"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:247
+msgid "Max execution time"
+msgstr "Temps d’exécution maximal"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:248
+msgid "Upload max filesize"
+msgstr "Taille maximale de téléversement"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:249
+msgid "Post max size"
+msgstr "Taille maximale de POST"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:250
+msgid "Max input vars"
+msgstr "Nombre maximal de variables d’entrée"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:251
+msgid "on"
+msgstr "activé"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:251
+msgid "off"
+msgstr "désactivé"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:252
+msgid "Multisite"
+msgstr "Multisite"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:252
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:448
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:452
+msgid "yes"
+msgstr "oui"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:252
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:452
+msgid "no"
+msgstr "non"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:253
+msgid "Active theme"
+msgstr "Thème actif"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:254
+msgid "Active plugins"
+msgstr "Extensions actives"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:260
+msgid "Environment information"
+msgstr "Informations sur l’environnement"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:307
+msgid "Autoloaded options"
+msgstr "Options chargées automatiquement"
+
+#. translators: %s: total size, e.g. "812 KB"
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:314
+#, php-format
+msgid "Total autoloaded options size: %s"
+msgstr "Taille totale des options chargées automatiquement : %s"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:325
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1240
+msgid "Option"
+msgstr "Option"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:326
+msgid "Size"
+msgstr "Taille"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:327
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:400
+msgid "Status"
+msgstr "Statut"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:364
+msgid "single event"
+msgstr "évènement unique"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:379
+msgid "Cron events"
+msgstr "Évènements cron"
+
+#. translators: %d: number of scheduled cron events
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:386
+#, php-format
+msgid "%d scheduled event(s)."
+msgstr "%d évènement(s) planifié(s)."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:397
+msgid "Hook"
+msgstr "Hook"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:398
+msgid "Schedule"
+msgstr "Planification"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:399
+msgid "Next run"
+msgstr "Prochaine exécution"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:413
+msgid "overdue"
+msgstr "en retard"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:415
+msgid "scheduled"
+msgstr "planifié"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:441
+msgid "Object cache"
+msgstr "Cache d’objets"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:447
+msgid "Persistent object cache active"
+msgstr "Cache d’objets persistant actif"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:448
+msgid "no (default in-memory cache only)"
+msgstr "non (uniquement le cache en mémoire par défaut)"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:451
+msgid "wp-content/object-cache.php drop-in present"
+msgstr "drop-in wp-content/object-cache.php présent"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:481
+msgid "Expired transients"
+msgstr "Transients expirés"
+
+#. translators: %d: number of expired transients
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:488
+#, php-format
+msgid "%d expired transient(s) found (not deleted - this is a read-only count)."
+msgstr "%d transient(s) expiré(s) trouvé(s) (non supprimé(s) : il s’agit d’un simple décompte en lecture seule)."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:509
+msgid "Very large"
+msgstr "Très grand"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:512
+msgid "Large"
+msgstr "Grand"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/DiagnosticsPage.php:514
+msgid "OK"
+msgstr "OK"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/ImportExportPage.php:512
+msgid "No file was uploaded, or the upload failed."
+msgstr "Aucun fichier n’a été téléversé, ou le téléversement a échoué."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Admin/ImportExportPage.php:513
+msgid "The file is too large. A settings file is at most 1 MB."
+msgstr "Le fichier est trop volumineux. Un fichier de réglages fait au maximum 1 Mo."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/lib/lazybee-core/src/Settings/PageRenderer.php:645
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:749
+msgid "Save Changes"
+msgstr ""
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/Compatibility.php:57
+msgid "No effect while \"Enable separate Core block assets\" is on: WordPress then loads one stylesheet per block."
+msgstr "Sans effet tant que « Activer les ressources séparées des blocs du cœur » est actif : WordPress charge alors une feuille de style par bloc."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/Compatibility.php:73
+msgid "Disabling XML-RPC does not stop pingbacks. The pingback method needs no authentication and stays reachable. Enable \"Disable pingbacks\" too if that is what you intended."
+msgstr "Désactiver XML-RPC n’arrête pas les pingbacks. La méthode pingback ne nécessite aucune authentification et reste accessible. Activez aussi « Désactiver les pingbacks » si c’était votre intention."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/Presets.php:90
+msgid "Careful"
+msgstr "Prudent"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/Presets.php:91
+msgid "Everything that only removes output nobody asked for: version tags, discovery links, emoji scripts, editor clutter. Safe on any site - none of it changes how pages render."
+msgstr "Tout ce qui ne fait que supprimer une sortie que personne n’a demandée : balises de version, liens de découverte, scripts d’émojis, encombrement de l’éditeur. Sans risque sur n’importe quel site : rien de tout cela ne change l’affichage des pages."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/Presets.php:95
+msgid "Strict"
+msgstr "Strict"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/Presets.php:96
+msgid "The above plus the switches that trim what the front end loads - block stylesheets, global styles, jQuery Migrate. The bigger win, and the one worth testing: a theme relying on any of it will look different."
+msgstr "Ce qui précède, plus les interrupteurs qui allègent ce que charge le site public : feuilles de style des blocs, styles globaux, jQuery Migrate. Le gain le plus important, et celui qui mérite d’être testé : un thème qui en dépend s’affichera différemment."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:86
+msgid "Remove WordPress generator"
+msgstr "Supprimer le générateur WordPress"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:86
+msgid "Removes the generator meta tag and the matching output in feeds."
+msgstr "Supprime la balise meta generator et la sortie correspondante dans les flux."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:87
+msgid "Remove RSD link"
+msgstr "Supprimer le lien RSD"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:87
+msgid "Removes the Really Simple Discovery link tag."
+msgstr "Supprime la balise de lien Really Simple Discovery."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:88
+msgid "Remove REST discovery links"
+msgstr "Supprimer les liens de découverte REST"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:88
+msgid "Removes the REST discovery links and header. The REST API itself stays active."
+msgstr "Supprime les liens et l’en-tête de découverte REST. La REST API elle-même reste active."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:89
+msgid "Remove oEmbed discovery links"
+msgstr "Supprimer les liens de découverte oEmbed"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:89
+msgid "Removes oEmbed discovery link tags from the document head."
+msgstr "Supprime les balises de lien de découverte oEmbed de l’en-tête du document."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:90
+msgid "Disable resource hints completely"
+msgstr "Désactiver complètement les indications de ressources"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:90
+msgid "Removes the dns-prefetch and preconnect tags WordPress derives from enqueued assets, and the preload tags it prints alongside them. On a stock install there are none of either."
+msgstr "Supprime les balises dns-prefetch et preconnect que WordPress déduit des ressources en file d’attente, ainsi que les balises preload qu’il affiche à côté. Sur une installation standard, il n’y a ni les unes ni les autres."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:91
+msgid "Remove shortlink output"
+msgstr "Supprimer la sortie du lien court"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:91
+msgid "Removes the rel=\"shortlink\" link tag and the matching response header."
+msgstr "Supprime la balise de lien rel=\"shortlink\" et l’en-tête de réponse correspondant."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:92
+msgid "Disable WordPress search"
+msgstr "Désactiver la recherche WordPress"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:92
+msgid "Disables the public search on the front end. Visitors can no longer search the site, and existing search URLs return nothing. Admin search is unaffected."
+msgstr "Désactive la recherche publique sur le site. Les visiteurs ne peuvent plus effectuer de recherche sur le site, et les URL de recherche existantes ne renvoient plus rien. La recherche dans l’administration n’est pas affectée."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:113
+msgid "Disable wp-embed"
+msgstr "Désactiver wp-embed"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:113
+msgid "Prevents the WordPress embed script from loading on the frontend."
+msgstr "Empêche le chargement du script d’intégration de WordPress sur le site public."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:114
+msgid "Remove admin bar CSS"
+msgstr "Supprimer le CSS de la barre d’outils"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:114
+msgid "Removes the inline CSS that pushes page content down for the admin bar. For themes that handle its height themselves."
+msgstr "Supprime le CSS en ligne qui décale le contenu de la page vers le bas pour la barre d’outils. Pour les thèmes qui gèrent eux-mêmes sa hauteur."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:115
+msgid "Disable emojis"
+msgstr "Désactiver les émojis"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:115
+msgid "Removes emoji detection scripts, styles, filters and the related TinyMCE plugin."
+msgstr "Supprime les scripts, styles et filtres de détection des émojis ainsi que l’extension TinyMCE associée."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:116
+msgid "Disable Dashicons for guests"
+msgstr "Désactiver Dashicons pour les visiteurs"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:116
+msgid "Prevents Dashicons from loading on the public site for logged-out visitors."
+msgstr "Empêche le chargement de Dashicons sur le site public pour les visiteurs non connectés."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:117
+msgid "Disable jQuery Migrate"
+msgstr "Désactiver jQuery Migrate"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:117
+msgid "Removes jQuery Migrate from the front end. Breaks code that relies on pre-3.0 jQuery APIs."
+msgstr "Supprime jQuery Migrate du site public. Casse le code qui dépend des API jQuery antérieures à la 3.0."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:118
+msgid "Disable block library CSS"
+msgstr "Désactiver le CSS de la bibliothèque de blocs"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:118
+msgid "Prevents the Core block library stylesheet from loading. May affect block styling on themes that rely on it."
+msgstr "Empêche le chargement de la feuille de style de la bibliothèque de blocs du cœur. Peut affecter l’apparence des blocs avec les thèmes qui en dépendent."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:119
+msgid "Disable block theme CSS"
+msgstr "Désactiver le CSS de thème des blocs"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:119
+msgid "Prevents wp-block-library-theme (Core block-theme presentational defaults) from loading."
+msgstr "Empêche le chargement de wp-block-library-theme (styles de présentation par défaut du cœur pour les thèmes de blocs)."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:120
+msgid "Disable global styles"
+msgstr "Désactiver les styles globaux"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:120
+msgid "Removes the Core global styles inline output. Block themes rely on this for their own presets."
+msgstr "Supprime la sortie en ligne des styles globaux du cœur. Les thèmes de blocs en dépendent pour leurs propres préréglages."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:121
+msgid "Disable classic theme styles"
+msgstr "Désactiver les styles des thèmes classiques"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:121
+msgid "Prevents classic-theme-styles (Core block-compatibility baseline styles) from loading."
+msgstr "Empêche le chargement de classic-theme-styles (styles de base du cœur pour la compatibilité avec les blocs)."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:122
+msgid "Disable duotone output"
+msgstr "Désactiver la sortie bichromie"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:122
+msgid "Removes per-block duotone SVG filter/style output."
+msgstr "Supprime la sortie des filtres SVG et styles de bichromie par bloc."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:123
+msgid "Enable separate Core block assets"
+msgstr "Activer les ressources séparées des blocs du cœur"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:123
+msgid "Loads each block's own CSS/JS separately instead of one combined Core stylesheet/script. While on, \"Disable block library CSS\" has no effect."
+msgstr "Charge le CSS/JS propre à chaque bloc séparément au lieu d’une feuille de style/d’un script combiné du cœur. Tant qu’il est actif, « Désactiver le CSS de la bibliothèque de blocs » reste sans effet."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:148
+msgid "Disable wptexturize"
+msgstr "Désactiver wptexturize"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:148
+msgid "Stops the automatic conversion of quotes, dashes and ellipses in content and titles."
+msgstr "Arrête la conversion automatique des guillemets, tirets et points de suspension dans les contenus et les titres."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:151
+msgid "Do not correct \"Wordpress\""
+msgstr "Ne pas corriger « Wordpress »"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:151
+msgid "WordPress silently rewrites \"Wordpress\" to \"WordPress\" in content, titles, comments and widgets - including inside code samples and quotations. This leaves the text as written."
+msgstr "WordPress réécrit silencieusement « Wordpress » en « WordPress » dans les contenus, titres, commentaires et widgets, y compris dans les exemples de code et les citations. Cette option laisse le texte tel qu’il a été écrit."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:172
+msgid "Remove welcome panel"
+msgstr "Supprimer le panneau de bienvenue"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:172
+msgid "Removes the WordPress dashboard welcome panel."
+msgstr "Supprime le panneau de bienvenue du tableau de bord WordPress."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:173
+msgid "Remove help tabs"
+msgstr "Supprimer les onglets d’aide"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:173
+msgid "Removes the contextual Help dropdown on every admin screen."
+msgstr "Supprime le menu déroulant contextuel Aide sur chaque écran d’administration."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:176
+msgid "Disable the Command Palette"
+msgstr "Désactiver la palette de commandes"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:176
+msgid "The Cmd/Ctrl+K search loads the whole block editor bundle on every admin screen - measured here, it is half of all JavaScript on a plain settings page. Turning it off saves that everywhere except the post and site editors, where those files load anyway. Cmd+K stops working."
+msgstr "La recherche Cmd/Ctrl+K charge l’ensemble du bundle de l’éditeur de blocs sur chaque écran d’administration ; mesuré ici, cela représente la moitié de tout le JavaScript d’une simple page de réglages. La désactiver l’économise partout sauf dans les éditeurs d’articles et de site, où ces fichiers sont chargés de toute façon. Cmd+K ne fonctionne plus."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:181
+msgid "Takes effect from WordPress 6.9."
+msgstr "Prend effet à partir de WordPress 6.9."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:203
+msgid "Disables the Core XML sitemap completely."
+msgstr "Désactive complètement le plan de site XML du cœur."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:207
+msgid "Disable WordPress XML sitemap"
+msgstr "Désactiver le plan de site XML de WordPress"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:235
+msgid "Disable comments completely"
+msgstr "Désactiver complètement les commentaires"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:236
+msgid "Closes existing and future comments on every post type, hides the comment admin UI and switches off the comment feed. Existing comments stay in the database but are no longer shown."
+msgstr "Ferme les commentaires existants et futurs sur tous les types de publication, masque l’interface d’administration des commentaires et désactive le flux des commentaires. Les commentaires existants restent dans la base de données mais ne sont plus affichés."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:265
+msgid "Disable all feeds"
+msgstr "Désactiver tous les flux"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:266
+msgid "Every feed - site, archives, comments - answers HTTP 410 and its link tags leave the document head. Subscribers, newsletter services and aggregators stop receiving anything."
+msgstr "Chaque flux (site, archives, commentaires) répond HTTP 410 et ses balises de lien disparaissent de l’en-tête du document. Les abonnés, services de newsletter et agrégateurs ne reçoivent plus rien."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:292
+msgid "Disable XML-RPC logins"
+msgstr "Désactiver les connexions XML-RPC"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:292
+msgid "Switches off the XML-RPC methods that need a login. The endpoint still answers; \"Block xmlrpc.php\" closes it."
+msgstr "Désactive les méthodes XML-RPC qui nécessitent une connexion. Le point de terminaison répond toujours ; « Bloquer xmlrpc.php » le ferme."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:293
+msgid "Block xmlrpc.php"
+msgstr "Bloquer xmlrpc.php"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:293
+msgid "Answers xmlrpc.php with 403, which covers \"Disable XML-RPC logins\" too."
+msgstr "Répond à xmlrpc.php par un 403, ce qui couvre aussi « Désactiver les connexions XML-RPC »."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:293
+msgid "The WordPress app, Jetpack and anything else that publishes over XML-RPC stop working."
+msgstr "L’application WordPress, Jetpack et tout ce qui publie via XML-RPC cessent de fonctionner."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:294
+msgid "Disable pingbacks"
+msgstr "Désactiver les pingbacks"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:294
+msgid "Disables incoming and outgoing pingbacks, independently of XML-RPC."
+msgstr "Désactive les pingbacks entrants et sortants, indépendamment de XML-RPC."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:295
+msgid "Disable application passwords"
+msgstr "Désactiver les mots de passe d’application"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:295
+msgid "Disables WordPress application passwords."
+msgstr "Désactive les mots de passe d’application de WordPress."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:296
+msgid "Disable plugin file editor"
+msgstr "Désactiver l’éditeur de fichiers d’extensions"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:296
+msgid "Disables the plugin editor, independently of the theme editor."
+msgstr "Désactive l’éditeur d’extensions, indépendamment de l’éditeur de thèmes."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:297
+msgid "Disable theme file editor"
+msgstr "Désactiver l’éditeur de fichiers de thèmes"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:297
+msgid "Disables the theme editor, independently of the plugin editor."
+msgstr "Désactive l’éditeur de thèmes, indépendamment de l’éditeur d’extensions."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:318
+msgid "Standardize login errors"
+msgstr "Uniformiser les erreurs de connexion"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:318
+msgid "Avoids disclosing whether a given username/email exists on a failed login."
+msgstr "Évite de révéler si un identifiant ou une adresse e-mail existe lors d’un échec de connexion."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:319
+msgid "Remove login language switch"
+msgstr "Supprimer le sélecteur de langue de la connexion"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:319
+msgid "Removes the language dropdown from the WordPress login screen."
+msgstr "Supprime le menu déroulant de langue de l’écran de connexion WordPress."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:320
+msgid "Admin email check for administrators only"
+msgstr "Vérification de l’e-mail d’administration réservée aux administrateurs"
+
+#. translators: %s: the manage_options capability
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:320
+#, php-format
+msgid "Every six months WordPress asks every user with the %s capability whether the admin email address is still correct. When on, only administrators are asked."
+msgstr "Tous les six mois, WordPress demande à chaque utilisateur disposant de la capacité %s si l’adresse e-mail d’administration est toujours correcte. Activé, il ne demande plus qu’aux administrateurs."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:338
+msgid "Templates"
+msgstr "Modèles"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:340
+msgid "A starting point for a new site, so thirty-five switches do not have to be answered one at a time."
+msgstr "Un point de départ pour un nouveau site, pour ne pas avoir à régler trente-cinq interrupteurs un par un."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:343
+msgid "Frontend"
+msgstr "Site public"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:345
+msgid "What WordPress writes into the page head, and what it loads alongside it."
+msgstr "Ce que WordPress écrit dans l’en-tête de la page et ce qu’il charge à côté."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:348
+msgid "Performance"
+msgstr "Performance"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:350
+msgid "Front-end assets WordPress ships by default and many sites never use."
+msgstr "Ressources du site public que WordPress fournit par défaut et que beaucoup de sites n’utilisent jamais."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:353
+msgid "Content"
+msgstr "Contenu"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:355
+msgid "What WordPress changes about the text between the editor and the page."
+msgstr "Ce que WordPress modifie dans le texte entre l’éditeur et la page."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:358
+msgid "Administration"
+msgstr "Administration"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:360
+msgid "Clearing out parts of the admin screens nobody on this site uses."
+msgstr "Désencombrer les écrans d’administration de ce que personne n’utilise sur ce site."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:368
+msgid "Revisions & Trash"
+msgstr "Révisions et corbeille"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:370
+msgid "How long WordPress keeps what was replaced or deleted."
+msgstr "Combien de temps WordPress conserve ce qui a été remplacé ou supprimé."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:373
+msgid "Comments"
+msgstr "Commentaires"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:375
+msgid "The comment system, site-wide."
+msgstr "Le système de commentaires, sur tout le site."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:378
+msgid "Feeds"
+msgstr "Flux"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:380
+msgid "Whether this site offers RSS feeds at all."
+msgstr "Si ce site propose ou non des flux RSS."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:383
+msgid "Security"
+msgstr "Sécurité"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:385
+msgid "Attack surface WordPress exposes by default."
+msgstr "Surface d’attaque que WordPress expose par défaut."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:388
+msgid "Login"
+msgstr "Connexion"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:390
+msgid "Behaviour and appearance of the login screen."
+msgstr "Comportement et apparence de l’écran de connexion."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:393
+msgid "Indexing"
+msgstr "Indexation"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:395
+msgid "The XML sitemap and what belongs in it."
+msgstr "Le plan de site XML et ce qu’il doit contenir."
+
+#. translators: 1: number of switches changed, 2: number of switches in the template
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:587
+#, php-format
+msgid "Template applied: %1$s of %2$s switches changed. Nothing is saved yet - check the sections and save."
+msgstr "Modèle appliqué : %1$s interrupteurs modifiés sur %2$s. Rien n’est encore enregistré ; vérifiez les sections et enregistrez."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:588
+msgid "Template applied - your settings already matched it. Nothing changed."
+msgstr "Modèle appliqué : vos réglages y correspondaient déjà. Aucune modification."
+
+#. translators: 1: label of the save button, 2: number of switches no template touches
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:749
+#, php-format
+msgid "A template only fills the form; nothing is saved until you click \"%1$s\". It leaves out the %2$d switches for search, comments and feeds."
+msgstr "Un modèle remplit seulement le formulaire ; rien n’est enregistré avant de cliquer sur « %1$s ». Il laisse de côté les %2$d interrupteurs de recherche, commentaires et flux."
+
+#. translators: %d: number of switches a template sets
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:762
+#, php-format
+msgid "%d switches"
+msgstr "%d interrupteurs"
+
+#. translators: %s: name of a template
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:774
+#, php-format
+msgid "Apply the template %s"
+msgstr "Appliquer le modèle %s"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:776
+msgid "Apply"
+msgstr "Appliquer"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1084
+msgid "Start"
+msgstr "Démarrage"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1088
+msgid "Output"
+msgstr "Sortie"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1092
+msgid "Editorial"
+msgstr "Rédaction"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1096
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1162
+msgid "System"
+msgstr "Système"
+
+#. translators: %s: the plugin's name
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1237
+#, php-format
+msgid "%s settings"
+msgstr "Réglages de %s"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1238
+msgid "Settings sections"
+msgstr "Sections des réglages"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1241
+msgid "Description"
+msgstr "Description"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1244
+msgid "Search settings"
+msgstr "Rechercher dans les réglages"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1245
+msgid "No setting matches your search."
+msgstr "Aucun réglage ne correspond à votre recherche."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1246
+msgid "Clear search"
+msgstr "Effacer la recherche"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1247
+msgid "settings"
+msgstr "réglages"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1280
+msgid "Head Output"
+msgstr "Sortie dans l’en-tête"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1280
+msgid "Enable every head output option"
+msgstr "Activer toutes les options de sortie dans l’en-tête"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1295
+msgid "Disable Frontend Assets"
+msgstr "Désactiver des ressources du site public"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1295
+msgid "Enable every asset option"
+msgstr "Activer toutes les options de ressources"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1306
+msgid "Text Filters"
+msgstr "Filtres de texte"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1307
+msgid "Both run on every rendered post, title and comment. Turning one off changes how existing content reads, not what is stored."
+msgstr "Les deux s’exécutent sur chaque article, titre et commentaire affiché. En désactiver un change la façon dont le contenu existant se lit, pas ce qui est enregistré."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1308
+msgid "Turn off every text filter"
+msgstr "Désactiver tous les filtres de texte"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1313
+msgid "Admin Screen Cleanup"
+msgstr "Nettoyage des écrans d’administration"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1313
+msgid "Enable every admin cleanup option"
+msgstr "Activer toutes les options de nettoyage de l’administration"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1342
+msgid "XML-RPC"
+msgstr "XML-RPC"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1366
+msgid "File editors"
+msgstr "Éditeurs de fichiers"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1367
+msgid "WordPress ships both editors enabled, so anyone who can reach them can edit live PHP from the browser. Each can be disabled independently of the other."
+msgstr "WordPress fournit les deux éditeurs activés : quiconque y accède peut modifier du PHP en direct depuis le navigateur. Chacun peut être désactivé indépendamment de l’autre."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1368
+msgid "Disable both file editors"
+msgstr "Désactiver les deux éditeurs de fichiers"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1381
+msgid "Login screen"
+msgstr "Écran de connexion"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1390
+msgid "After login"
+msgstr "Après la connexion"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1402
+msgid "No settings in this group yet."
+msgstr "Aucun réglage dans ce groupe pour le moment."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1490
+msgid "WordPress default"
+msgstr "Par défaut de WordPress"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1490
+msgid "Keep none"
+msgstr "N’en conserver aucune"
+
+#. translators: %d: number of revisions to keep
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1494
+#, php-format
+msgid "Keep %d"
+msgid_plural "Keep %d"
+msgstr[0] "En conserver %d"
+msgstr[1] "En conserver %d"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1500
+msgid "Revisions per content type"
+msgstr "Révisions par type de publication"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1510
+msgid "WordPress keeps every past version of a post forever unless told otherwise. Only content types that support revisions are listed."
+msgstr "WordPress conserve indéfiniment toutes les versions antérieures d’un article, sauf indication contraire. Seuls les types de publication qui prennent en charge les révisions sont listés."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1510
+msgid "Applies to future saves only. Revisions already in the database are left alone; WordPress prunes a post down to its limit the next time that post is saved."
+msgstr "S’applique uniquement aux enregistrements futurs. Les révisions déjà en base de données ne sont pas touchées ; WordPress réduit un article à sa limite lors de son prochain enregistrement."
+
+#. translators: %s: the configured WP_POST_REVISIONS value
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1522
+#, php-format
+msgid "wp-config.php sets WP_POST_REVISIONS to %s. Anything chosen here overrides that constant for the content type it is set on."
+msgstr "wp-config.php définit WP_POST_REVISIONS à %s. Ce qui est choisi ici remplace cette constante pour le type de publication concerné."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1533
+msgid "Content type"
+msgstr "Type de publication"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1534
+msgid "Revisions"
+msgstr "Révisions"
+
+#. translators: %d: the number of days WordPress is configured to keep trashed content
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1586
+#, php-format
+msgid "WordPress default (%d days)"
+msgstr "Par défaut de WordPress (%d jours)"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1587
+msgid "One day"
+msgstr "Un jour"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1588
+msgid "7 days"
+msgstr "7 jours"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1589
+msgid "14 days"
+msgstr "14 jours"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1590
+msgid "30 days"
+msgstr "30 jours"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1591
+msgid "60 days"
+msgstr "60 jours"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1592
+msgid "90 days"
+msgstr "90 jours"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1593
+msgid "Never - empty it by hand"
+msgstr "Jamais : la vider à la main"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1599
+msgid "Trash"
+msgstr "Corbeille"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1603
+msgid "Deleted posts, pages and comments stay in the trash until WordPress clears them out on a schedule. This decides how long that is."
+msgstr "Les articles, pages et commentaires supprimés restent dans la corbeille jusqu’à ce que WordPress la vide selon une planification. Ceci en détermine la durée."
+
+#. translators: %s: the configured EMPTY_TRASH_DAYS value
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1608
+#, php-format
+msgid "wp-config.php sets EMPTY_TRASH_DAYS to %s. Anything chosen here replaces the scheduled cleanup that constant drives."
+msgstr "wp-config.php définit EMPTY_TRASH_DAYS à %s. Ce qui est choisi ici remplace le nettoyage planifié piloté par cette constante."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1619
+msgid "Keep trashed content for"
+msgstr "Conserver le contenu de la corbeille pendant"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1627
+msgid "Applies from the next scheduled run, to comments as well. One day is the shortest: nothing is deleted on the spot."
+msgstr "S’applique à partir de la prochaine exécution planifiée, commentaires compris. Un jour est le minimum : rien n’est supprimé immédiatement."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1655
+msgid "XML Sitemap"
+msgstr "Plan de site XML"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1707
+msgid "Shows the last save."
+msgstr "Affiche le dernier enregistrement."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1709
+msgid "Open preview"
+msgstr "Ouvrir l’aperçu"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Admin/SettingsPage.php:1727
+msgid "Not implemented yet"
+msgstr "Pas encore implémenté"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Features/Feeds/DisableCommentFeeds.php:51
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Features/Feeds/DisableContentFeeds.php:70
+msgid "Feeds are not available."
+msgstr "Les flux ne sont pas disponibles."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Features/Feeds/DisableCommentFeeds.php:52
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Features/Feeds/DisableContentFeeds.php:71
+msgid "Gone"
+msgstr "Indisponible"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Features/Login/StandardizeLoginErrors.php:77
+msgid "Incorrect username/email or password."
+msgstr "Identifiant/adresse e-mail ou mot de passe incorrect."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Plugin.php:185
+msgid "Maintenance mode is still switched on in the settings, but it is not part of Lazybee Admin."
+msgstr "Le mode maintenance est toujours activé dans les réglages, mais il ne fait pas partie d’Lazybee."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Plugin.php:186
+msgid "The site is open to visitors, and the maintenance page is not shown."
+msgstr "Le site est ouvert aux visiteurs et la page de maintenance n’est pas affichée."
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Plugin.php:188
+msgid "Switch it off in the settings"
+msgstr "Le désactiver dans les réglages"
+
+#: /Users/sascha/Arbeit/htdocs/lazybees/plugins.lazybeehive.de/wp-content/plugins/lazybee-admin/src/Plugin.php:202
+msgid "You are not allowed to change this setting."
+msgstr "Vous n’êtes pas autorisé à modifier ce réglage."
+
+# plugin header of the free edition (Lazybee Admin)
+#. Description of the plugin
+msgid "Switches for what WordPress adds to every page and every admin screen by default: frontend cleanup, performance, administration, comments, feeds, security and login. Everything is off until you turn it on."
+msgstr "Des interrupteurs pour ce que WordPress ajoute par défaut à chaque page et à chaque écran d’administration : nettoyage du front-end, performances, administration, commentaires, flux, sécurité et connexion. Tout reste désactivé jusqu’à ce que vous l’activiez."

@@ -1,0 +1,181 @@
+/*
+ * Lazybee Design System — Tag
+ * Specification: /specifications/v1.0/components/data-display/tag.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-tag-bg-clr
+ *   --lbee-tag-txt-clr
+ *   --lbee-tag-brd-clr
+ *   --lbee-tag-gap
+ *
+ * Tag is a classification someone applied; Badge is a state the system
+ * computed. They look alike on purpose and mean different things — see the
+ * spec. Variants here name a colour family, they do not encode severity.
+ */
+
+.lbee-tag {
+  /* A theme may give the plain tag a look of its own (Hive: an
+     outline with no fill, --lbee-tag-neutral-*). */
+  --lbee-tag-bg-clr: var(--lbee-tag-neutral-bg, var(--lbee-bg-clr-subtle));
+  --lbee-tag-txt-clr: var(--lbee-tag-neutral-txt, var(--lbee-txt-clr-secondary));
+  --lbee-tag-brd-clr: var(--lbee-tag-neutral-brd, var(--lbee-brd-clr-default));
+  --lbee-tag-gap: var(--lbee-space-4);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lbee-tag-gap);
+  max-inline-size: 100%;
+  padding: var(--lbee-space-4) var(--lbee-space-8);
+  border: 1px solid var(--lbee-tag-brd-clr);
+  border-radius: var(--lbee-radius-tag);
+  background: var(--lbee-tag-bg-clr);
+  /* A gradient fill (brand in Hive) runs under the border too, or its
+     ends repeat as a fringe at the rounded edges. */
+  background-origin: border-box;
+  color: var(--lbee-tag-txt-clr);
+  /* The text face, like Badge: a tag is a word someone chose, not a
+     system value, so it is not set in the meta (mono) face. */
+  font-family: var(--lbee-font-family-sans);
+  font-size: var(--lbee-font-size-label);
+  font-weight: var(--lbee-font-weight-medium);
+  line-height: var(--lbee-line-height-snug);
+  /* A tag that wraps to two lines stops reading as one object. Long
+     values truncate instead — which means the full value has to be
+     available somewhere else. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A tag that is itself a control (a filter toggle). */
+button.lbee-tag {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button.lbee-tag:hover {
+  border-color: var(--lbee-brd-clr-strong);
+}
+
+/* On, it wears the current-item colour of Tabs and Navigation Item, as
+   the pressed Button Group segment does — black on a light page in
+   Hive, light on a dark one — so every "this one is on" reads alike. */
+button.lbee-tag[aria-pressed="true"] {
+  --lbee-tag-bg-clr: var(--lbee-nav-item-bg-clr-active, var(--lbee-clr-action-primary-default));
+  --lbee-tag-txt-clr: var(--lbee-nav-item-txt-clr-active, var(--lbee-txt-clr-on-primary));
+  --lbee-tag-brd-clr: transparent;
+}
+
+button.lbee-tag:disabled {
+  color: var(--lbee-txt-clr-disabled);
+  cursor: not-allowed;
+}
+
+.lbee-tag--sm {
+  /* The same inset as a Badge: with the round ends of a pill, 4px left
+     the text touching the outline. */
+  padding: 0.125rem var(--lbee-space-8);
+  font-size: var(--lbee-font-size-caption);
+}
+
+.lbee-tag__icon {
+  inline-size: var(--lbee-icon-size-sm);
+  block-size: var(--lbee-icon-size-sm);
+  flex: none;
+}
+
+/* Remove button ----------------------------------------------------- *
+ *
+ * Only valid on a non-interactive tag: a control inside a control is not
+ * operable, so a <button class="lbee-tag"> must never contain one.
+ */
+
+.lbee-tag__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  /* Negative inline-end margin pulls the button to the tag's padding edge
+     so its hit area reaches the border without widening the tag. */
+  margin-inline-end: calc(-1 * var(--lbee-space-4));
+  padding: var(--lbee-space-4);
+  border: 0;
+  /* A circle: the hover patch sits round inside a pill tag instead of a
+     square cut out of it. */
+  border-radius: var(--lbee-radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.lbee-tag__remove:hover {
+  /* From the tag's own text colour, so it shows on an ink or gradient tag
+     as well as on a tint. */
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.lbee-tag__remove:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--lbee-clr-focus-ring);
+}
+
+.lbee-tag__remove-icon {
+  inline-size: var(--lbee-icon-size-sm);
+  block-size: var(--lbee-icon-size-sm);
+}
+
+/* Variants ---------------------------------------------------------- */
+
+/* Strong, as Badge --strong has it: ink, in every theme. */
+.lbee-tag--strong {
+  --lbee-tag-bg-clr: var(--lbee-strong-chip-bg, var(--lbee-inverse-bg-clr));
+  --lbee-tag-txt-clr: var(--lbee-strong-chip-txt, var(--lbee-inverse-txt-clr));
+  --lbee-tag-brd-clr: var(--lbee-strong-chip-brd, transparent);
+}
+
+/* Brand: the brand colour with its ink — yellow with dark text in Hive,
+   red with white text in the base theme. (Until 1.57 --brand was an alias
+   of --strong.) */
+.lbee-tag--brand {
+  --lbee-tag-bg-clr: var(--lbee-clr-action-primary-default);
+  --lbee-tag-txt-clr: var(--lbee-button-primary-ink, var(--lbee-txt-clr-on-primary));
+  /* A theme can frame the brand fill (Hive: an ink edge on the yellow). */
+  --lbee-tag-brd-clr: var(--lbee-brand-chip-brd, transparent);
+}
+
+/* The four colour families. A theme that collapses Badge's states into
+   one ink badge (--lbee-badge-status-*, Hive) collapses these the same
+   way, so Tag and Badge keep three looks between them: neutral, brand,
+   ink. Hive lifts Tag's success, warning and danger out of that again,
+   onto their alerts' fields (--lbee-tag-success-bg, --lbee-tag-warning-bg,
+   --lbee-tag-danger-bg). */
+.lbee-tag--success {
+  --lbee-tag-bg-clr: var(--lbee-tag-success-bg, var(--lbee-badge-status-bg, var(--lbee-clr-status-success-subtle)));
+  --lbee-tag-txt-clr: var(--lbee-tag-status-ink, var(--lbee-badge-status-txt, var(--lbee-clr-status-success-txt)));
+  --lbee-tag-brd-clr: var(--lbee-tag-status-brd, var(--lbee-badge-status-brd, var(--lbee-clr-status-success-brd)));
+}
+
+.lbee-tag--warning {
+  --lbee-tag-bg-clr: var(--lbee-tag-warning-bg, var(--lbee-badge-status-bg, var(--lbee-clr-status-warning-subtle)));
+  --lbee-tag-txt-clr: var(--lbee-tag-status-ink, var(--lbee-badge-status-txt, var(--lbee-clr-status-warning-txt)));
+  --lbee-tag-brd-clr: var(--lbee-tag-status-brd, var(--lbee-badge-status-brd, var(--lbee-clr-status-warning-brd)));
+}
+
+.lbee-tag--danger {
+  --lbee-tag-bg-clr: var(--lbee-tag-danger-bg, var(--lbee-badge-status-bg, var(--lbee-clr-status-danger-subtle)));
+  --lbee-tag-txt-clr: var(--lbee-tag-danger-ink, var(--lbee-tag-status-ink, var(--lbee-badge-status-txt, var(--lbee-clr-status-danger-txt))));
+  --lbee-tag-brd-clr: var(--lbee-tag-status-brd, var(--lbee-badge-status-brd, var(--lbee-clr-status-danger-brd)));
+}
+
+.lbee-tag--info {
+  /* Hive: the table head's grey (--lbee-tag-info-*). */
+  --lbee-tag-bg-clr: var(--lbee-tag-info-bg, var(--lbee-badge-status-bg, var(--lbee-clr-status-info-subtle)));
+  --lbee-tag-txt-clr: var(--lbee-tag-info-txt, var(--lbee-badge-status-txt, var(--lbee-clr-status-info-txt)));
+  --lbee-tag-brd-clr: var(--lbee-tag-info-brd, var(--lbee-badge-status-brd, var(--lbee-clr-status-info-brd)));
+}
+
+@media (forced-colors: active) {
+  .lbee-tag {
+    border-color: CanvasText;
+  }
+}

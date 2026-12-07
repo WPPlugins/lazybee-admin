@@ -1,0 +1,95 @@
+/*
+ * Lazybee Design System — Inline Message
+ * Specification: /specifications/v1.0/components/feedback/inline-message.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-inline-message-txt-clr
+ *   --lbee-inline-message-icon-size
+ *   --lbee-inline-message-gap
+ *
+ * The middle of a three-way split, and the reason it owns no container:
+ *   .lbee-field__error  — no icon, no box, one control
+ *   .lbee-inline-message — icon, no box, one block
+ *   .lbee-alert          — icon, background + border, a whole region
+ *
+ * If a message needs a background to be noticed it is an Alert. Adding
+ * one here would make this a worse Alert rather than a different thing.
+ */
+
+.lbee-inline-message {
+  --lbee-inline-message-txt-clr: var(--lbee-txt-clr-secondary);
+
+  /* See alert.css: the hue this message lends to inline <code> and a
+     plain Badge inside it, derived from its own text colour. */
+  --lbee-inline-chip-bg-clr: color-mix(in srgb, var(--lbee-inline-message-txt-clr) 10%, transparent);
+  --lbee-inline-chip-brd-clr: color-mix(in srgb, var(--lbee-inline-message-txt-clr) 30%, transparent);
+  --lbee-inline-chip-txt-clr: var(--lbee-inline-message-txt-clr);
+  --lbee-inline-message-icon-size: var(--lbee-icon-size-sm);
+  --lbee-inline-message-gap: var(--lbee-space-8);
+
+  /*
+   * An ordinary block box, deliberately not a flex container — the same
+   * reasoning as Alert's, and here it matters more: this component's
+   * documented markup puts the message text straight into the element,
+   * beside the icon. Every inline element in that text — a <code> path,
+   * a <strong> lead-in, a link — would have become a flex item of its
+   * own, boxed and pushed apart by the gap, so the sentence tore open
+   * wherever it was marked up. The icon's column is reserved with
+   * padding instead (see below), which leaves the text a normal line box
+   * and costs nothing else.
+   */
+  position: relative;
+  display: block;
+  color: color-mix(in srgb, var(--lbee-inline-message-txt-clr-strong, var(--lbee-inline-message-txt-clr)) var(--lbee-status-strong-mix), var(--lbee-inline-message-txt-clr));
+  font-size: var(--lbee-font-size-body-sm);
+  line-height: var(--lbee-line-height-snug);
+}
+
+/* Only when there is an icon: the icon-less variant is a plain line of
+   text and must not carry an empty indent. */
+.lbee-inline-message:has(> .lbee-inline-message__icon) {
+  padding-inline-start: calc(
+    var(--lbee-inline-message-icon-size) + var(--lbee-inline-message-gap)
+  );
+}
+
+.lbee-inline-message__icon {
+  position: absolute;
+  inset-inline-start: 0;
+  /* Optically centres the icon against the first line's cap height rather
+     than its box; without it the icon rides high next to snug text. And
+     it stays on the *first* line: a message running to two lines keeps
+     its icon at the top instead of floating to the middle of the block,
+     which is what `align-items: flex-start` used to do here. */
+  inset-block-start: 0.125em;
+  inline-size: var(--lbee-inline-message-icon-size);
+  block-size: var(--lbee-inline-message-icon-size);
+}
+
+/*
+ * Variants set exactly one token. The icon is currentColor, so it follows
+ * without a rule of its own.
+ *
+ * status.*.txt rather than .strong: this component is text, and the txt
+ * tokens are the ones contrast-checked against page backgrounds.
+ */
+
+.lbee-inline-message--success {
+  --lbee-inline-message-txt-clr: var(--lbee-clr-status-success-txt);
+  --lbee-inline-message-txt-clr-strong: var(--lbee-clr-status-success-txt-strong);
+}
+
+.lbee-inline-message--warning {
+  --lbee-inline-message-txt-clr: var(--lbee-clr-status-warning-txt);
+  --lbee-inline-message-txt-clr-strong: var(--lbee-clr-status-warning-txt-strong);
+}
+
+.lbee-inline-message--danger {
+  --lbee-inline-message-txt-clr: var(--lbee-clr-status-danger-txt);
+  --lbee-inline-message-txt-clr-strong: var(--lbee-clr-status-danger-txt-strong);
+}
+
+.lbee-inline-message--info {
+  --lbee-inline-message-txt-clr: var(--lbee-clr-status-info-txt);
+  --lbee-inline-message-txt-clr-strong: var(--lbee-clr-status-info-txt-strong);
+}

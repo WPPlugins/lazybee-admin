@@ -1,0 +1,353 @@
+/*
+ * Lazybee Design System — Typography roles and layout utilities
+ * Specifications: /specifications/v1.0/foundations/typography.md
+ *                 /specifications/v1.0/foundations/layout.md
+ *
+ * Class-only rules, extracted from base.css so that platform adapters
+ * (e.g. the WordPress adapter) can consume them without base.css's
+ * global element styling. Element defaults (h1–h6, code, focus ring)
+ * remain in base.css and mirror these token values.
+ */
+
+/* Typography roles --------------------------------------------------- */
+
+.lbee-display {
+  font-size: var(--lbee-font-size-display);
+  font-weight: var(--lbee-font-weight-bold);
+  line-height: var(--lbee-line-height-tight);
+  letter-spacing: var(--lbee-letter-spacing-tight);
+}
+
+.lbee-h1 {
+  font-size: var(--lbee-font-size-h1);
+  font-weight: var(--lbee-font-weight-bold);
+  line-height: var(--lbee-line-height-tight);
+  letter-spacing: var(--lbee-letter-spacing-tight);
+}
+
+.lbee-h2 {
+  font-size: var(--lbee-font-size-h2);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-tight);
+  letter-spacing: var(--lbee-letter-spacing-tight);
+}
+
+.lbee-h3 {
+  font-size: var(--lbee-font-size-h3);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-h4 {
+  font-size: var(--lbee-font-size-h4);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-h5 {
+  font-size: var(--lbee-font-size-h5);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-h6 {
+  font-size: var(--lbee-font-size-h6);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-body-sm {
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-label {
+  font-size: var(--lbee-font-size-label);
+  font-weight: var(--lbee-font-weight-medium);
+}
+
+/* Scoped to the system's roots: Lightbox2 names its own elements lb-*, and
+   a root keeps this rule off them. :where() keeps the specificity at one
+   class, so a class combined with it (.lbee-link, a host's own) still wins. */
+:where(.lbee-scope, .lbee-root) .lbee-caption {
+  font-size: var(--lbee-font-size-caption);
+  color: var(--lbee-txt-clr-muted);
+}
+
+.lbee-text-secondary {
+  color: var(--lbee-txt-clr-secondary);
+}
+
+/* Skip link (part of the App Shell accessibility contract) ----------- */
+
+.lbee-skip-link {
+  position: absolute;
+  inset-inline-start: var(--lbee-space-16);
+  inset-block-start: var(--lbee-space-16);
+  z-index: var(--lbee-z-toast);
+  padding: var(--lbee-space-8) var(--lbee-space-16);
+  background: var(--lbee-surface-bg-clr-default);
+  color: var(--lbee-txt-clr-primary);
+  border: 1px solid var(--lbee-brd-clr-default);
+  border-radius: var(--lbee-radius-md);
+  box-shadow: var(--lbee-shadow-md);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.lbee-skip-link:focus-visible {
+  transform: none;
+}
+
+/* Minimal layout utilities -------------------------------------------- */
+
+/* Scoped and raised to two classes: Lightbox2 draws its popup with a
+   .lbee-container of its own, appended to <body>. The root keeps this rule
+   off that popup; the extra class and the explicit padding-block keep its
+   padding off ours. Never combined with another class. */
+:is(.lbee-scope, .lbee-root) .lbee-container {
+  width: 100%;
+  max-width: var(--lbee-container-max);
+  margin-inline: auto;
+  padding-block: 0;
+  padding-inline: var(--lbee-space-16);
+}
+
+@media (min-width: 640px) {
+  :is(.lbee-scope, .lbee-root) .lbee-container {
+    padding-inline: var(--lbee-space-24);
+  }
+}
+
+.lbee-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-stack-gap, var(--lbee-space-16));
+}
+
+.lbee-stack--lg {
+  --lbee-stack-gap: var(--lbee-space-32);
+}
+
+.lbee-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lbee-cluster-gap, var(--lbee-space-8));
+}
+
+/*
+ * Pushes the last item to the far edge: a label and its state, a title and
+ * its action. The gap still applies once the row wraps, which is why this is
+ * a variant of the cluster rather than a `justify-content` written at the
+ * call site — wrapped, the two halves become two lines and need the spacing
+ * they were relying on the edges for.
+ */
+.lbee-cluster--between {
+  justify-content: space-between;
+}
+
+/*
+ * Stack and cluster are layout primitives, and a genuine list is often the
+ * right element to put them on — a row of Tags, a set of navigation
+ * shortcuts. `display: flex` suppresses the markers' own layout but not
+ * the list's padding, which leaves an indent and, in some engines, a
+ * stranded marker beside the first item. Resetting here rather than in
+ * each component keeps every list-shaped use correct without the markup
+ * having to remember.
+ *
+ * The element selectors are wrapped in :where() so this stays at (0,1,0)
+ * and does not outrank the flow spacing further down. Written plainly as
+ * `ul.lbee-cluster` it would be (0,1,1), beat `.lbee-prose > * + *`, and zero
+ * out the gap between a heading and the list below it — which is exactly
+ * what happened the first time this reset was written.
+ */
+:where(ul, ol).lbee-cluster,
+:where(ul, ol).lbee-stack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lbee-grid {
+  display: grid;
+  gap: var(--lbee-grid-gap, var(--lbee-space-16));
+  grid-template-columns: repeat(auto-fill, minmax(var(--lbee-grid-min, 16rem), 1fr));
+}
+
+/*
+ * 12-column grid: opt-in, local. .lbee-grid-12 is the standalone class;
+ * .lbee-card-group is the same mechanics again, semantically named —
+ * wrap a row of cards in it rather than placing them loose in a
+ * `.lbee-stack` (e.g. `.lbee-app-shell__main`), so a narrow .lbee-col-3/4
+ * card can never end up sharing a row with unrelated content by
+ * accident of leftover column space. Spec:
+ * /specifications/v1.0/components/layout/grid.md
+ *
+ * Grid children default to span 12 (full row) unless given an
+ * .lbee-col-* class. Spans step down across four tiers (Large 1024+,
+ * Medium 768–1023, Small 640–767, base <640) so multi-column rows
+ * never need a hand-written responsive rule.
+ *
+ * This is for explicit compositions only (dense card rows via
+ * .lbee-card-group, sidebar+content splits, paired tables) — it is not
+ * how readable text gets its own max-width; see .lbee-prose below.
+ */
+
+:where(.lbee-grid-12, .lbee-card-group) {
+  display: grid;
+  gap: var(--lbee-grid-gap, var(--lbee-space-16));
+  grid-template-columns: repeat(12, 1fr);
+}
+
+:where(.lbee-grid-12, .lbee-card-group) > * {
+  grid-column: span 12;
+}
+
+:where(.lbee-grid-12, .lbee-card-group) > .lbee-col-3 {
+  grid-column: span 3;
+}
+:where(.lbee-grid-12, .lbee-card-group) > .lbee-col-4 {
+  grid-column: span 4;
+}
+:where(.lbee-grid-12, .lbee-card-group) > .lbee-col-6 {
+  grid-column: span 6;
+}
+:where(.lbee-grid-12, .lbee-card-group) > .lbee-col-8 {
+  grid-column: span 8;
+}
+:where(.lbee-grid-12, .lbee-card-group) > .lbee-col-9 {
+  grid-column: span 9;
+}
+
+@media (max-width: 1023.98px) {
+  :where(.lbee-grid-12, .lbee-card-group) > .lbee-col-3 {
+    grid-column: span 4;
+  }
+}
+
+@media (max-width: 767.98px) {
+  :where(.lbee-grid-12, .lbee-card-group) > .lbee-col-3,
+  :where(.lbee-grid-12, .lbee-card-group) > .lbee-col-4 {
+    grid-column: span 6;
+  }
+
+  :where(.lbee-grid-12, .lbee-card-group) > .lbee-col-8,
+  :where(.lbee-grid-12, .lbee-card-group) > .lbee-col-9 {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 639.98px) {
+  :where(.lbee-grid-12, .lbee-card-group) > .lbee-col-3,
+  :where(.lbee-grid-12, .lbee-card-group) > .lbee-col-4,
+  :where(.lbee-grid-12, .lbee-card-group) > .lbee-col-6,
+  :where(.lbee-grid-12, .lbee-card-group) > .lbee-col-8,
+  :where(.lbee-grid-12, .lbee-card-group) > .lbee-col-9 {
+    grid-column: span 12;
+  }
+}
+
+/*
+ * Prose: a block of readable content — headings, paragraphs, lists —
+ * that sizes and spaces itself, independent of whatever container
+ * (a .lbee-stack main, a .lbee-col-* sidebar split, …) it sits in.
+ *
+ * Width: per element, not on the container. A grid column fraction
+ * doesn't track an ideal reading measure (it changes with viewport
+ * and sidebar state); a fixed max-width does.
+ *
+ * Vertical rhythm: the "owl selector" pattern (Every Layout's
+ * "Stack") — every direct child after the first gets margin-top from
+ * --lbee-flow-space, a generic default overridden per adjacent-pair
+ * combination. `+` already excludes the first child, so no
+ * :not(:first-child) bookkeeping is needed.
+ *
+ * The same flow-space rules also apply directly to
+ * .lbee-app-shell__main's own children (a heading, a card group, a
+ * table, a .lbee-prose block, …) — one spacing mechanism for both
+ * granularities, so .lbee-app-shell__main carries no `gap` of its own
+ * (see app-shell.css). Without this, a heading sitting directly in
+ * main would get the same space above and below it instead of a
+ * clean break before it and a close relationship to what follows.
+ *
+ * .lbee-measure applies the same max-width as .lbee-prose's tags to any
+ * other element that should read like prose but isn't one of them
+ * (e.g. a changelog release note, which is marked up as .lbee-card) —
+ * it does not add flow spacing, since it's typically used outside a
+ * .lbee-prose block entirely (see prose.md).
+ * Spec: /specifications/v1.0/components/layout/prose.md
+ */
+
+.lbee-prose > :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl) {
+  max-width: var(--lbee-container-max-md);
+}
+
+.lbee-prose > h1 {
+  max-width: var(--lbee-container-max);
+}
+
+.lbee-measure {
+  max-width: var(--lbee-container-max-md);
+}
+
+.lbee-app-shell__main > * + *,
+.lbee-prose > * + * {
+  margin-top: var(--lbee-flow-space, var(--lbee-space-24));
+}
+
+/* Heading → body: tighter than the general default. */
+.lbee-app-shell__main > :where(h1, h2, h3, h4, h5, h6) + :where(p, ul, ol, dl),
+.lbee-prose > :where(h1, h2, h3, h4, h5, h6) + :where(p, ul, ol, dl) {
+  --lbee-flow-space: var(--lbee-space-8);
+}
+
+/* h1 specifically reads better with a bit more air than h2–h6. */
+.lbee-app-shell__main > h1 + :where(p, ul, ol, dl),
+.lbee-prose > h1 + :where(p, ul, ol, dl) {
+  --lbee-flow-space: var(--lbee-space-16);
+}
+
+/* Anything → a new heading/section: a clean break, looser than the
+   tight heading-to-body gap above. Covers heading+heading,
+   body+heading, a header introducing the first <section>, and
+   section+section alike. */
+.lbee-app-shell__main > * + :where(h1, h2, h3, h4, h5, h6, section),
+.lbee-prose > * + :where(h1, h2, h3, h4, h5, h6, section) {
+  --lbee-flow-space: var(--lbee-space-32);
+}
+
+/*
+ * A closed popover stays closed, in author CSS.
+ *
+ * The browser hides a popover with `[popover]:not(:popover-open) {
+ * display: none }` in its own stylesheet — and a user-agent rule loses to
+ * any author rule, so every surface that sets its own `display` stayed
+ * visible while closed. Seven of the nine popovers on the playground did,
+ * because .lbee-menu, .lbee-split-button__menu and .lbee-popover__panel are all
+ * `display: flex`. Combobox's listbox was fine only because it sets no
+ * display of its own, which is luck rather than design.
+ *
+ * Specificity is why one rule is enough: `:not()` takes the specificity
+ * of its argument, so `[popover]:not(:popover-open)` is (0,2,0) and
+ * outranks the single class each component uses — no !important, and a
+ * component may still set whatever `display` it needs while open.
+ *
+ * Here rather than in base.css because the wp-admin bundle does not
+ * import base.css, and a menu that will not close is not a defect one
+ * half of the system gets to have.
+ */
+[popover]:not(:popover-open) {
+  display: none;
+}
+
+.lbee-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

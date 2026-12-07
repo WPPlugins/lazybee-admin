@@ -1,0 +1,53 @@
+/*
+ * Lazybee Design System — Validation Summary
+ * Specification: /specifications/v1.0/components/forms/validation-summary.md
+ *
+ * A Validation Summary IS an Alert: the root carries .lbee-alert and
+ * .lbee-alert--danger alongside .lbee-validation-summary, so the surface,
+ * the tint, the icon column and the title all come from
+ * components/alert.css unchanged. This file adds the list of links and
+ * the focus the script gives the region. There are no tokens of its own.
+ *
+ * Requires components/alert.css to be imported first.
+ */
+
+.lbee-validation-summary__list {
+  margin: 0;
+  padding-inline-start: var(--lbee-space-20);
+}
+
+.lbee-validation-summary__list > li + li {
+  margin-block-start: var(--lbee-space-4);
+}
+
+/*
+ * The links take the alert's text colour rather than the link token: a
+ * blue link inside a red alert reads as a second voice. Underlined, so
+ * they are still links.
+ */
+.lbee-validation-summary__list a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.lbee-validation-summary__list a:hover {
+  color: var(--lbee-clr-status-danger-txt-strong);
+}
+
+.lbee-validation-summary__list a:focus-visible {
+  border-radius: var(--lbee-radius-xs);
+  box-shadow: var(--lbee-focus-ring);
+}
+
+/*
+ * The region receives focus programmatically (tabindex="-1") so that
+ * role="alert" is heard and the keyboard is placed at the top of the
+ * list. Programmatic focus is not always :focus-visible, so plain :focus
+ * draws the ring — the user has just submitted and needs to see where
+ * they landed.
+ */
+.lbee-validation-summary:focus {
+  outline: none;
+  box-shadow: var(--lbee-focus-ring);
+}

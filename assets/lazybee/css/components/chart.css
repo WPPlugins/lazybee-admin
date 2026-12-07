@@ -1,0 +1,761 @@
+/*
+ * Lazybee Design System — Chart (shared frame)
+ * Specification: /specifications/v1.0/components/data-graphics/chart.md
+ *
+ * The frame every data graphic sits in: caption, legend, plot area,
+ * tooltip, and the data table that is the chart's accessible equivalent.
+ * Bar Chart and Line Graph add only their own marks on top of this.
+ *
+ * The table is not an add-on — it is the source. `lazybee.charts` reads
+ * the <table> inside the figure and draws the SVG from it, so the values
+ * a reader gets in text and the values on screen cannot drift apart, and
+ * a page with no JavaScript still carries the whole dataset.
+ *
+ * Colour never carries meaning alone: a legend is mandatory from two
+ * series on, and the series colours themselves sit below 3:1 on the light
+ * surface (rose and sand — see tokens.css). That is why the
+ * legend and the table are part of the component rather than options.
+ */
+
+.lbee-chart {
+  --lbee-chart-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-chart-label-txt-clr: var(--lbee-txt-clr-muted);
+  --lbee-chart-grid-clr: var(--lbee-brd-clr-subtle);
+  --lbee-chart-axis-clr: var(--lbee-brd-clr-default);
+  /* The 2px separator between touching marks is painted in the surface
+     colour, not left transparent: a stacked bar sits on the card, and a
+     transparent gap there would show the card's own glass through the
+     data. */
+  --lbee-chart-gap-clr: var(--lbee-surface-bg-clr-default);
+  --lbee-chart-plot-h: 16rem;
+  /* Breathing room reserved inside the plot's own coordinate system, on
+     top of the gutter measured from the axis labels. Zero on a page,
+     where the figure already sits in the main column's padding; the
+     card's own inline padding inside a card, where the SVG spans the
+     full width and an axis label would otherwise touch the border. */
+  --lbee-chart-gutter-inline: 0px;
+  /* Everything that is context rather than the point: the bars beside a
+     highlighted one, the hatch of a forecast, an empty dot. One grey, so
+     those three read as the same "not this" across chart types. */
+  --lbee-chart-muted-clr: var(--lbee-hatch-clr, var(--lbee-brd-clr-default));
+  --lbee-chart-marker-clr: var(--lbee-txt-clr-primary);
+  /* A theme may set its own dot ink (Hive: ink, the brand yellow in dark mode). */
+  --lbee-chart-dots-on-clr: var(--lbee-chart-dots-ink, var(--lbee-txt-clr-primary));
+  --lbee-chart-dots-highlight-clr: var(--lbee-chart-dots-highlight, var(--lbee-clr-series-5));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-12);
+  color: var(--lbee-chart-txt-clr);
+}
+
+/* Drops the UA's `figure { margin: 1em 40px }` at zero specificity, so
+   the flow-space rules in roles.css still decide the block margin when a
+   chart sits directly in a page's main column. A plain `.lbee-chart {
+   margin: 0 }` would tie on specificity and win by source order, and
+   every chart on a docs page would sit flush against the paragraph above
+   it. */
+:where(.lbee-chart) {
+  margin: 0;
+}
+
+/* Caption ----------------------------------------------------------- */
+
+/* A <figcaption> first, not last: it names the chart before it is read,
+   and it is what `aria-labelledby` on the plot points at. */
+
+.lbee-chart__caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lbee-space-4);
+}
+
+.lbee-chart__title {
+  color: var(--lbee-txt-clr-primary);
+  font-size: var(--lbee-font-size-h6);
+  font-weight: var(--lbee-font-weight-semibold);
+  line-height: var(--lbee-line-height-snug);
+}
+
+.lbee-chart__description {
+  font-size: var(--lbee-font-size-body-sm);
+  text-wrap: pretty;
+}
+
+/* Legend ------------------------------------------------------------ */
+
+/* Mandatory from two series on. The key mirrors the mark it stands for —
+   a filled rect for bars and areas, a stroke for lines — so the legend
+   reads as the same object as the plot rather than as a colour chart. */
+
+.lbee-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lbee-space-8) var(--lbee-space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--lbee-font-size-label);
+}
+
+.lbee-chart__legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+}
+
+/* Text wears text tokens, never the series colour: the light steps are
+   below 3:1 on the surface and would be illegible as type. Identity comes
+   from the swatch beside the label. */
+.lbee-chart__legend-label {
+  color: var(--lbee-chart-txt-clr);
+}
+
+.lbee-chart__key {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--lbee-radius-xs);
+  background: var(--lbee-chart-series-clr);
+  box-shadow: inset 0 0 0 1px var(--lbee-chart-mark-brd, transparent);
+}
+
+.lbee-chart__key--line {
+  box-shadow: none;
+  height: 0.125rem;
+  width: 1rem;
+  border-radius: var(--lbee-radius-full);
+}
+
+/* Plot -------------------------------------------------------------- */
+
+.lbee-chart__plot {
+  display: block;
+  width: 100%;
+  height: var(--lbee-chart-plot-h);
+  overflow: visible;
+}
+
+/* Series colour mapping: one place, every mark type. `lazybee.charts`
+   stamps data-lbee-series on the mark, the legend key and the tooltip row
+   alike, so all three can never disagree about which colour a series is.
+   Slots are assigned in order and never cycled — see tokens.css. */
+.lbee-chart [data-lbee-series="1"] { --lbee-chart-series-clr: var(--lbee-clr-series-1); }
+.lbee-chart [data-lbee-series="2"] { --lbee-chart-series-clr: var(--lbee-clr-series-2); }
+.lbee-chart [data-lbee-series="3"] { --lbee-chart-series-clr: var(--lbee-clr-series-3); }
+.lbee-chart [data-lbee-series="4"] { --lbee-chart-series-clr: var(--lbee-clr-series-4); }
+.lbee-chart [data-lbee-series="5"] { --lbee-chart-series-clr: var(--lbee-clr-series-5); }
+.lbee-chart [data-lbee-series="6"] { --lbee-chart-series-clr: var(--lbee-clr-series-6); }
+.lbee-chart [data-lbee-series="7"] { --lbee-chart-series-clr: var(--lbee-clr-series-7); }
+/* Series 8–12 exist where a theme defines them (Hive); elsewhere they fall
+   back to the muted context colour rather than repeating a hue. */
+.lbee-chart [data-lbee-series="8"] { --lbee-chart-series-clr: var(--lbee-clr-series-8, var(--lbee-chart-muted-clr)); }
+.lbee-chart [data-lbee-series="9"] { --lbee-chart-series-clr: var(--lbee-clr-series-9, var(--lbee-chart-muted-clr)); }
+.lbee-chart [data-lbee-series="10"] { --lbee-chart-series-clr: var(--lbee-clr-series-10, var(--lbee-chart-muted-clr)); }
+.lbee-chart [data-lbee-series="11"] { --lbee-chart-series-clr: var(--lbee-clr-series-11, var(--lbee-chart-muted-clr)); }
+.lbee-chart [data-lbee-series="12"] { --lbee-chart-series-clr: var(--lbee-clr-series-12, var(--lbee-chart-muted-clr)); }
+
+/* Grid and axes are furniture: hairline, solid, one step off the surface.
+   Dashed gridlines add rhythm the data did not ask for. */
+
+.lbee-chart__grid-line {
+  stroke: var(--lbee-chart-grid-clr);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.lbee-chart__baseline {
+  stroke: var(--lbee-chart-axis-clr);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.lbee-chart__tick {
+  fill: var(--lbee-chart-label-txt-clr);
+  font-family: var(--lbee-font-family-meta);
+  font-size: var(--lbee-font-size-caption);
+  /* Columns of numbers align; the standalone figures elsewhere do not. */
+  font-variant-numeric: tabular-nums;
+}
+
+.lbee-chart__tick--x {
+  text-anchor: middle;
+}
+
+.lbee-chart__tick--y {
+  text-anchor: end;
+}
+
+/* Marks ------------------------------------------------------------- */
+
+.lbee-chart__bar {
+  fill: var(--lbee-chart-series-clr);
+  /* A theme may edge the marks (Hive: the colour card's translucent ink). */
+  stroke: var(--lbee-chart-mark-brd, none);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  /* Rounded at the data end, square at the baseline — a bar rounded on
+     both ends floats off its own zero line. */
+  rx: 0;
+}
+
+.lbee-chart__line {
+  fill: none;
+  stroke: var(--lbee-chart-series-clr);
+  stroke-width: var(--lbee-chart-line-w);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* A wash, never a saturated block: the area says "this is the same
+   series as the line", it does not compete with it. */
+.lbee-chart__area {
+  fill: var(--lbee-chart-series-clr);
+  opacity: 0.1;
+  stroke: none;
+}
+
+.lbee-chart__dot {
+  fill: var(--lbee-chart-series-clr);
+  /* The ring keeps a dot legible where it crosses its own line or a
+     neighbouring series, and it is part of the hover target. */
+  stroke: var(--lbee-chart-gap-clr);
+  stroke-width: 2;
+}
+
+/* Highlight, forecast, target --------------------------------------- */
+
+/* One category in colour, the rest muted: the chart answers "which one"
+   before it answers "how much". */
+.lbee-chart[data-lbee-chart-highlight] .lbee-chart__bar:not([data-lbee-highlight]) {
+  fill: var(--lbee-chart-muted-clr);
+  stroke: none;
+}
+
+/* Hatched context marks (themes that set --lbee-chart-muted-pattern: hatch):
+   the fill is the pattern, set inline by the renderer; the outline keeps
+   the bar's shape readable against the stripes. */
+.lbee-chart__bar--hatched {
+  stroke: var(--lbee-chart-muted-clr);
+  stroke-width: 1;
+}
+
+/* data-lbee-chart-gradient="cool|dusk": the chart draws its gradient (bars, line,
+   dots, gauge, keys) in the cool or dusk gradient instead of the signature.
+   data-lbee-chart-gradient="ink": flat ink instead of colour, white on a dark
+   surface and in dark mode (the stops follow the primary text colour). */
+.lbee-chart[data-lbee-chart-gradient="ink"] {
+  --lbee-clr-signature-start: var(--lbee-txt-clr-primary);
+  --lbee-clr-signature-mid: var(--lbee-txt-clr-primary);
+  --lbee-clr-signature-end: var(--lbee-txt-clr-primary);
+}
+
+/* data-lbee-chart-gradient="rose": the flat light rose of the theme
+   (--lbee-clr-rose), ink-edged like every colour mark. */
+.lbee-chart[data-lbee-chart-gradient="rose"] {
+  --lbee-clr-signature-start: var(--lbee-clr-rose, #feb3d4);
+  --lbee-clr-signature-mid: var(--lbee-clr-rose, #feb3d4);
+  --lbee-clr-signature-end: var(--lbee-clr-rose, #feb3d4);
+}
+
+/* Deprecated: data-lbee-chart-gradient="brown" (flat --lbee-clr-brown); use
+   "rose". Kept working until the next major. */
+.lbee-chart[data-lbee-chart-gradient="brown"] {
+  --lbee-clr-signature-start: var(--lbee-clr-brown, #9c5a1a);
+  --lbee-clr-signature-mid: var(--lbee-clr-brown, #9c5a1a);
+  --lbee-clr-signature-end: var(--lbee-clr-brown, #9c5a1a);
+}
+
+.lbee-chart[data-lbee-chart-gradient="cool"] {
+  --lbee-clr-signature-start: var(--lbee-clr-cool-start);
+  --lbee-clr-signature-mid: var(--lbee-clr-cool-mid);
+  --lbee-clr-signature-end: var(--lbee-clr-cool-end);
+}
+
+.lbee-chart[data-lbee-chart-gradient="dusk"] {
+  --lbee-clr-signature-start: var(--lbee-clr-dusk-start);
+  --lbee-clr-signature-mid: var(--lbee-clr-dusk-mid);
+  --lbee-clr-signature-end: var(--lbee-clr-dusk-end);
+}
+
+.lbee-chart__stop--start { stop-color: var(--lbee-clr-signature-start); }
+.lbee-chart__stop--mid { stop-color: var(--lbee-clr-signature-mid); }
+.lbee-chart__stop--end { stop-color: var(--lbee-clr-signature-end); }
+
+.lbee-chart__line--forecast {
+  stroke: var(--lbee-chart-label-txt-clr);
+  stroke-dasharray: 4 4;
+}
+
+/* The hatch carries the forecast, so the area drops the wash opacity. */
+/* The gradient area carries more of the line's colour than the plain wash:
+   across three hues a 10% wash reads as grey. */
+.lbee-chart__area--gradient {
+  opacity: 0.3;
+}
+
+.lbee-chart__area--forecast {
+  opacity: 1;
+}
+
+.lbee-chart__hatch-line {
+  fill: var(--lbee-chart-muted-clr);
+}
+
+.lbee-chart__dot--forecast {
+  fill: var(--lbee-chart-gap-clr);
+  stroke: var(--lbee-chart-label-txt-clr);
+  stroke-width: 1.5;
+}
+
+.lbee-chart__marker {
+  stroke: var(--lbee-chart-marker-clr);
+  stroke-width: 1;
+}
+
+.lbee-chart__target {
+  stroke: var(--lbee-chart-txt-clr);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.lbee-chart__target-label {
+  fill: var(--lbee-chart-label-txt-clr);
+  font-family: var(--lbee-font-family-meta);
+  font-size: var(--lbee-font-size-caption);
+  text-anchor: end;
+}
+
+/* Dot matrix -------------------------------------------------------- */
+
+.lbee-chart__dots-label {
+  fill: var(--lbee-chart-label-txt-clr);
+  font-family: var(--lbee-font-family-meta);
+  font-size: var(--lbee-font-size-caption);
+}
+
+.lbee-chart__dots-value {
+  fill: var(--lbee-txt-clr-primary);
+  font-size: var(--lbee-font-size-h4);
+  font-weight: var(--lbee-font-weight-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+.lbee-chart__dot-cell {
+  fill: var(--lbee-chart-muted-clr);
+}
+
+.lbee-chart__dot-cell.is-on {
+  fill: var(--lbee-chart-dots-on-clr);
+  stroke: var(--lbee-chart-mark-brd, none);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.lbee-chart__dots-col[data-lbee-highlight] .lbee-chart__dot-cell.is-on {
+  fill: var(--lbee-chart-dots-highlight-clr);
+}
+
+.lbee-chart__dots-col[data-lbee-highlight] .lbee-chart__dots-value {
+  fill: var(--lbee-chart-dots-highlight-clr);
+}
+
+/* Radial marks: donut and gauge ------------------------------------- */
+
+.lbee-chart[data-lbee-chart="donut"] [data-lbee-series="2"] {
+  --lbee-chart-series-clr: var(--lbee-chart-donut-clr-2);
+}
+
+/* Rounded donut (themes with --lbee-chart-donut-style: rounded): each slice
+   is a stroked arc with round ends; the gap between slices is wide enough
+   that two round ends never touch. */
+.lbee-chart__slice--arc {
+  fill: none !important;
+  stroke: var(--lbee-chart-series-clr);
+  stroke-linecap: round;
+}
+
+/* The rest ("Others", data-lbee-chart-rest): context, not a category of its
+   own — muted, and hatched where the theme hatches context. */
+.lbee-chart__slice[data-lbee-rest]:not(.lbee-chart__slice--arc) {
+  fill: var(--lbee-chart-muted-clr);
+}
+
+.lbee-chart__slice--arc[data-lbee-rest] {
+  stroke: var(--lbee-chart-muted-clr);
+}
+
+.lbee-chart__legend-item[data-lbee-rest] .lbee-chart__key {
+  background: repeating-linear-gradient(135deg, var(--lbee-chart-muted-clr) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--lbee-chart-muted-clr);
+}
+
+.lbee-chart__slice:not(.lbee-chart__slice--arc) {
+  stroke: var(--lbee-chart-mark-brd, none);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.lbee-chart__slice[data-lbee-rest]:not(.lbee-chart__slice--arc) {
+  stroke: none;
+}
+
+.lbee-chart__slice {
+  fill: var(--lbee-chart-series-clr);
+}
+
+/*
+ * The gauge's unfilled track is neutral, not a lighter step of the fill:
+ * with a categorical scale there is no ramp to step down, and tinting the
+ * track with the series hue would make "not yet reached" look like a
+ * second, paler series.
+ */
+
+.lbee-chart__gauge-track {
+  fill: var(--lbee-chart-track-clr, var(--lbee-bg-clr-subtle));
+}
+
+/* Dove blue (series 2), not series 1: since 1.41.0 series 1 is lazybee red,
+   and a red fill on a single "how full" value reads as a warning at any
+   level. A host that does mean a state sets --lbee-chart-gauge-clr to a
+   status colour itself, and labels it. */
+.lbee-chart__gauge-fill {
+  fill: var(--lbee-chart-gauge-clr, var(--lbee-clr-series-2));
+  stroke: var(--lbee-chart-mark-brd, none);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Highlight pill: the value of the one highlighted bar, in ink. */
+.lbee-chart__hl-pill {
+  fill: var(--lbee-inverse-bg-clr);
+}
+
+.lbee-chart__hl-pill-txt {
+  fill: var(--lbee-inverse-txt-clr);
+  font-family: var(--lbee-font-family-meta);
+  font-size: var(--lbee-font-size-caption);
+  text-anchor: middle;
+}
+
+.lbee-chart__hl-dot {
+  fill: var(--lbee-inverse-bg-clr);
+  stroke: var(--lbee-chart-gap-clr);
+  stroke-width: 2;
+}
+
+/* Rounded gauge (see drawGauge): the same colours as strokes. */
+.lbee-chart__arc {
+  fill: none !important;
+  stroke-linecap: round;
+}
+
+.lbee-chart__gauge-track.lbee-chart__arc {
+  stroke: var(--lbee-chart-track-clr, var(--lbee-bg-clr-subtle));
+}
+
+.lbee-chart__gauge-fill.lbee-chart__arc {
+  stroke: var(--lbee-chart-gauge-clr, var(--lbee-clr-series-2));
+}
+
+/* The centre figure wears text tokens, never the series colour — it is
+   text, and three of the seven series steps are illegible as type on a
+   light surface. Proportional figures, not tabular: a standalone number
+   at this size looks loose when every digit is padded to a zero's
+   width. */
+
+.lbee-chart__centre-value {
+  fill: var(--lbee-txt-clr-primary);
+  font-size: var(--lbee-font-size-h4);
+  font-weight: var(--lbee-font-weight-figure);
+  letter-spacing: var(--lbee-letter-spacing-figure);
+  dominant-baseline: middle;
+}
+
+.lbee-chart__centre-label {
+  fill: var(--lbee-chart-label-txt-clr);
+  font-size: var(--lbee-font-size-caption);
+  dominant-baseline: middle;
+}
+
+/* A donut with a centre label needs the value lifted to make room for
+   it; without one the value sits on the centre. */
+.lbee-chart:has(.lbee-chart__centre-label) .lbee-chart__centre-value {
+  transform: translateY(-0.35em);
+}
+
+/* Sparkline --------------------------------------------------------- */
+
+/*
+ * Sized like a line of text, not like a plot: it belongs beside a figure
+ * in a Stat Card, and any taller reads as a chart that lost its axes.
+ */
+
+.lbee-chart--spark {
+  --lbee-chart-plot-h: 2.5rem;
+
+  gap: var(--lbee-space-4);
+}
+
+/*
+ * In a table cell it shrinks again, to about the height of the row's own
+ * text: a column of shapes is read by comparing them to each other down
+ * the column, and anything taller pushes the rows apart until that
+ * comparison needs scrolling.
+ *
+ * The width is fixed, not fluid. A sparkline column is the last one in
+ * the row, so an auto-sized table hands it every pixel the other columns
+ * did not take — and a 1,000-pixel sparkline is a bad line chart with no
+ * axes. Fixing the width also makes the column comparable: same width,
+ * same number of points, so the shapes can be read against each other
+ * rather than against their own container.
+ */
+
+.lbee-table .lbee-chart--spark {
+  --lbee-chart-plot-h: 1.5rem;
+
+  inline-size: var(--lbee-chart-spark-w, 8rem);
+}
+
+/* A sparkline is the cell's whole content, so the cell's own vertical
+   padding is the spacing; the figure adds none of its own. */
+.lbee-table .lbee-chart--spark > .lbee-chart__plot {
+  display: block;
+}
+
+/* Hover ------------------------------------------------------------- */
+
+.lbee-chart__mark-hit {
+  fill: transparent;
+  cursor: default;
+}
+
+.lbee-chart[data-lbee-chart-active] .lbee-chart__bar:not([data-lbee-active]),
+.lbee-chart[data-lbee-chart-active] .lbee-chart__slice:not([data-lbee-active]),
+.lbee-chart[data-lbee-chart-active] .lbee-chart__dot:not([data-lbee-active]) {
+  opacity: 0.55;
+}
+
+.lbee-chart__crosshair {
+  stroke: var(--lbee-chart-axis-clr);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+.lbee-chart__crosshair[hidden] {
+  display: none;
+}
+
+/* Tooltip ----------------------------------------------------------- */
+
+/*
+ * Positioned by script against the figure, which is why .lbee-chart is
+ * `position: relative`. It never gates a value: everything it shows is in
+ * the table below it, so a reader who cannot hover loses nothing.
+ */
+
+.lbee-chart__tooltip {
+  --lbee-chart-tooltip-bg-clr: var(--lbee-inverse-bg-clr);
+  --lbee-chart-tooltip-txt-clr: var(--lbee-inverse-txt-clr);
+
+  position: absolute;
+  z-index: var(--lbee-z-tooltip);
+  top: 0;
+  left: 0;
+  min-width: 8rem;
+  padding: var(--lbee-space-8) var(--lbee-space-12);
+  border-radius: var(--lbee-radius-sm);
+  background: var(--lbee-chart-tooltip-bg-clr);
+  color: var(--lbee-chart-tooltip-txt-clr);
+  font-size: var(--lbee-font-size-caption);
+  line-height: var(--lbee-line-height-snug);
+  pointer-events: none;
+  box-shadow: var(--lbee-shadow-md);
+}
+
+.lbee-chart__tooltip[hidden] {
+  display: none;
+}
+
+.lbee-chart__tooltip-title {
+  display: block;
+  margin-block-end: var(--lbee-space-4);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+.lbee-chart__tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: var(--lbee-space-8);
+}
+
+/* The value leads and the series name follows — the legend's hierarchy
+   inverted, because a reader who is already pointing at a series wants
+   the number, not the name. */
+.lbee-chart__tooltip-value {
+  margin-inline-start: auto;
+  font-weight: var(--lbee-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A short stroke, not a filled box: at tooltip density a box is
+   data-weight ink doing a label's job. */
+.lbee-chart__tooltip-key {
+  flex: none;
+  width: 0.75rem;
+  height: 0.125rem;
+  border-radius: var(--lbee-radius-full);
+  background: var(--lbee-chart-series-clr);
+}
+
+/* Series 1 is drawn in the signature gradient, so its keys are too. */
+:is(.lbee-chart[data-lbee-chart="bar"], .lbee-chart[data-lbee-chart="bar-horizontal"], .lbee-chart[data-lbee-chart-line="gradient"])
+  :is(.lbee-chart__tooltip-row, .lbee-chart__legend-item)[data-lbee-series="1"]
+  :is(.lbee-chart__tooltip-key, .lbee-chart__key) {
+  background: linear-gradient(90deg, var(--lbee-clr-signature-start), var(--lbee-clr-signature-mid), var(--lbee-clr-signature-end));
+}
+
+/* Data table -------------------------------------------------------- */
+
+/*
+ * The chart's accessible equivalent, and the source the SVG is drawn
+ * from. There is no disclosure: a table is either part of what the
+ * reader is meant to see, in which case hiding it behind a toggle only
+ * adds a click, or it is not, in which case .lbee-visually-hidden keeps it
+ * for assistive technology and out of the layout. A "show data table"
+ * summary is the third option, and it is the worst of both — visible
+ * chrome promising something the design already decided against.
+ */
+
+.lbee-chart__data {
+  display: block;
+}
+
+/* Empty state ------------------------------------------------------- */
+
+.lbee-chart__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--lbee-chart-plot-h);
+  padding: var(--lbee-space-16);
+  border: 1px dashed var(--lbee-chart-grid-clr);
+  border-radius: var(--lbee-radius-md);
+  color: var(--lbee-chart-label-txt-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  text-align: center;
+}
+
+/* Chart in a card --------------------------------------------------- */
+
+/*
+ * The same special case Table already has: a chart placed directly in
+ * .lbee-card (never in .lbee-card__body) is its own slot and runs flush to
+ * the card's edges — the widget case, where a heading sits above the
+ * chart and a table or a paragraph below it, all inside one card. The
+ * chart keeps the card's inline padding for its caption and legend, but
+ * the plot itself spans the full width: a chart inset from both edges
+ * inside an already-bordered card reads as a box in a box.
+ */
+
+.lbee-card > .lbee-chart {
+  padding-block: var(--lbee-card-pad-block-sm);
+}
+
+.lbee-card > .lbee-chart > .lbee-chart__caption,
+.lbee-card > .lbee-chart > .lbee-chart__legend {
+  padding-inline: var(--lbee-card-pad-inline);
+}
+
+/* The plot area itself is the one part that goes edge to edge — its
+   axis labels stay clear of the card's border through
+   --lbee-chart-gutter-inline, which the renderer adds to the measured
+   gutter rather than leaving the labels to touch the edge. */
+.lbee-card > .lbee-chart > .lbee-chart__plot {
+  width: 100%;
+}
+
+/* A visible data table in a card is a table in a card: it drops its own
+   frame and lines its first and last column up with every other slot,
+   exactly as .lbee-card > .lbee-table-wrapper does — including setting
+   Table's --lbee-table-cell-pad-inline-* instead of the padding longhand,
+   for the reason card.css gives. Reusing the treatment rather than
+   restating it keeps one look for "a table inside a card". */
+.lbee-card > .lbee-chart .lbee-table-wrapper {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.lbee-card > .lbee-chart .lbee-table th:first-child,
+.lbee-card > .lbee-chart .lbee-table td:first-child {
+  --lbee-table-cell-pad-inline-start: var(--lbee-card-pad-inline);
+}
+
+.lbee-card > .lbee-chart .lbee-table th:last-child,
+.lbee-card > .lbee-chart .lbee-table td:last-child {
+  --lbee-table-cell-pad-inline-end: var(--lbee-card-pad-inline);
+}
+
+.lbee-card > .lbee-chart .lbee-table thead th {
+  border-radius: 0;
+}
+
+/* Inside a card the surface behind the marks is the card, so the 2px
+   separators and dot rings have to be painted in the card's colour, not
+   the page's — and the axis labels need the card's own padding as
+   clearance from its border. */
+.lbee-card > .lbee-chart {
+  --lbee-chart-gap-clr: var(--lbee-card-bg-clr);
+  --lbee-chart-gutter-inline: var(--lbee-card-pad-inline);
+}
+
+/* Forced colours ---------------------------------------------------- */
+
+/*
+ * The palette is gone here — every fill collapses to the system's own
+ * colours. The chart must still parse, which it does because identity
+ * never rested on hue alone: the legend labels and the data table carry
+ * it. Marks get a border so shapes stay distinguishable from the
+ * background once their fills are system-flattened.
+ */
+
+@media (forced-colors: active) {
+  .lbee-chart__bar,
+  .lbee-chart__slice,
+  .lbee-chart__gauge-fill,
+  .lbee-chart__area,
+  .lbee-chart__key {
+    forced-color-adjust: none;
+    fill: CanvasText;
+    background: CanvasText;
+    opacity: 1;
+  }
+
+  .lbee-chart__area {
+    opacity: 0.2;
+  }
+
+  .lbee-chart__line,
+  .lbee-chart__dot {
+    forced-color-adjust: none;
+    stroke: CanvasText;
+    fill: Canvas;
+  }
+
+  /* The track has to stay distinguishable from the fill once both
+     collapse to system colours, so it keeps an outline rather than a
+     fill of its own. */
+  .lbee-chart__gauge-track {
+    forced-color-adjust: none;
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 1;
+  }
+
+  .lbee-chart__tooltip {
+    border: 1px solid CanvasText;
+  }
+}

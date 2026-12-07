@@ -1,0 +1,182 @@
+/*
+ * Lazybee Design System — Pagination
+ * Specification: /specifications/v1.0/components/navigation/pagination.md
+ *
+ * Static, server-rendered navigation; current page via [aria-current="page"],
+ * mirroring the convention already established by Tabs and Breadcrumb.
+ */
+
+.lbee-pagination__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lbee-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lbee-pagination__item {
+  display: flex;
+}
+
+.lbee-pagination__link {
+  --lbee-pagination-txt-clr: var(--lbee-txt-clr-secondary);
+  --lbee-pagination-txt-clr-hover: var(--lbee-txt-clr-primary);
+  --lbee-pagination-txt-clr-current: var(--lbee-nav-item-txt-clr-active);
+  --lbee-pagination-txt-clr-disabled: var(--lbee-txt-clr-disabled);
+
+  --lbee-pagination-bg-clr: transparent;
+  --lbee-pagination-bg-clr-hover: var(--lbee-clr-action-ghost-hover);
+  --lbee-pagination-bg-clr-current: var(--lbee-nav-item-bg-clr-active);
+
+  --lbee-pagination-brd-clr-focus: var(--lbee-clr-focus-ring);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lbee-space-4);
+  min-width: 2rem;
+  height: 2rem;
+  padding-inline: var(--lbee-space-8);
+  border-radius: var(--lbee-radius-sm);
+  color: var(--lbee-pagination-txt-clr);
+  background: var(--lbee-pagination-bg-clr);
+  font-size: var(--lbee-font-size-body-sm);
+  text-decoration: none;
+}
+
+.lbee-pagination__link:hover {
+  background: var(--lbee-pagination-bg-clr-hover);
+  color: var(--lbee-pagination-txt-clr-hover);
+}
+
+.lbee-pagination__link:focus-visible {
+  box-shadow: 0 0 0 2px var(--lbee-surface-bg-clr-default),
+    0 0 0 4px var(--lbee-pagination-brd-clr-focus);
+}
+
+.lbee-pagination__link[aria-current="page"] {
+  background: var(--lbee-pagination-bg-clr-current);
+  color: var(--lbee-pagination-txt-clr-current);
+  font-weight: var(--lbee-font-weight-semibold);
+}
+
+.lbee-pagination__link--disabled {
+  color: var(--lbee-pagination-txt-clr-disabled);
+}
+
+.lbee-pagination__icon {
+  width: var(--lbee-icon-size-sm);
+  height: var(--lbee-icon-size-sm);
+  flex: none;
+}
+
+.lbee-pagination__ellipsis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  color: var(--lbee-txt-clr-disabled);
+}
+
+@media (forced-colors: active) {
+  .lbee-pagination__link[aria-current="page"] {
+    border: 1px solid ButtonText;
+  }
+}
+
+/*
+ * Pagination bar — the row that pairs "showing 1–20 of 47" with the page
+ * navigation and, where the host offers one, the page-size control.
+ *
+ * Lives here rather than in a component of its own because it is the same
+ * concern: how much of a result set is on screen and which part of it. A
+ * separate "page size" component would be a name over borrowed parts —
+ * Popover, Choice Group, Radio and Button already carry that control
+ * entirely, and only this row needs layout of its own.
+ *
+ * space-between rather than a three-column grid: the summary and the
+ * controls are the only two groups, and at a narrow width they should wrap
+ * onto separate lines rather than hold empty columns open.
+ */
+
+.lbee-pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lbee-space-12) var(--lbee-space-16);
+}
+
+.lbee-pagination-bar__summary {
+  color: var(--lbee-txt-clr-secondary);
+  font-size: var(--lbee-font-size-body-sm);
+  /* Digits in the summary change on every page; tabular figures stop the
+     row from shifting under the pointer as they do. */
+  font-variant-numeric: tabular-nums;
+}
+
+.lbee-pagination-bar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lbee-space-8);
+}
+
+/* The list centers itself by default, which is right when Pagination is
+   the only thing in its container and wrong inside the bar, where it is
+   one of two groups and should sit at its own edge. */
+
+.lbee-pagination-bar .lbee-pagination__list {
+  justify-content: flex-start;
+}
+
+/*
+ * The page-size trigger.
+ *
+ * It reads "20 rows", not "Display". The old label named the control's
+ * category and left its value in the popover, so the one number a user
+ * wants at a glance — how much of the list they are looking at — was the
+ * one thing the closed control would not tell them. It also could not be
+ * reconciled with the summary beside it: "1–20 of 47" already says how
+ * many are on screen, and a button labelled "Display" next to it looks
+ * like a second, unrelated thing rather than the way to change that
+ * number.
+ *
+ * Stating the value is what makes it a value control, and the chevron is
+ * what makes it look like one — the same closed-until-asked shape as
+ * Select, which is what this actually is. Both belong together: a value
+ * with no affordance reads as a status, an affordance with no value reads
+ * as a menu. Trailing, because it points at the panel it opens, and after
+ * the label the way Select's own indicator sits after its value.
+ */
+
+.lbee-pagination-bar__page-size {
+  /* Digits again, and the same reason as the summary: 10 → 100 must not
+     resize the button and shift the pagination beside it. */
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Driven by aria-expanded rather than a class — the attribute is on the
+ * trigger already, put there by lazybee.popover, so the arrow cannot fall
+ * out of step with the panel. Same arrangement Panel and Navigation Item
+ * use for their own chevrons.
+ */
+.lbee-pagination-bar__page-size .lbee-pagination-bar__page-size-chevron {
+  transition: transform var(--lbee-duration-fast) var(--lbee-ease-standard);
+}
+
+.lbee-pagination-bar__page-size[aria-expanded="true"]
+  .lbee-pagination-bar__page-size-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbee-pagination-bar__page-size .lbee-pagination-bar__page-size-chevron {
+    transition: none;
+  }
+}

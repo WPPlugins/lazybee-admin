@@ -1,0 +1,180 @@
+/*
+ * Lazybee Design System — Data Grid
+ * Specification: /specifications/v1.0/components/data-display/data-grid.md
+ *
+ * Component tokens (public CSS API):
+ *   --lbee-data-grid-row-bg-clr-selected
+ *   --lbee-data-grid-select-col-size
+ *   --lbee-data-grid-bulk-bg-clr
+ *   --lbee-data-grid-bulk-brd-clr
+ *
+ * A Data Grid IS a Table: the root carries .lbee-table as well, so cells,
+ * rows, the head band, striping, the in-a-card treatment and sortable
+ * columns all come from components/table.css unchanged — as does
+ * lazybee.tableSort. This file adds selection, the sticky header and the
+ * bulk bar, and nothing else.
+ *
+ * No role="grid" and no aria-selected: the table keeps native semantics
+ * and the checkbox's own checked state IS the selection state. See the
+ * spec for why that is a decision rather than an omission.
+ *
+ * Requires components/table.css to be imported first.
+ */
+
+.lbee-data-grid {
+  /* Info, not brand or neutral: neutral collides with Table's own hover
+     and striping, and the brand here is red, which would read as an error
+     on a row the user has merely ticked. */
+  --lbee-data-grid-row-bg-clr-selected: var(--lbee-row-selected-fill, var(--lbee-clr-status-info-subtle));
+  --lbee-data-grid-select-col-size: 2.75rem;
+}
+
+/* Selection column --------------------------------------------------- *
+ * width: 1% + nowrap is the "shrink to content" trick Table already uses
+ * for its switch column — same mechanism, so the two line up when a grid
+ * has both. */
+
+.lbee-data-grid__select {
+  inline-size: var(--lbee-data-grid-select-col-size);
+  white-space: nowrap;
+  /* The checkbox is a small target in a tall cell; centring it keeps it on
+     the same optical line as the row's text. */
+  vertical-align: middle;
+  text-align: center;
+}
+
+/*
+ * Selected rows. The attribute is written by lazybee.dataGrid rather than a
+ * class, so the styling hook and the JS state cannot drift apart — and so
+ * a server-rendered grid can mark its own selected rows without needing
+ * the script.
+ */
+.lbee-data-grid tbody tr[data-lbee-selected] {
+  background: var(--lbee-data-grid-row-bg-clr-selected);
+}
+
+/*
+ * Selection outranks striping and hover. Table sets both at (0,2,0)-ish
+ * specificity; this rule is higher and later, so a selected row stays
+ * visibly selected while hovered instead of flickering back to the hover
+ * colour under the pointer.
+ */
+.lbee-data-grid tbody tr[data-lbee-selected]:hover {
+  background: var(--lbee-data-grid-row-bg-clr-selected);
+}
+
+/* Sticky header ------------------------------------------------------ *
+ *
+ * Opt-in, because it only works when the wrapper has a constrained height
+ * — a sticky header on a short table is a header that never moves and
+ * looks broken. The wrapper is the scroll container (Table already sets
+ * overflow-x: auto), so sticky resolves against it.
+ */
+
+.lbee-data-grid-wrapper,
+.lbee-comparison-table-wrapper {
+  /* Without a height there is nothing to scroll within; the consumer sets
+     max-block-size. overflow-y here makes the axis exist so sticky has a
+     container to stick inside. */
+  overflow-y: auto;
+}
+
+.lbee-data-grid--sticky thead th,
+.lbee-comparison-table--sticky thead th {
+  position: sticky;
+  inset-block-start: 0;
+  /* Above the rows scrolling underneath. Local to the wrapper's stacking
+     context, so it does not need the global z-index scale. */
+  z-index: 1;
+  /* thead th is transparent in Table when the head band is set on the
+     cells; an explicit background is required or the rows show through as
+     they scroll under it. Inherits Table's own head-band token, so the
+     two cannot drift. A translucent band (Hive dark) is laid over the
+     table's own opaque surface for the same reason. */
+  background: linear-gradient(var(--lbee-table-head-bg-clr), var(--lbee-table-head-bg-clr)), var(--lbee-table-bg-clr);
+}
+
+/*
+ * Comparison Table shares this mechanism rather than restating it — the
+ * two components differ in what a row means, not in how a head sticks —
+ * so its --sticky joins each selector below. See
+ * components/data-display/comparison-table.md. Giving the shared thing
+ * a name of its own on Table would be better and is a rename, so it
+ * waits for a major.
+ *
+ * A sticky cell's border does not travel with it — borders are painted on
+ * the cell box, and the row underneath overlaps it while scrolling. A
+ * box-shadow sits outside the box and stays put.
+ */
+.lbee-data-grid--sticky thead th::after,
+.lbee-comparison-table--sticky thead th::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 1px;
+  background: var(--lbee-table-row-brd-clr);
+}
+
+/*
+ * ...and the first body row must then stop drawing its own.
+ *
+ * Table gives every cell a border-block-start, which between the head and
+ * the first row is the line separating them. With the sticky head painting
+ * the pseudo-element above, that same separator existed twice — 1px from
+ * the head, 1px from the row, one pixel apart — and the head read as
+ * underscored with a double rule while every other row kept a single one.
+ *
+ * Scoped to the sticky variant: without it the pseudo-element is not there
+ * and the row's own border is the only thing drawing that line.
+ */
+.lbee-data-grid--sticky tbody tr:first-child > th,
+.lbee-data-grid--sticky tbody tr:first-child > td,
+.lbee-comparison-table--sticky tbody tr:first-child > th,
+.lbee-comparison-table--sticky tbody tr:first-child > td {
+  border-block-start: 0;
+}
+
+/* Bulk action bar ---------------------------------------------------- */
+
+.lbee-data-grid__bulk {
+  --lbee-data-grid-bulk-bg-clr: var(--lbee-surface-bg-clr-sunken);
+  --lbee-data-grid-bulk-brd-clr: var(--lbee-brd-clr-default);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lbee-space-12);
+  margin-block-end: var(--lbee-space-8);
+  padding: var(--lbee-space-8) var(--lbee-space-16);
+  border: 1px solid var(--lbee-data-grid-bulk-brd-clr);
+  border-radius: var(--lbee-radius-md);
+  background: var(--lbee-data-grid-bulk-bg-clr);
+  font-size: var(--lbee-font-size-body-sm);
+}
+
+.lbee-data-grid__bulk[hidden] {
+  display: none;
+}
+
+.lbee-data-grid__bulk > p {
+  margin: 0;
+}
+
+@media (forced-colors: active) {
+  /*
+   * The selected-row tint is gone once the palette is replaced. Nothing is
+   * restored in its place on purpose: the checkbox's own checked state is
+   * the selection state and it survives forced-colors, so inventing a
+   * border here would add a second, weaker signal rather than a needed
+   * one.
+   */
+  .lbee-data-grid--sticky thead th {
+    background: Canvas;
+  }
+
+  .lbee-data-grid--sticky thead th::after {
+    background: CanvasText;
+  }
+}
